@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TallyUp</title>
+<meta name="theme-color" content="#ffe600">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TallyUp">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#5c5c58,#a8a8a2);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#efefec,#242422);--y:#ffe600;--yk:#111;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--y);color:var(--yk);padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top))}
+header .in{max-width:760px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+header p{margin:2px 0 10px;font-size:14px}
+.sync{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fff8;white-space:nowrap}
+.sync[data-s=wait]{background:#111;color:#ffe600}
+nav{display:flex;gap:4px}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--yk);flex:1;font-size:15px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:auto;padding:16px}
+.note{font-size:13px;color:var(--mut);margin:0 0 12px}
+.card{border:1.5px solid var(--con);border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>label{flex:1 1 140px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+label input,label select{margin-top:4px;color:var(--ink)}
+.who{font-weight:700;margin-top:6px;min-height:24px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.b{padding:6px 10px;border-radius:999px;font-size:14px;font-weight:700;background:var(--con2)}
+.b.hot{background:var(--y);color:var(--yk)}
+.b.red{background:var(--bad);color:var(--bg)}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%;font-size:18px;min-height:56px}
+.go.y{background:var(--y);color:var(--yk);border-color:var(--yk)}
+.times{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.ramp{display:flex;gap:8px;margin-top:4px}.ramp input{flex:1}
+.hlist small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.times div{flex:1 1 40%;background:var(--con2);border-radius:10px;padding:8px 12px}
+.times b{display:block;font-size:24px;line-height:1.1}
+.times span{font-size:13px;color:var(--mut)}
+.crate{border-top:1.5px solid var(--con);padding:12px 0}
+.crate h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.crate h3 small{color:var(--mut);font-weight:500}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.step{display:flex;margin-top:4px}
+.step button{width:44px;padding:0;border-color:var(--con);font-size:22px}
+.step button:first-child{border-radius:10px 0 0 10px}.step button:last-child{border-radius:0 10px 10px 0}
+.step input{border-radius:0;border-left:0;border-right:0;text-align:center;font-weight:700;font-size:20px;padding:0;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}
+.hht{background:var(--y);color:var(--yk);border-radius:10px;padding:6px 12px;grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hht span{font-size:12px;font-weight:700;display:block}
+.hht b{font-size:28px;line-height:1.1}
+.chk{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:var(--con2);margin:8px 0;font-weight:600;color:var(--ink);font-size:15px}
+.chk input{width:24px;min-height:24px;height:24px;flex:none;accent-color:#111}
+.msg{font-weight:700;color:var(--bad);min-height:22px;margin:6px 0}
+.done{background:var(--con2);border-radius:14px;padding:14px;margin-bottom:14px}
+.done h2{margin:0 0 8px;font-size:22px}
+.hlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.hlist div{background:var(--y);color:var(--yk);border-radius:10px;padding:8px 10px}
+.hlist b{font-size:26px;display:block;line-height:1.1}
+@media(max-width:520px){.cnt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cnt>label:first-child{grid-column:1/-1}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--con);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:700;vertical-align:bottom}
+tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpis div{background:var(--con2);border-radius:12px;padding:10px 12px}
+.kpis b{font-size:30px;display:block;line-height:1.1}
+.kpis span{font-size:13px;color:var(--mut)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pend{display:flex;flex-wrap:wrap;gap:6px}
+.pend button{min-height:40px;border-color:var(--con)}
+h2.s{font-size:20px;margin:18px 0 8px}
+.st td input,.st td select{min-height:40px;padding:0 8px}
+.st td{padding:4px}
+.del{border-color:var(--con);min-height:40px;width:40px;padding:0}
+.okm{color:var(--ok)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="icon-192.png" alt="" width="36" height="36" style="border-radius:9px;border:2px solid #111">TallyUp</h1><span class="sync" id="sync" data-s="off">Not connected</span></div>
+<p id="sub">Crate and pallet reconciliation</p>
+<nav role="tablist">
+<button role="tab" id="t-recon" aria-selected="true">Recon</button>
+<button role="tab" id="t-today" aria-selected="false">Today</button>
+<button role="tab" id="t-setup" aria-selected="false">Setup</button>
+</nav></div></header>
+<main>
+<section id="v-recon">
+<div class="card">
+<div class="row">
+<label>Your staff number<input id="staffNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 10452"></label>
+<label>Route number<input id="routeNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label>
+</div>
+<div class="who" id="who"></div>
+<button class="go" id="openBtn" style="margin-top:10px">Open route</button>
+</div>
+<div id="routeArea"></div>
+</section>
+
+<section id="v-today" hidden>
+<div class="kpis" id="kpis"></div>
+<div class="btns"><button id="refresh">Refresh</button></div>
+<h2 class="s">Reconciled routes</h2>
+<div class="scroll"><table id="doneTbl"></table></div>
+<div class="btns"><button id="copyX">Copy for Excel</button><button id="copyC">Copy carry-over list</button></div>
+<div class="msg okm" id="copyMsg"></div>
+<h2 class="s">Carry-over to add to tomorrow's load</h2>
+<div class="scroll"><table id="carryTbl"></table></div>
+<h2 class="s">Still to reconcile</h2>
+<div class="pend" id="pend"></div>
+</section>
+
+<section id="v-setup" hidden>
+<h2 class="s" style="margin-top:0">Team sheet</h2>
+<p class="note">Paste the Google Sheet web app link once. Every phone connected to it saves into the same sheet and sees the same routes.</p>
+<label>Google Sheet link<input id="syncUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+<div class="btns"><button id="connect">Connect</button><button id="copyTeam">Copy team link</button></div>
+<div class="msg" id="syncMsg"></div>
+<p class="note">To install: open this page in Chrome or Safari, then use the browser menu and choose Add to Home Screen.</p>
+<div id="lockBox" class="card">
+<h2 class="s" style="margin-top:0">Admin only</h2>
+<p class="note">Staff, routes, crate types and the 100% and HOBO flags can only be changed with the admin PIN.</p>
+<label>Admin PIN<input id="pinIn" type="password" inputmode="numeric" autocomplete="off"></label>
+<div class="btns"><button id="unlock">Unlock</button></div>
+<div class="msg" id="pinMsg"></div>
+</div>
+<div id="adminArea" hidden>
+<div class="btns"><button id="lockBtn">Lock setup</button></div>
+<h2 class="s">Crate types</h2>
+<div class="scroll"><table class="st" id="crateTbl"></table></div>
+<h2 class="s">Staff</h2>
+<div class="scroll"><table class="st" id="staffTbl"></table></div>
+<div class="btns"><button id="addStaff">Add staff</button></div>
+<h2 class="s">Routes</h2>
+<p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Changes save on their own.</p>
+<div class="scroll"><table class="st" id="routeTbl"></table></div>
+<div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
+<div class="msg" id="setMsg"></div>
+</div>
+<p class="note" style="margin-top:28px;text-align:center">TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</p>
+</section>
+</main>
+
+<script>
+{
+const KEY='crateRecon.app1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const mins=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/60000)):'';
+const qmins=c=>{if(!c.ramp||!c.start)return'';const[h,m]=c.ramp.split(':');const d=new Date(c.start);d.setHours(+h,+m,0,0);return Math.max(0,Math.round((c.start-d)/60000))};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const defSetup=()=>({
+ crates:[{code:'99240',name:'Purple crate'},{code:'99120',name:'Bakery basket'},{code:'99040',name:'Gallon crate'},{code:'99050',name:'Wooden pallet'},{code:'99250',name:'Plastic purple pallet'}],
+ staff:[{no:'10452',name:'Alswell'}],
+ routes:[{r:'210',full:false,hobo:'none'}]
+});
+const fresh=()=>({setup:defSetup(),day:today(),recons:{},cur:null,staffNo:'',syncUrl:'',queue:[]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.setup)S=fresh();
+S.queue=S.queue||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* team link: ?sync=... */
+try{const u=new URL(location.href),s=u.searchParams.get('sync');if(s){S.syncUrl=s;save();u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+/* a new date starts a new day of recons */
+function rollDay(){if(S.day!==today()){S.day=today();S.recons={};if(S.cur&&!S.cur.start)S.cur=null;save()}}
+rollDay();
+const staffName=no=>(S.setup.staff.find(s=>s.no===String(no).trim())||{}).name;
+const route=r=>S.setup.routes.find(x=>x.r===String(r).trim());
+const byName=c=>c.byName||staffName(c.by)||c.by||'';
+const num=(o,k)=>+((o||{})[k])||0;
+
+/* ---------- sync with Google Sheet ---------- */
+let busy=false,lastOk=0,ft=null,offline=false;
+function status(){
+ const el=$('sync');
+ if(!S.syncUrl){el.textContent='Not connected';el.dataset.s='off';return}
+ if(S.queue.length){el.textContent=(busy?'Saving… ':'Waiting to send: ')+S.queue.length;el.dataset.s='wait';return}
+ if(offline){el.textContent='Offline';el.dataset.s='wait';return}
+ el.textContent=lastOk?'Synced '+hm(lastOk):'Connecting…';el.dataset.s='ok';
+}
+async function api(body,url){
+ const r=await fetch(url||S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Sheet error');return j;
+}
+async function flush(){
+ if(!S.syncUrl||busy)return;busy=true;status();
+ try{while(S.queue.length){await api(S.queue[0]);S.queue.shift();save();lastOk=Date.now();offline=false}}
+ catch(e){if(/PIN/i.test(e.message)){S.queue.shift();save();pin='';try{sessionStorage.removeItem('tallyPin')}catch(x){}drawLock();$('setMsg').textContent=''}else offline=true}
+ busy=false;status();
+}
+function enqueue(item){
+ if(item.action==='saveSetup')S.queue=S.queue.filter(q=>q.action!=='saveSetup');
+ if(item.action==='saveRecon')S.queue=S.queue.filter(q=>!(q.action==='saveRecon'&&q.recon.day===item.recon.day&&q.recon.r===item.recon.r));
+ S.queue.push(item);save();status();
+ if(S.syncUrl){clearTimeout(ft);ft=setTimeout(flush,800)}
+}
+let pin='';try{pin=sessionStorage.getItem('tallyPin')||''}catch(e){}
+const pushSetup=()=>{if(pin)enqueue({action:'saveSetup',setup:S.setup,pin})};
+function drawLock(){$('lockBox').hidden=!!pin;$('adminArea').hidden=!pin}
+async function pull(){
+ if(!S.syncUrl||busy)return;
+ rollDay();
+ await flush();if(S.queue.length)return;
+ try{
+  const j=await api({action:'load',day:S.day});
+  if(j.setup&&j.setup.crates)S.setup=j.setup;else pushSetup();
+  const rs={};(j.recons||[]).forEach(c=>{if(c&&c.day===S.day)rs[c.r]=c});
+  S.recons=rs;lastOk=Date.now();offline=false;save();redraw();
+ }catch(e){offline=true}
+ status();
+}
+function redraw(){
+ drawWho();
+ if(!$('v-today').hidden)drawToday();
+ if(!$('v-setup').hidden&&!$('v-setup').contains(document.activeElement))drawSetup();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+setInterval(()=>{if(!document.hidden)pull()},60000);
+
+/* ---------- tabs ---------- */
+const tabs=['recon','today','setup'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});if(t==='today'){drawToday();pull()}if(t==='setup'){drawLock();drawSetup()}}
+tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
+
+/* ---------- recon ---------- */
+$('staffNo').value=S.staffNo||'';
+function drawWho(){const v=$('staffNo').value,n=staffName(v);$('who').textContent=v?(n?'Reconciled by: '+n:'Staff number not found. Add it under Setup.'):'';$('sub').textContent='Crate and pallet reconciliation · '+S.day}
+$('staffNo').addEventListener('input',()=>{S.staffNo=$('staffNo').value.trim();save();drawWho()});
+drawWho();
+$('openBtn').addEventListener('click',()=>{
+ rollDay();
+ const r=$('routeNo').value.trim(),ra=$('routeArea');
+ if(!staffName($('staffNo').value)){ra.innerHTML='<div class="msg">Enter a valid staff number first.</div>';return}
+ if(!route(r)){ra.innerHTML='<div class="msg">Route '+esc(r)+' is not in the route list. Add it under Setup.</div>';return}
+ if(S.cur&&S.cur.r!==r&&S.cur.start&&!S.cur.end){ra.innerHTML='<div class="msg">Route '+esc(S.cur.r)+' is still in progress. Finish it first.</div>';drawCur();return}
+ if(!S.cur||S.cur.r!==r){
+  const prev=S.recons[r];
+  S.cur=prev?JSON.parse(JSON.stringify(prev)):{day:S.day,r,start:null,end:null,issued:{},fresh:{},carry:{},fullOk:false,hoboOk:false,by:S.staffNo};
+ }
+ ['issued','fresh','carry'].forEach(f=>{if(!S.cur[f])S.cur[f]={}});
+ save();drawCur();
+});
+const tot=c=>num(S.cur.fresh,c)+num(S.cur.carry,c);
+function drawCur(){
+ const c=S.cur,ra=$('routeArea');if(!c){ra.innerHTML='';return}
+ const R=route(c.r)||{};const started=!!c.start,ended=!!c.end;
+ const hoboTxt=R.hobo==='issue'?'HOBO: issue a logger':R.hobo==='collect'?'HOBO: collect the logger':'';
+ let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(c.r)+'</h2><div class="badges">'+
+  (R.full?'<span class="b red">100% recon: check every item</span>':'<span class="b">Normal recon</span>')+
+  (hoboTxt?'<span class="b hot">'+hoboTxt+'</span>':'')+(ended?'<span class="b">Saved by '+esc(byName(c))+'</span>':'')+'</div>'+
+  '<label style="margin-top:8px">Van parked at ramp<div class="ramp"><input type="time" id="rampT" value="'+esc(c.ramp||'')+'"><button type="button" id="rampNow">Now</button></div></label>'+
+  '<div class="times"><div><span>Start</span><b>'+(hm(c.start)||'--:--')+'</b></div><div><span>Finish</span><b>'+(hm(c.end)||'--:--')+'</b></div><div><span>Queue (ramp to start)</span><b id="qMin">'+(qmins(c)===''?'–':qmins(c)+' min')+'</b></div><div><span>Recon time</span><b>'+(mins(c.start,c.end)===''?'–':mins(c.start,c.end)+' min')+'</b></div></div>';
+ const bindRamp=()=>{const setR=v=>{S.cur.ramp=v;save();if($('qMin'))$('qMin').textContent=qmins(S.cur)===''?'–':qmins(S.cur)+' min'};$('rampT').onchange=e=>setR(e.target.value);$('rampNow').onclick=()=>{const d=new Date(),v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('rampT').value=v;setR(v)}};
+ if(!started){h+='<button class="go y" id="startBtn">Start reconciliation</button></div>';ra.innerHTML=h;bindRamp();$('startBtn').onclick=()=>{S.cur.start=Date.now();S.cur.by=S.staffNo;save();drawCur()};return}
+ h+=S.setup.crates.map(k=>'<div class="crate"><h3>'+esc(k.name)+' <small>'+esc(k.code)+'</small></h3><div class="cnt">'+
+  ['issued','fresh','carry'].map(f=>'<label>'+({issued:'Issued (loaded)',fresh:'Fresh return (empty)',carry:'Carry-over (in van)'})[f]+'<div class="step"><button type="button" data-d="-1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="'+f+'-'+esc(k.code)+'" inputmode="numeric" data-f="'+f+'" data-c="'+esc(k.code)+'" value="'+esc(c[f][k.code]??'')+'" placeholder="0"><button type="button" data-d="1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>').join('')+
+  '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div></div></div></div>').join('');
+ if(R.full)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
+ if(R.hobo&&R.hobo!=='none')h+='<label class="chk"><input type="checkbox" id="hoboOk" '+(c.hoboOk?'checked':'')+'> HOBO logger '+(R.hobo==='issue'?'issued to':'collected from')+' this van</label>';
+ h+='<div class="msg" id="curMsg"></div><button class="go" id="finBtn">'+(ended?'Update saved recon':'Finish and save')+'</button></div>';
+ ra.innerHTML=h;bindRamp();
+ ra.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');S.cur[i.dataset.f][i.dataset.c]=i.value===''?'':+i.value;$('tot-'+i.dataset.c).textContent=tot(i.dataset.c);save()}));
+ ra.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const o=S.cur[b.dataset.f];o[b.dataset.c]=Math.max(0,(+o[b.dataset.c]||0)+(+b.dataset.d));$(b.dataset.f+'-'+b.dataset.c).value=o[b.dataset.c];$('tot-'+b.dataset.c).textContent=tot(b.dataset.c);save()}));
+ if($('fullOk'))$('fullOk').onchange=e=>{S.cur.fullOk=e.target.checked;save()};
+ if($('hoboOk'))$('hoboOk').onchange=e=>{S.cur.hoboOk=e.target.checked;save()};
+ $('finBtn').onclick=finish;
+}
+const HEAD=()=>['Date','Route'].concat(...S.setup.crates.map(k=>[k.code+' Issued',k.code+' Fresh',k.code+' Carry',k.code+' HHT']),['100%','HOBO','Van at ramp','Start','Finish','Queue min','Recon min','Recon by']);
+function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code)]),[R.full?(c.fullOk?'Yes':'No'):'',!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),c.ramp||'',hm(c.start),hm(c.end),qmins(c),mins(c.start,c.end),byName(c)])}
+function finish(){
+ const c=S.cur,R=route(c.r)||{};
+ if(R.full&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
+ if(!c.end)c.end=Date.now();
+ c.day=c.day||S.day;c.byName=staffName(c.by)||c.byName||c.by;c.saved=Date.now();
+ S.recons[c.r]=JSON.parse(JSON.stringify(c));S.cur=null;save();
+ enqueue({action:'saveRecon',recon:S.recons[c.r],head:HEAD(),row:rowOf(c)});
+ const totals=S.setup.crates.map(k=>({k,t:num(c.fresh,k.code)+num(c.carry,k.code)}));
+ $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+' saved</h2><p style="margin:0 0 10px">'+hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min · by '+esc(byName(c))+
+  (R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
+  totals.map(x=>'<div>'+esc(x.k.name)+'<small>'+esc(x.k.code)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
+ $('routeNo').value='';$('routeNo').focus();
+}
+drawCur();
+
+/* ---------- today ---------- */
+function rows(){return S.setup.routes.filter(r=>S.recons[r.r]).map(r=>({R:r,c:S.recons[r.r]}))}
+function drawToday(){
+ const rs=rows(),avg=rs.length?Math.round(rs.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/rs.length):0;
+ const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
+ $('kpis').innerHTML='<div><b>'+rs.length+' / '+S.setup.routes.length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+(()=>{const q=rs.map(x=>qmins(x.c)).filter(v=>v!=='');return q.length?'<div><b>'+Math.round(q.reduce((a,b)=>a+b,0)/q.length)+' min</b><span>Average queue time</span></div>':''})()+
+  S.setup.crates.slice(0,2).map(k=>'<div><b>'+(sum('fresh',k.code)+sum('carry',k.code))+'</b><span>'+esc(k.name)+' total</span></div>').join('');
+ const head='<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.code)+'<br>Issued</th><th>'+esc(k.code)+'<br>Fresh</th><th>'+esc(k.code)+'<br>Carry</th><th>'+esc(k.code)+'<br>HHT</th>').join('')+'<th>100%</th><th>HOBO</th><th>Ramp</th><th>Start</th><th>Finish</th><th>Queue<br>min</th><th>Recon<br>min</th><th>By</th></tr></thead>';
+ const body=rs.map(({c})=>{const r=rowOf(c);return'<tr><td><b>'+esc(r[1])+'</b></td>'+r.slice(2).map((v,i)=>'<td>'+((i%4===3&&i<S.setup.crates.length*4)?'<b>'+esc(v)+'</b>':esc(v))+'</td>').join('')+'</tr>'}).join('');
+ const foot='<tfoot><tr><td>Total</td>'+S.setup.crates.map(k=>{const is=sum('issued',k.code),f=sum('fresh',k.code),ca=sum('carry',k.code);return'<td>'+is+'</td><td>'+f+'</td><td>'+ca+'</td><td>'+(f+ca)+'</td>'}).join('')+'<td colspan="8"></td></tr></tfoot>';
+ $('doneTbl').innerHTML=rs.length?head+'<tbody>'+body+'</tbody>'+foot:'<tr><td>No routes reconciled yet today.</td></tr>';
+ const cr=rs.filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));
+ $('carryTbl').innerHTML=cr.length?'<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.name)+'<br>'+esc(k.code)+'</th>').join('')+'</tr></thead><tbody>'+cr.map(x=>'<tr><td><b>'+esc(x.R.r)+'</b></td>'+S.setup.crates.map(k=>'<td>'+num(x.c.carry,k.code)+'</td>').join('')+'</tr>').join('')+'</tbody>':'<tr><td>No carry-over yet.</td></tr>';
+ const p=S.setup.routes.filter(r=>r.r&&!S.recons[r.r]);
+ $('pend').innerHTML=p.length?p.map(r=>'<button data-r="'+esc(r.r)+'">'+esc(r.r)+(r.full?' · 100%':'')+(r.hobo!=='none'?' · HOBO':'')+'</button>').join(''):'<p class="note">All routes done.</p>';
+ $('pend').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('routeNo').value=b.dataset.r;show('recon');$('openBtn').click()});
+}
+$('refresh').onclick=()=>{$('copyMsg').textContent='';pull()};
+async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
+$('copyX').onclick=()=>copy([HEAD().join('\t')].concat(rows().map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.');
+$('copyC').onclick=()=>{const rs=rows().filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));copy('Carry-over for tomorrow\'s load ('+S.day+')\n'+rs.map(x=>'Route '+x.R.r+': '+S.setup.crates.filter(k=>num(x.c.carry,k.code)).map(k=>k.name+' ('+k.code+') '+num(x.c.carry,k.code)).join(', ')).join('\n'),'Carry-over list copied. Paste it into WhatsApp or email.')};
+
+/* ---------- setup ---------- */
+$('syncUrl').value=S.syncUrl||'';
+$('connect').onclick=async()=>{
+ const u=$('syncUrl').value.trim();
+ if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('syncMsg').textContent='This should be the Apps Script web app link ending in /exec.';return}
+ $('syncMsg').textContent='Connecting…';
+ try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncMsg').innerHTML='<span class="okm">Connected to the team sheet.</span>';await pull();drawSetup()}
+ catch(e){$('syncMsg').textContent='Could not reach the sheet. Check the link and that access is set to Anyone.'}
+};
+$('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
+function drawSetup(){
+ const st=S.setup;
+ $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+st.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
+ $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
+ $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th></th></tr></thead><tbody>'+st.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('staffTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.staff[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup();drawWho()});
+ $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{st.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
+ $('routeTbl').innerHTML='<thead><tr><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+st.routes.map((r,i)=>'<tr><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(S.recons[r.r]?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].r=i.value.trim();save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].full=i.checked;save();pushSetup()});
+ $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
+ $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{st.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
+}
+$('unlock').onclick=async()=>{
+ const v=$('pinIn').value.trim();if(!v){$('pinMsg').textContent='Enter the PIN.';return}
+ if(!S.syncUrl){$('pinMsg').textContent='Connect to the team sheet first.';return}
+ $('pinMsg').textContent='Checking…';
+ try{await api({action:'checkPin',pin:v});pin=v;try{sessionStorage.setItem('tallyPin',v)}catch(e){}$('pinIn').value='';$('pinMsg').textContent='';drawLock();drawSetup()}
+ catch(e){$('pinMsg').textContent=/PIN/i.test(e.message)?'Wrong PIN.':'Could not reach the sheet. Check your connection.'}
+};
+$('lockBtn').onclick=()=>{pin='';try{sessionStorage.removeItem('tallyPin')}catch(e){}drawLock()};
+$('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();drawSetup()};
+$('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();drawSetup()};
+let armed='';
+function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
+twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
+twoTap('resetAll','Clear this phone',()=>{const u=S.syncUrl;S=fresh();S.syncUrl=u;save();$('staffNo').value='';drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
+
+status();pull();
+}
+</script>
+</body>
+</html>
