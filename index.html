@@ -330,7 +330,8 @@ function queueTSV(rs){
  L.push('');L.push(['Average Timings','',av(done.map(x=>tod(x.c.start))),av(done.map(x=>tod(x.c.end))),av(done.map(x=>mins(x.c.start,x.c.end))),''].join('\t'));
  return L.join('\n');
 }
-function rows(){return S.setup.routes.filter(r=>S.recons[r.r]).map(r=>({R:r,c:S.recons[r.r]}))}
+const uniq=()=>{const seen=new Set();return S.setup.routes.filter(r=>r.r&&!seen.has(r.r)&&seen.add(r.r))};
+function rows(){return uniq().filter(r=>S.recons[r.r]).map(r=>({R:r,c:S.recons[r.r]}))}
 function tblHTML(rs,empty){
  if(!rs.length)return'<tr><td>'+empty+'</td></tr>';
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
@@ -342,12 +343,12 @@ function tblHTML(rs,empty){
 function drawToday(){
  const rs=rows(),avg=rs.length?Math.round(rs.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/rs.length):0;
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
- $('kpis').innerHTML='<div><b>'+rs.length+' / '+S.setup.routes.filter(r=>r.r).length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+
+ $('kpis').innerHTML='<div><b>'+rs.length+' / '+uniq().length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+
   S.setup.crates.slice(0,2).map(k=>'<div><b>'+(sum('fresh',k.code)+sum('carry',k.code))+'</b><span>'+esc(k.name)+' total</span></div>').join('');
  $('doneTbl').innerHTML=tblHTML(rs,'No routes reconciled yet today.');
  const cr=rs.filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));
  $('carryTbl').innerHTML=cr.length?'<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.name)+'<br>'+esc(k.code)+'</th>').join('')+'</tr></thead><tbody>'+cr.map(x=>'<tr><td><b>'+esc(x.R.r)+'</b></td>'+S.setup.crates.map(k=>'<td>'+num(x.c.carry,k.code)+'</td>').join('')+'</tr>').join('')+'</tbody>':'<tr><td>No carry-over yet.</td></tr>';
- const p=S.setup.routes.filter(r=>r.r&&!S.recons[r.r]);
+ const p=uniq().filter(r=>!S.recons[r.r]);
  $('pend').innerHTML=p.length?p.map(r=>'<button data-r="'+esc(r.r)+'">'+esc(r.r)+(r.full?' · 100%':'')+(r.hobo!=='none'?' · HOBO':'')+'</button>').join(''):'<p class="note">All routes done.</p>';
  $('pend').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('routeNo').value=b.dataset.r;show('recon');$('openBtn').click()});
 }
@@ -376,7 +377,8 @@ function drawSetup(){
  $('staffTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.staff[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup();drawWho()});
  $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
  $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(S.recons[r.r]?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].r=i.value.trim();save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
+ {const seen={},d=[];S.setup.routes.forEach(r=>{if(r.r){if(seen[r.r])d.push(r.r);seen[r.r]=1}});if(d.length)$('setMsg').textContent='Listed more than once: '+[...new Set(d)].join(', ')+'. Remove the extra row with ×.'}
  $('routeTbl').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].full=i.checked;save();pushSetup()});
  $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
  $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
