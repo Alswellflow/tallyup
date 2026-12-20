@@ -100,6 +100,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <nav role="tablist">
 <button role="tab" id="t-recon" aria-selected="true">Recon</button>
 <button role="tab" id="t-today" aria-selected="false">Today</button>
+<button role="tab" id="t-hist" aria-selected="false">History</button>
 <button role="tab" id="t-setup" aria-selected="false">Setup</button>
 </nav></div></header>
 <main>
@@ -128,6 +129,13 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="pend" id="pend"></div>
 </section>
 
+<section id="v-hist" hidden>
+<p class="note">Past days are kept in the team sheet. Pick a date to see that day's records, and add a route number to see just that route.</p>
+<div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
+<div class="btns"><button id="hLoad">Show records</button><button id="hCopy">Copy for Excel</button></div>
+<div class="msg okm" id="hMsg"></div>
+<div class="scroll"><table id="hTbl"></table></div>
+</section>
 <section id="v-setup" hidden>
 <h2 class="s" style="margin-top:0">Team sheet</h2>
 <p class="note">Paste the Google Sheet web app link once. Every phone connected to it saves into the same sheet and sees the same routes.</p>
@@ -144,6 +152,9 @@ h2.s{font-size:20px;margin:18px 0 8px}
 </div>
 <div id="adminArea" hidden>
 <div class="btns"><button id="lockBtn">Lock setup</button></div>
+<h2 class="s">Work day</h2>
+<p class="note">Recons done before this time count as the previous day, so late-night recons stay with their own day. The Today tab clears itself at this time; past days stay in History.</p>
+<label style="max-width:220px">New work day starts at<input type="time" id="dayStart"></label>
 <h2 class="s">Crate types</h2>
 <div class="scroll"><table class="st" id="crateTbl"></table></div>
 <h2 class="s">Staff</h2>
@@ -155,14 +166,16 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
 <div class="msg" id="setMsg"></div>
 </div>
-<p class="note" style="margin-top:28px;text-align:center">TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</p>
 </section>
 </main>
+<footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">TallyUp · Created by Alswell Kwesi Agodzo</footer>
 
 <script>
 {
 const KEY='crateRecon.app1';
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* work day: before the day-start time, it still counts as the previous day */
+const today=()=>{let ds='06:00';try{ds=S.setup.dayStart||ds}catch(e){}const[h,m]=ds.split(':');const d=new Date();if(d.getHours()*60+d.getMinutes()<(+h)*60+(+m))d.setDate(d.getDate()-1);return ymd(d)};
 const hm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const mins=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/60000)):'';
 const qmins=c=>{if(!c.ramp||!c.start)return'';const[h,m]=c.ramp.split(':');const d=new Date(c.start);d.setHours(+h,+m,0,0);return Math.max(0,Math.round((c.start-d)/60000))};
@@ -238,8 +251,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 setInterval(()=>{if(!document.hidden)pull()},60000);
 
 /* ---------- tabs ---------- */
-const tabs=['recon','today','setup'];
-function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});if(t==='today'){drawToday();pull()}if(t==='setup'){drawLock();drawSetup()}}
+const tabs=['recon','today','hist','setup'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});if(t==='today'){drawToday();pull()}if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='setup'){drawLock();drawSetup()}}
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
 
 /* ---------- recon ---------- */
@@ -304,15 +317,20 @@ drawCur();
 
 /* ---------- today ---------- */
 function rows(){return S.setup.routes.filter(r=>S.recons[r.r]).map(r=>({R:r,c:S.recons[r.r]}))}
+function tblHTML(rs,empty){
+ if(!rs.length)return'<tr><td>'+empty+'</td></tr>';
+ const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
+ const head='<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.code)+'<br>Issued</th><th>'+esc(k.code)+'<br>Fresh</th><th>'+esc(k.code)+'<br>Carry</th><th>'+esc(k.code)+'<br>HHT</th>').join('')+'<th>100%</th><th>HOBO</th><th>Ramp</th><th>Start</th><th>Finish</th><th>Queue<br>min</th><th>Recon<br>min</th><th>By</th></tr></thead>';
+ const body=rs.map(({c})=>{const r=rowOf(c);return'<tr><td><b>'+esc(r[1])+'</b></td>'+r.slice(2).map((v,i)=>'<td>'+((i%4===3&&i<S.setup.crates.length*4)?'<b>'+esc(v)+'</b>':esc(v))+'</td>').join('')+'</tr>'}).join('');
+ const foot='<tfoot><tr><td>Total</td>'+S.setup.crates.map(k=>{const is=sum('issued',k.code),f=sum('fresh',k.code),ca=sum('carry',k.code);return'<td>'+is+'</td><td>'+f+'</td><td>'+ca+'</td><td>'+(f+ca)+'</td>'}).join('')+'<td colspan="8"></td></tr></tfoot>';
+ return head+'<tbody>'+body+'</tbody>'+foot;
+}
 function drawToday(){
  const rs=rows(),avg=rs.length?Math.round(rs.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/rs.length):0;
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
  $('kpis').innerHTML='<div><b>'+rs.length+' / '+S.setup.routes.length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+(()=>{const q=rs.map(x=>qmins(x.c)).filter(v=>v!=='');return q.length?'<div><b>'+Math.round(q.reduce((a,b)=>a+b,0)/q.length)+' min</b><span>Average queue time</span></div>':''})()+
   S.setup.crates.slice(0,2).map(k=>'<div><b>'+(sum('fresh',k.code)+sum('carry',k.code))+'</b><span>'+esc(k.name)+' total</span></div>').join('');
- const head='<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.code)+'<br>Issued</th><th>'+esc(k.code)+'<br>Fresh</th><th>'+esc(k.code)+'<br>Carry</th><th>'+esc(k.code)+'<br>HHT</th>').join('')+'<th>100%</th><th>HOBO</th><th>Ramp</th><th>Start</th><th>Finish</th><th>Queue<br>min</th><th>Recon<br>min</th><th>By</th></tr></thead>';
- const body=rs.map(({c})=>{const r=rowOf(c);return'<tr><td><b>'+esc(r[1])+'</b></td>'+r.slice(2).map((v,i)=>'<td>'+((i%4===3&&i<S.setup.crates.length*4)?'<b>'+esc(v)+'</b>':esc(v))+'</td>').join('')+'</tr>'}).join('');
- const foot='<tfoot><tr><td>Total</td>'+S.setup.crates.map(k=>{const is=sum('issued',k.code),f=sum('fresh',k.code),ca=sum('carry',k.code);return'<td>'+is+'</td><td>'+f+'</td><td>'+ca+'</td><td>'+(f+ca)+'</td>'}).join('')+'<td colspan="8"></td></tr></tfoot>';
- $('doneTbl').innerHTML=rs.length?head+'<tbody>'+body+'</tbody>'+foot:'<tr><td>No routes reconciled yet today.</td></tr>';
+ $('doneTbl').innerHTML=tblHTML(rs,'No routes reconciled yet today.');
  const cr=rs.filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));
  $('carryTbl').innerHTML=cr.length?'<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.name)+'<br>'+esc(k.code)+'</th>').join('')+'</tr></thead><tbody>'+cr.map(x=>'<tr><td><b>'+esc(x.R.r)+'</b></td>'+S.setup.crates.map(k=>'<td>'+num(x.c.carry,k.code)+'</td>').join('')+'</tr>').join('')+'</tbody>':'<tr><td>No carry-over yet.</td></tr>';
  const p=S.setup.routes.filter(r=>r.r&&!S.recons[r.r]);
@@ -336,6 +354,8 @@ $('connect').onclick=async()=>{
 $('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
 function drawSetup(){
  const st=S.setup;
+ $('dayStart').value=st.dayStart||'06:00';
+ $('dayStart').onchange=e=>{st.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+st.dayStart+'.'};
  $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+st.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
  $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
  $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th></th></tr></thead><tbody>'+st.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
@@ -355,6 +375,18 @@ $('unlock').onclick=async()=>{
  catch(e){$('pinMsg').textContent=/PIN/i.test(e.message)?'Wrong PIN.':'Could not reach the sheet. Check your connection.'}
 };
 $('lockBtn').onclick=()=>{pin='';try{sessionStorage.removeItem('tallyPin')}catch(e){}drawLock()};
+let hist=[];
+const hRows=()=>{const r=$('hRoute').value.trim();return hist.filter(c=>!r||String(c.r)===r).sort((a,b)=>String(a.r).localeCompare(String(b.r),undefined,{numeric:true})).map(c=>({R:route(c.r)||{r:c.r},c}))};
+function drawHist(){const rs=hRows();$('hTbl').innerHTML=tblHTML(rs,hist.length?'No record for that route on this date.':'No records for this date.')}
+$('hLoad').onclick=async()=>{
+ const d=$('hDate').value;if(!d){$('hMsg').textContent='Pick a date.';return}
+ if(!S.syncUrl){$('hMsg').textContent='Connect to the team sheet first (Setup).';return}
+ $('hMsg').textContent='Loading…';
+ try{const j=await api({action:'load',day:d});hist=(j.recons||[]).filter(c=>c&&c.day===d);$('hMsg').textContent=hist.length+' route'+(hist.length===1?'':'s')+' on '+d+'.';drawHist()}
+ catch(e){$('hMsg').textContent='Could not reach the sheet. Check your connection.'}
+};
+$('hRoute').addEventListener('input',drawHist);
+$('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy([HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.','hMsg')};
 $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();drawSetup()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();drawSetup()};
 let armed='';
