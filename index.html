@@ -122,7 +122,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="btns"><button id="refresh">Refresh</button></div>
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
-<div class="btns"><button id="copyX">Copy for Excel</button><button id="copyC">Copy carry-over list</button></div>
+<div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy for Excel</button><button id="copyC">Copy carry-over list</button></div>
 <div class="msg okm" id="copyMsg"></div>
 <h2 class="s">Carry-over to add to tomorrow's load</h2>
 <div class="scroll"><table id="carryTbl"></table></div>
@@ -133,7 +133,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <section id="v-hist" hidden>
 <p class="note">Past days are kept in the team sheet. Pick a date to see that day's records, and add a route number to see just that route.</p>
 <div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
-<div class="btns"><button id="hLoad">Show records</button><button id="hCopy">Copy for Excel</button></div>
+<div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy for Excel</button></div>
 <div class="msg okm" id="hMsg"></div>
 <div class="scroll"><table id="hTbl"></table></div>
 </section>
@@ -306,7 +306,7 @@ function finish(){
  const c=S.cur,R=route(c.r)||{};
  if(R.full&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
  if(!c.end)c.end=Date.now();
- c.day=c.day||S.day;c.byName=staffName(c.by)||c.byName||c.by;c.saved=Date.now();
+ c.day=c.day||S.day;c.full=!!R.full;c.byName=staffName(c.by)||c.byName||c.by;c.saved=Date.now();
  S.recons[c.r]=JSON.parse(JSON.stringify(c));S.cur=null;save();
  enqueue({action:'saveRecon',recon:S.recons[c.r],head:HEAD(),row:rowOf(c)});
  const totals=S.setup.crates.map(k=>({k,t:num(c.fresh,k.code)+num(c.carry,k.code)}));
@@ -318,6 +318,18 @@ function finish(){
 drawCur();
 
 /* ---------- today ---------- */
+const ordIx=r=>{const i=S.setup.routes.findIndex(x=>x.r===String(r));return i<0?1e6:i};
+/* queue timing sheet: Sr. No, Route, Parked on ramp (start), Removed from ramp (finish), Recon time, Remarks */
+const hmm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const tod=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+function queueTSV(rs){
+ const done=rs.filter(x=>x.c.start&&x.c.end);
+ const L=done.map((x,i)=>{const R=route(x.c.r)||{};const full=x.c.full!=null?x.c.full:R.full;return[i+1,x.c.r,hm(x.c.start),hm(x.c.end),hmm(mins(x.c.start,x.c.end)),full?'100%':''].join('\t')});
+ if(!done.length)return'';
+ const av=a=>hmm(Math.round(a.reduce((s,v)=>s+v,0)/a.length));
+ L.push('');L.push(['Average Timings','',av(done.map(x=>tod(x.c.start))),av(done.map(x=>tod(x.c.end))),av(done.map(x=>mins(x.c.start,x.c.end))),''].join('\t'));
+ return L.join('\n');
+}
 function rows(){return S.setup.routes.filter(r=>S.recons[r.r]).map(r=>({R:r,c:S.recons[r.r]}))}
 function tblHTML(rs,empty){
  if(!rs.length)return'<tr><td>'+empty+'</td></tr>';
@@ -342,6 +354,7 @@ function drawToday(){
 $('refresh').onclick=()=>{$('copyMsg').textContent='';pull()};
 async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
 $('copyX').onclick=()=>copy([HEAD().join('\t')].concat(rows().map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.');
+$('copyQ').onclick=()=>{const t=queueTSV(rows());if(!t){$('copyMsg').textContent='No finished routes yet.';return}copy(t,'Queue timings copied. In the master sheet, click the Sr. No cell of the first row and paste.')};
 $('copyC').onclick=()=>{const rs=rows().filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));copy('Carry-over for tomorrow\'s load ('+S.day+')\n'+rs.map(x=>'Route '+x.R.r+': '+S.setup.crates.filter(k=>num(x.c.carry,k.code)).map(k=>k.name+' ('+k.code+') '+num(x.c.carry,k.code)).join(', ')).join('\n'),'Carry-over list copied. Paste it into WhatsApp or email.')};
 
 /* ---------- setup ---------- */
@@ -377,7 +390,7 @@ $('unlock').onclick=async()=>{
 };
 $('lockBtn').onclick=()=>{pin='';try{sessionStorage.removeItem('tallyPin')}catch(e){}drawLock()};
 let hist=[];
-const hRows=()=>{const r=$('hRoute').value.trim();return hist.filter(c=>!r||String(c.r)===r).sort((a,b)=>String(a.r).localeCompare(String(b.r),undefined,{numeric:true})).map(c=>({R:route(c.r)||{r:c.r},c}))};
+const hRows=()=>{const r=$('hRoute').value.trim();return hist.filter(c=>!r||String(c.r)===r).sort((a,b)=>ordIx(a.r)-ordIx(b.r)||String(a.r).localeCompare(String(b.r),undefined,{numeric:true})).map(c=>({R:route(c.r)||{r:c.r},c}))};
 function drawHist(){const rs=hRows();$('hTbl').innerHTML=tblHTML(rs,hist.length?'No record for that route on this date.':'No records for this date.')}
 $('hLoad').onclick=async()=>{
  const d=$('hDate').value;if(!d){$('hMsg').textContent='Pick a date.';return}
@@ -387,6 +400,7 @@ $('hLoad').onclick=async()=>{
  catch(e){$('hMsg').textContent='Could not reach the sheet. Check your connection.'}
 };
 $('hRoute').addEventListener('input',drawHist);
+$('hCopyQ').onclick=()=>{const t=queueTSV(hRows());if(!t){$('hMsg').textContent='Show some records first.';return}copy(t,'Queue timings copied. Paste in the master sheet at the first Sr. No cell.','hMsg')};
 $('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy([HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.','hMsg')};
 $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup();drawSetup()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
