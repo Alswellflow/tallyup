@@ -162,6 +162,8 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="btns"><button id="addStaff">Add staff</button></div>
 <h2 class="s">Routes</h2>
 <p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Changes save on their own.</p>
+<label>Add several routes at once<input id="bulkR" inputmode="numeric" autocomplete="off" placeholder="e.g. 201 202 203 or 201, 202, 203"></label>
+<div class="btns"><button id="bulkAdd">Add these routes</button></div>
 <div class="scroll"><table class="st" id="routeTbl"></table></div>
 <div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
 <div class="msg" id="setMsg"></div>
@@ -236,7 +238,7 @@ async function pull(){
  await flush();if(S.queue.length)return;
  try{
   const j=await api({action:'load',day:S.day});
-  if(j.setup&&j.setup.crates)S.setup=j.setup;else pushSetup();
+  if(j.setup&&j.setup.crates){if(!pin)S.setup=j.setup}else pushSetup();
   const rs={};(j.recons||[]).forEach(c=>{if(c&&c.day===S.day)rs[c.r]=c});
   S.recons=rs;lastOk=Date.now();offline=false;save();redraw();
  }catch(e){offline=true}
@@ -328,7 +330,7 @@ function tblHTML(rs,empty){
 function drawToday(){
  const rs=rows(),avg=rs.length?Math.round(rs.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/rs.length):0;
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
- $('kpis').innerHTML='<div><b>'+rs.length+' / '+S.setup.routes.length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+(()=>{const q=rs.map(x=>qmins(x.c)).filter(v=>v!=='');return q.length?'<div><b>'+Math.round(q.reduce((a,b)=>a+b,0)/q.length)+' min</b><span>Average queue time</span></div>':''})()+
+ $('kpis').innerHTML='<div><b>'+rs.length+' / '+S.setup.routes.filter(r=>r.r).length+'</b><span>Routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+(()=>{const q=rs.map(x=>qmins(x.c)).filter(v=>v!=='');return q.length?'<div><b>'+Math.round(q.reduce((a,b)=>a+b,0)/q.length)+' min</b><span>Average queue time</span></div>':''})()+
   S.setup.crates.slice(0,2).map(k=>'<div><b>'+(sum('fresh',k.code)+sum('carry',k.code))+'</b><span>'+esc(k.name)+' total</span></div>').join('');
  $('doneTbl').innerHTML=tblHTML(rs,'No routes reconciled yet today.');
  const cr=rs.filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));
@@ -353,19 +355,18 @@ $('connect').onclick=async()=>{
 };
 $('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
 function drawSetup(){
- const st=S.setup;
- $('dayStart').value=st.dayStart||'06:00';
- $('dayStart').onchange=e=>{st.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+st.dayStart+'.'};
- $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+st.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
- $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
- $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th></th></tr></thead><tbody>'+st.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('staffTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{st.staff[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup();drawWho()});
- $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{st.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
- $('routeTbl').innerHTML='<thead><tr><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+st.routes.map((r,i)=>'<tr><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(S.recons[r.r]?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].r=i.value.trim();save();pushSetup()});
- $('routeTbl').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].full=i.checked;save();pushSetup()});
- $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{st.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
- $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{st.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
+ $('dayStart').value=S.setup.dayStart||'06:00';
+ $('dayStart').onchange=e=>{S.setup.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+S.setup.dayStart+'.'};
+ $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+S.setup.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
+ $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
+ $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th></th></tr></thead><tbody>'+S.setup.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('staffTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.staff[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup();drawWho()});
+ $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
+ $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(S.recons[r.r]?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].r=i.value.trim();save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].full=i.checked;save();pushSetup()});
+ $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
+ $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
 }
 $('unlock').onclick=async()=>{
  const v=$('pinIn').value.trim();if(!v){$('pinMsg').textContent='Enter the PIN.';return}
@@ -387,8 +388,10 @@ $('hLoad').onclick=async()=>{
 };
 $('hRoute').addEventListener('input',drawHist);
 $('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy([HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.','hMsg')};
-$('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();drawSetup()};
-$('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();drawSetup()};
+$('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup();drawSetup()};
+$('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
+$('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
+ S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
 let armed='';
 function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
 twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
