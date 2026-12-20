@@ -53,8 +53,9 @@ label input,label select{margin-top:4px;color:var(--ink)}
 .times div{flex:1 1 40%;background:var(--con2);border-radius:10px;padding:8px 12px}
 .times b{display:block;font-size:24px;line-height:1.1}
 .times span{font-size:13px;color:var(--mut)}
-.crate{border-top:1.5px solid var(--con);padding:12px 0}
-.crate h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.crate{border-top:1.5px solid var(--con);padding:12px 0 12px 12px;border-left:6px solid var(--cc,#888);margin-top:6px}
+.crate h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.code{background:var(--cc,#888);color:#fff;font-weight:800;font-size:22px;letter-spacing:.5px;padding:2px 12px;border-radius:8px;line-height:1.3}
 .crate h3 small{color:var(--mut);font-weight:500}
 .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .step{display:flex;margin-top:4px}
@@ -204,6 +205,8 @@ const staffName=no=>(S.setup.staff.find(s=>s.no===String(no).trim())||{}).name;
 const route=r=>S.setup.routes.find(x=>x.r===String(r).trim());
 const byName=c=>c.byName||staffName(c.by)||c.by||'';
 const num=(o,k)=>+((o||{})[k])||0;
+const CC={'99240':'#7b2cbf','99120':'#d9480f','99040':'#1c64d1','99050':'#8a5a2b','99250':'#c2185b'},PAL=['#2b8a3e','#0b7285','#5f3dc4','#e67700'];
+const ccol=(code,i)=>CC[code]||PAL[i%PAL.length];
 
 /* ---------- sync with Google Sheet ---------- */
 let busy=false,lastOk=0,ft=null,offline=false;
@@ -288,7 +291,7 @@ function drawCur(){
   '<div class="times"><div><span>Start</span><b>'+(hm(c.start)||'--:--')+'</b></div><div><span>Finish</span><b>'+(hm(c.end)||'--:--')+'</b></div><div><span>Queue (ramp to start)</span><b id="qMin">'+(qmins(c)===''?'–':qmins(c)+' min')+'</b></div><div><span>Recon time</span><b>'+(mins(c.start,c.end)===''?'–':mins(c.start,c.end)+' min')+'</b></div></div>';
  const bindRamp=()=>{const setR=v=>{S.cur.ramp=v;save();if($('qMin'))$('qMin').textContent=qmins(S.cur)===''?'–':qmins(S.cur)+' min'};$('rampT').onchange=e=>setR(e.target.value);$('rampNow').onclick=()=>{const d=new Date(),v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('rampT').value=v;setR(v)}};
  if(!started){h+='<button class="go y" id="startBtn">Start reconciliation</button></div>';ra.innerHTML=h;bindRamp();$('startBtn').onclick=()=>{S.cur.start=Date.now();S.cur.by=S.staffNo;save();drawCur()};return}
- h+=S.setup.crates.map(k=>'<div class="crate"><h3>'+esc(k.name)+' <small>'+esc(k.code)+'</small></h3><div class="cnt">'+
+ h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt">'+
   ['issued','fresh','carry'].map(f=>'<label>'+({issued:'Issued (loaded)',fresh:'Fresh return (empty)',carry:'Carry-over (in van)'})[f]+'<div class="step"><button type="button" data-d="-1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="'+f+'-'+esc(k.code)+'" inputmode="numeric" data-f="'+f+'" data-c="'+esc(k.code)+'" value="'+esc(c[f][k.code]??'')+'" placeholder="0"><button type="button" data-d="1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>').join('')+
   '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div></div></div></div>').join('');
  if(R.full)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
@@ -313,7 +316,7 @@ function finish(){
  const totals=S.setup.crates.map(k=>({k,t:num(c.fresh,k.code)+num(c.carry,k.code)}));
  $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+' saved</h2><p style="margin:0 0 10px">'+hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min · by '+esc(byName(c))+
   (R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
-  totals.map(x=>'<div>'+esc(x.k.name)+'<small>'+esc(x.k.code)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
+  totals.map((x,ci)=>'<div style="border-left:8px solid '+ccol(x.k.code,ci)+'"><span class="code" style="--cc:'+ccol(x.k.code,ci)+';font-size:16px">'+esc(x.k.code)+'</span><small>'+esc(x.k.name)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
  $('routeNo').value='';$('routeNo').focus();
 }
 drawCur();
