@@ -161,7 +161,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="msg" id="rtMsg"></div>
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
-<div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over list</button></div>
+<div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over (Excel)</button><button id="copyCW">Copy carry-over (WhatsApp)</button></div>
 <div class="msg okm" id="copyMsg"></div>
 <h2 class="s">Carry-over to add to tomorrow's load</h2>
 <div class="scroll"><table id="carryTbl"></table></div>
@@ -467,7 +467,15 @@ async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(e
 const crateTSV=(rs,day)=>['Crate and Pallet Reconciliation Details','Date\t'+dmy(day),HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n');
 $('copyX').onclick=()=>{const rs=rows();if(!rs.length){$('copyMsg').textContent='No finished routes yet.';return}copy(crateTSV(rs,S.day),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.')};
 $('copyQ').onclick=()=>{const t=queueTSV(rows(),S.day);if(!t){$('copyMsg').textContent='No finished routes yet.';return}copy(t,'Queue timings copied with headings. In Excel, click cell A1 of a blank sheet and paste.')};
-$('copyC').onclick=()=>{const rs=rows().filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));copy('Carry-over for tomorrow\'s load ('+S.day+')\n'+rs.map(x=>'Route '+x.R.r+': '+S.setup.crates.filter(k=>num(x.c.carry,k.code)).map(k=>k.name+' ('+k.code+') '+num(x.c.carry,k.code)).join(', ')).join('\n'),'Carry-over list copied. Paste it into WhatsApp or email.')};
+const carryRows=()=>rows().filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));
+$('copyC').onclick=()=>{const rs=carryRows();if(!rs.length){$('copyMsg').textContent='No carry-over today.';return}
+ const ks=S.setup.crates.filter(k=>rs.some(x=>num(x.c.carry,k.code)));
+ const L=['Carry-over for next day\'s load','Date\t'+dmy(S.day),['Sr. No','Route'].concat(ks.map(k=>k.code+' '+k.name)).join('\t')];
+ rs.forEach((x,i)=>L.push([i+1,x.R.r].concat(ks.map(k=>num(x.c.carry,k.code))).join('\t')));
+ L.push(['Total',''].concat(ks.map(k=>rs.reduce((a,x)=>a+num(x.c.carry,k.code),0))).join('\t'));
+ copy(L.join('\n'),'Carry-over table copied. In Excel, click cell A1 of a blank sheet and paste: each crate code gets its own column.')};
+$('copyCW').onclick=()=>{const rs=carryRows();if(!rs.length){$('copyMsg').textContent='No carry-over today.';return}
+ copy('*Carry-over for next day\'s load*\n'+dmy(S.day)+'\n\n'+rs.map(x=>'Route '+x.R.r+'\n'+S.setup.crates.filter(k=>num(x.c.carry,k.code)).map(k=>'  '+k.code+' '+k.name+': '+num(x.c.carry,k.code)).join('\n')).join('\n\n'),'Carry-over copied for WhatsApp.')};
 
 /* ---------- setup ---------- */
 $('syncUrl').value=S.syncUrl||'';
