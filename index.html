@@ -114,6 +114,15 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <label style="margin-top:10px">Personal PIN<input id="lkPin" type="password" inputmode="numeric" autocomplete="off"></label>
 <button class="go" id="lkGo" style="margin-top:14px">Sign in</button>
 <div class="msg" id="lkMsg"></div>
+<div id="cpBox" hidden class="card" style="margin-top:16px">
+<h2 style="margin:0 0 4px;font-size:20px" id="cpTitle">Choose your own PIN</h2>
+<p class="note" id="cpNote">Only you will know it.</p>
+<label id="cpOldL">Current PIN<input id="cpOld" type="password" inputmode="numeric" autocomplete="off"></label>
+<label style="margin-top:8px">New PIN (4 to 6 digits)<input id="cpNew" type="password" inputmode="numeric" autocomplete="off"></label>
+<label style="margin-top:8px">New PIN again<input id="cpNew2" type="password" inputmode="numeric" autocomplete="off"></label>
+<div class="btns"><button class="go" id="cpGo" style="width:auto;min-height:44px;font-size:16px">Save my PIN</button><button id="cpCancel">Cancel</button></div>
+<div class="msg" id="cpMsg"></div>
+</div>
 <p class="note">For your security the app locks after 30 minutes without use.</p>
 <div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">Not connected to the team sheet yet. Open the team link from WhatsApp, or paste the Google Sheet link here.</p>
 <label>Google Sheet link<input id="lkUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
@@ -127,7 +136,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <label>Route number<input id="routeNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label>
 </div>
 <div class="who" id="who"></div>
-<div class="btns" style="margin:4px 0 0"><button type="button" id="signOut" style="min-height:36px">Sign out</button></div>
+<div class="btns" style="margin:4px 0 0"><button type="button" id="signOut" style="min-height:36px">Sign out</button><button type="button" id="chPin" style="min-height:36px">Change my PIN</button></div>
 <button class="go" id="openBtn" style="margin-top:10px">Open route</button>
 </div>
 <div id="routeArea"></div>
@@ -299,7 +308,7 @@ const IDLE=30*60*1000;
 async function pinHash(no,pin){const b=new TextEncoder().encode('tallyup|'+no+'|'+pin);const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const staffRec=no=>S.setup.staff.find(s=>s.no===String(no).trim());
 function signedIn(){return S.session&&staffRec(S.session.no)&&Date.now()-(S.session.last||0)<IDLE}
-function lockNow(msg){S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
+function lockNow(msg){$('cpBox').hidden=true;S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
 function drawLkConn(){$('lkConn').hidden=!!S.syncUrl}
 $('lkConnect').onclick=async()=>{const u=$('lkUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('lkMsg').textContent='This should be the link ending in /exec.';return}
  $('lkMsg').textContent='Connecting…';try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncUrl').value=u;await pull();$('lkMsg').textContent='Connected. Now sign in.';drawLkConn()}catch(e){$('lkMsg').textContent='Could not reach the sheet.'}};
@@ -312,11 +321,37 @@ $('lkGo').onclick=async()=>{
  const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim(),st=staffRec(no);
  if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';return}
  if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
+ if(st.pinHash&&st.pinTemp){openCp(no,pin,true);return}
  S.session={no,last:Date.now()};S.staffNo=no;save();$('staffNo').value=no;$('lkPin').value='';$('lkMsg').textContent='';$('lock').hidden=true;drawWho();
  if(!st.pinHash)$('who').textContent='Reconciled by: '+st.name+' (no personal PIN set yet — ask the admin)';
 };
 $('lkPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lkGo').click()});
 $('signOut').onclick=()=>lockNow('Signed out.');
+/* change own PIN */
+let CP=null;
+function openCp(no,oldPin,forced){CP={no,oldPin,forced};$('lock').hidden=false;$('cpBox').hidden=false;
+ $('cpTitle').textContent=forced?'Choose your own PIN':'Change my PIN';
+ $('cpNote').textContent=forced?'You signed in with a temporary PIN from the admin. Choose your own PIN now; only you will know it.':'Enter your current PIN, then your new PIN twice.';
+ $('cpOldL').hidden=!!forced;$('cpOld').value='';$('cpNew').value='';$('cpNew2').value='';$('cpMsg').textContent='';$('lkMsg').textContent='';($('cpOld').closest('label').hidden?$('cpNew'):$('cpOld')).focus()}
+const weakPin=(p,no)=>/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p)||p===String(no)||String(no).includes(p);
+$('chPin').onclick=()=>{if(!signedIn())return checkLock();openCp(S.session.no,null,false)};
+$('cpCancel').onclick=()=>{$('cpBox').hidden=true;if(CP&&!CP.forced)$('lock').hidden=true;else lockNow('');CP=null};
+$('cpGo').onclick=async()=>{
+ const st=staffRec(CP.no),old=CP.forced?CP.oldPin:$('cpOld').value.trim(),n1=$('cpNew').value.trim(),n2=$('cpNew2').value.trim();
+ if(!st){$('cpMsg').textContent='Staff number not found.';return}
+ if(st.pinHash&&await pinHash(CP.no,old)!==st.pinHash){$('cpMsg').textContent='Current PIN is wrong.';return}
+ if(!/^\d{4,6}$/.test(n1)){$('cpMsg').textContent='New PIN must be 4 to 6 digits.';return}
+ if(n1!==n2){$('cpMsg').textContent='The two new PINs do not match.';return}
+ if(n1===old){$('cpMsg').textContent='Choose a different PIN from the old one.';return}
+ if(weakPin(n1,CP.no)){$('cpMsg').textContent='Too easy to guess (like 1234, 0000 or your staff number). Choose another.';return}
+ if(!S.syncUrl||!navigator.onLine){$('cpMsg').textContent='Changing a PIN needs a network connection.';return}
+ $('cpMsg').textContent='Saving…';
+ const oldHash=st.pinHash||'',newHash=await pinHash(CP.no,n1);
+ try{await api({action:'setStaffPin',no:CP.no,oldHash,newHash})}catch(e){$('cpMsg').textContent=/PIN/i.test(e.message)?'Current PIN is wrong.':(/action/i.test(e.message)?'The sheet needs the latest update (Code.gs). Ask the admin.':'Could not reach the sheet. Try again.');return}
+ st.pinHash=newHash;st.pinTemp=false;save();
+ S.session={no:CP.no,last:Date.now()};S.staffNo=CP.no;save();$('staffNo').value=CP.no;$('cpBox').hidden=true;$('lock').hidden=true;$('lkPin').value='';drawWho();
+ $('who').textContent='Reconciled by: '+st.name+' · New PIN saved.';CP=null;
+};
 $('lkNo').value=S.session?S.session.no:'';
 $('staffNo').value=S.staffNo||'';
 function drawWho(){const v=$('staffNo').value,n=staffName(v);$('who').textContent=v?(n?'Reconciled by: '+n:'Staff number not found. Add it under Setup.'):'';$('sub').textContent='Crate and pallet reconciliation · '+S.day}
@@ -450,7 +485,7 @@ function drawSetup(){
  $('staffTbl').querySelectorAll('input.spin').forEach(i=>i.onchange=async()=>{const st=S.setup.staff[i.dataset.i],v=i.value.trim();
   if(!/^\d{4,6}$/.test(v)){$('setMsg').textContent='PIN must be 4 to 6 digits.';i.value='';return}
   if(!st.no){$('setMsg').textContent='Enter the staff number first.';i.value='';return}
-  st.pinHash=await pinHash(st.no,v);save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='PIN saved for '+(st.name||st.no)+'.'});
+  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.'});
  $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
  $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
