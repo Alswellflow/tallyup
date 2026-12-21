@@ -206,7 +206,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <label>Add several routes at once<input id="bulkR" inputmode="numeric" autocomplete="off" placeholder="e.g. 201 202 203 or 201, 202, 203"></label>
 <div class="btns"><button id="bulkAdd">Add these routes</button></div>
 <div class="scroll"><table class="st" id="routeTbl"></table></div>
-<div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
+<div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="carryAllOn">Carry-over on for all</button><button id="carryAllOff">Carry-over off for all</button><button id="resetAll">Clear this phone</button></div>
 <div class="msg" id="setMsg"></div>
 </div>
 </section>
@@ -371,6 +371,10 @@ $('openBtn').addEventListener('click',()=>{
  save();drawCur();
 });
 const tot=c=>num(S.cur.fresh,c)+num(S.cur.carry,c);
+/* variance = fresh return - issued (today's carry-over stays with the salesman, so it is not counted as returned) */
+const varOf=(c,code)=>{const i=(c.issued||{})[code];return i===''||i==null?null:num(c.fresh,code)-(+i)};
+const fmtV=v=>v==null?'':v>0?'+'+v:String(v);
+const varHTML=v=>v==null?'<span style="opacity:.6">–</span>':'<span style="color:'+(v<0?'#b3261e':v>0?'#1d6b3a':'inherit')+'">'+fmtV(v)+'</span>'+(v<0?' <small>short</small>':v>0?' <small>excess</small>':'');
 function drawCur(){
  const c=S.cur,ra=$('routeArea');if(!c){ra.innerHTML='';return}
  const R=route(c.r)||{};const started=!!c.start,ended=!!c.end;
@@ -382,13 +386,13 @@ function drawCur(){
  if(!started){h+='<button class="go y" id="startBtn">Start reconciliation</button></div>';ra.innerHTML=h;$('startBtn').onclick=()=>{S.cur.start=Date.now();S.cur.by=S.staffNo;save();drawCur()};return}
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt">'+
   ['issued','fresh','carry'].map(f=>'<label>'+({issued:'Issued (loaded)',fresh:'Fresh return (empty)',carry:'Carry-over (in van)'})[f]+'<div class="step"><button type="button" data-d="-1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="'+f+'-'+esc(k.code)+'" inputmode="numeric" data-f="'+f+'" data-c="'+esc(k.code)+'" value="'+esc(c[f][k.code]??'')+'" placeholder="0"><button type="button" data-d="1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>').join('')+
-  '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div></div></div></div>').join('');
+  '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div><div style="text-align:right"><span>Variance (fresh return − issued)</span><b id="var-'+esc(k.code)+'" style="font-size:22px">'+varHTML(varOf(c,k.code))+'</b></div></div></div></div>').join('');
  if(R.full)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
  if(R.hobo&&R.hobo!=='none')h+='<label class="chk"><input type="checkbox" id="hoboOk" '+(c.hoboOk?'checked':'')+'> HOBO logger '+(R.hobo==='issue'?'issued to':'collected from')+' this van</label>';
  h+='<div class="msg" id="curMsg"></div><button class="go" id="finBtn">'+(ended?'Save correction':'Finish and save')+'</button>'+(ended?'<div class="btns"><button type="button" id="cancelEdit">Cancel</button><button type="button" id="delRec">Delete this entry (admin)</button></div>':'')+'</div>';
  ra.innerHTML=h;
- ra.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');S.cur[i.dataset.f][i.dataset.c]=i.value===''?'':+i.value;$('tot-'+i.dataset.c).textContent=tot(i.dataset.c);save()}));
- ra.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const o=S.cur[b.dataset.f];o[b.dataset.c]=Math.max(0,(+o[b.dataset.c]||0)+(+b.dataset.d));$(b.dataset.f+'-'+b.dataset.c).value=o[b.dataset.c];$('tot-'+b.dataset.c).textContent=tot(b.dataset.c);save()}));
+ ra.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');S.cur[i.dataset.f][i.dataset.c]=i.value===''?'':+i.value;$('tot-'+i.dataset.c).textContent=tot(i.dataset.c);$('var-'+i.dataset.c).innerHTML=varHTML(varOf(S.cur,i.dataset.c));save()}));
+ ra.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const o=S.cur[b.dataset.f];o[b.dataset.c]=Math.max(0,(+o[b.dataset.c]||0)+(+b.dataset.d));$(b.dataset.f+'-'+b.dataset.c).value=o[b.dataset.c];$('tot-'+b.dataset.c).textContent=tot(b.dataset.c);$('var-'+b.dataset.c).innerHTML=varHTML(varOf(S.cur,b.dataset.c));save()}));
  if($('fullOk'))$('fullOk').onchange=e=>{S.cur.fullOk=e.target.checked;save()};
  if($('hoboOk'))$('hoboOk').onchange=e=>{S.cur.hoboOk=e.target.checked;save()};
  $('finBtn').onclick=finish;
@@ -399,8 +403,8 @@ function drawCur(){
    enqueue({action:'saveRecon',recon:v,head:HEAD(),row:rowOf(v)});S.cur=null;save();drawCur();
    return 'Route '+v.r+' entry deleted for '+dmy(v.day)+'.'},$('routeArea'))};
 }
-const HEAD=()=>['Date','Route'].concat(...S.setup.crates.map(k=>[k.code+' Issued',k.code+' Fresh',k.code+' Carry',k.code+' HHT']),['100%','HOBO','Start','Finish','Recon min','Recon by']);
-function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code)]),[R.full?(c.fullOk?'Yes':'No'):'',!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),hm(c.start),hm(c.end),mins(c.start,c.end),byName(c)])}
+const HEAD=()=>['Date','Route'].concat(...S.setup.crates.map(k=>[k.code+' Issued',k.code+' Fresh',k.code+' Carry',k.code+' HHT',k.code+' Variance']),['100%','HOBO','Start','Finish','Recon min','Recon by']);
+function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code),fmtV(varOf(c,k.code))]),[R.full?(c.fullOk?'Yes':'No'):'',!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),hm(c.start),hm(c.end),mins(c.start,c.end),byName(c)])}
 function finish(){
  const c=S.cur,R=route(c.r)||{};
  if(R.full&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
@@ -441,9 +445,9 @@ function rows(){return uniq().filter(r=>isDone(r.r)).map(r=>({R:r,c:S.recons[r.r
 function tblHTML(rs,empty){
  if(!rs.length)return'<tr><td>'+empty+'</td></tr>';
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
- const head='<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.code)+'<br>Issued</th><th>'+esc(k.code)+'<br>Fresh</th><th>'+esc(k.code)+'<br>Carry</th><th>'+esc(k.code)+'<br>HHT</th>').join('')+'<th>100%</th><th>HOBO</th><th>Start</th><th>Finish</th><th>Recon<br>min</th><th>By</th></tr></thead>';
- const body=rs.map(({c})=>{const r=rowOf(c);return'<tr><td><b>'+esc(r[1])+'</b></td>'+r.slice(2).map((v,i)=>'<td>'+((i%4===3&&i<S.setup.crates.length*4)?'<b>'+esc(v)+'</b>':esc(v))+'</td>').join('')+'</tr>'}).join('');
- const foot='<tfoot><tr><td>Total</td>'+S.setup.crates.map(k=>{const is=sum('issued',k.code),f=sum('fresh',k.code),ca=sum('carry',k.code);return'<td>'+is+'</td><td>'+f+'</td><td>'+ca+'</td><td>'+(f+ca)+'</td>'}).join('')+'<td colspan="6"></td></tr></tfoot>';
+ const head='<thead><tr><th>Route</th>'+S.setup.crates.map(k=>'<th>'+esc(k.code)+'<br>Issued</th><th>'+esc(k.code)+'<br>Fresh</th><th>'+esc(k.code)+'<br>Carry</th><th>'+esc(k.code)+'<br>HHT</th><th>'+esc(k.code)+'<br>Var</th>').join('')+'<th>100%</th><th>HOBO</th><th>Start</th><th>Finish</th><th>Recon<br>min</th><th>By</th></tr></thead>';
+ const body=rs.map(({c})=>{const r=rowOf(c);return'<tr><td><b>'+esc(r[1])+'</b></td>'+r.slice(2).map((v,i)=>{const n=S.setup.crates.length*5;if(i<n&&i%5===4){const x=v===''?null:+v;return'<td>'+varHTML(x)+'</td>'}return'<td>'+((i%5===3&&i<n)?'<b>'+esc(v)+'</b>':esc(v))+'</td>'}).join('')+'</tr>'}).join('');
+ const foot='<tfoot><tr><td>Total</td>'+S.setup.crates.map(k=>{const is=sum('issued',k.code),f=sum('fresh',k.code),ca=sum('carry',k.code);const vs=rs.map(x=>varOf(x.c,k.code)).filter(v=>v!=null),vt=vs.length?vs.reduce((a,b)=>a+b,0):null;return'<td>'+is+'</td><td>'+f+'</td><td>'+ca+'</td><td>'+(f+ca)+'</td><td>'+varHTML(vt)+'</td>'}).join('')+'<td colspan="6"></td></tr></tfoot>';
  return head+'<tbody>'+body+'</tbody>'+foot;
 }
 function drawToday(){
@@ -487,10 +491,11 @@ function drawSetup(){
   if(!st.no){$('setMsg').textContent='Enter the staff number first.';i.value='';return}
   st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.'});
  $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
- $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Carry-over<br>to issue</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
  {const seen={},d=[];S.setup.routes.forEach(r=>{if(r.r){if(seen[r.r])d.push(r.r);seen[r.r]=1}});if(d.length)$('setMsg').textContent='Listed more than once: '+[...new Set(d)].join(', ')+'. Remove the extra row with ×.'}
- $('routeTbl').querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].full=i.checked;save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[id^=rf]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].full=i.checked;save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[id^=rc]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].carry=i.checked;save();pushSetup()});
  $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
  $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
 }
@@ -543,30 +548,32 @@ $('iOpen').onclick=async()=>{
  try{prev=await dayRecs(shiftDay(d,-1));cur=await dayRecs(d)}catch(e){$('iMsg').textContent='Could not reach the sheet. Check your connection.';return}
  $('iMsg').textContent='';
  const pr=prev[r],ex=cur[r];
- IS={d,r,carry:{},fresh:{},ex:ex?JSON.parse(JSON.stringify(ex)):null,hasPrev:!!(pr&&pr.end)};
+ const RR=route(r)||{};IS={d,r,carry:{},fresh:{},ex:ex?JSON.parse(JSON.stringify(ex)):null,hasPrev:!!(pr&&pr.end),useCarry:ex&&ex.issueAt?(ex.useCarry!==false):RR.carry!==false};
  S.setup.crates.forEach(k=>{IS.carry[k.code]=pr?num(pr.carry,k.code):0;IS.fresh[k.code]=ex&&ex.issueFresh?ex.issueFresh[k.code]??'':''});
  drawIssue();
 };
 function drawIssue(){
  const ia=$('iArea');if(!IS){ia.innerHTML='';return}
- const tot=c=>num(IS.fresh,c)+num(IS.carry,c);
+ const cv=c=>IS.useCarry?num(IS.carry,c):0,tot=c=>num(IS.fresh,c)+cv(c);
  let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(IS.r)+'</h2><p class="note" style="margin:4px 0 10px">Sales date '+dmy(IS.d)+(IS.hasPrev?' · carry-over from the '+dmy(shiftDay(IS.d,-1))+' recon':' · no recon found for '+dmy(shiftDay(IS.d,-1))+', carry-over set to 0')+(IS.ex&&IS.ex.issueAt?' · <b>already issued</b>, saving will update it':'')+'</p>';
+ h+='<label class="chk"><input type="checkbox" id="iUse" '+(IS.useCarry?'checked':'')+'> Add carry-over to this issue</label>';
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">'+
   '<label>Fresh crates loaded<div class="step"><button type="button" data-d="-1" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="if-'+esc(k.code)+'" inputmode="numeric" data-c="'+esc(k.code)+'" value="'+esc(IS.fresh[k.code])+'" placeholder="0"><button type="button" data-d="1" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>'+
-  '<label>Carry-over (from recon)<div style="font-size:26px;font-weight:800;padding:4px 0">'+IS.carry[k.code]+'</div></label>'+
+  '<label>Carry-over (from recon)<div style="font-size:26px;font-weight:800;padding:4px 0'+(IS.useCarry?'':';text-decoration:line-through;opacity:.5')+'">'+IS.carry[k.code]+'</div></label>'+
   '<div class="hht"><div><span>Total issued</span><b id="it-'+esc(k.code)+'">'+tot(k.code)+'</b></div></div></div></div>').join('');
  h+='<button class="go" id="iSave" style="margin-top:12px">Save issue</button></div>';
  ia.innerHTML=h;
  ia.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');IS.fresh[i.dataset.c]=i.value===''?'':+i.value;$('it-'+i.dataset.c).textContent=tot(i.dataset.c)}));
  ia.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.c;IS.fresh[c]=Math.max(0,num(IS.fresh,c)+(+b.dataset.d));$('if-'+c).value=IS.fresh[c];$('it-'+c).textContent=tot(c)}));
  $('iSave').onclick=saveIssue;
+ $('iUse').onchange=e=>{IS.useCarry=e.target.checked;drawIssue()};
 }
 function saveIssue(){
  const {d,r}=IS;
  const rec=IS.ex||{day:d,r,start:null,end:null,issued:{},fresh:{},carry:{},fullOk:false,hoboOk:false};
  rec.issued=rec.issued||{};rec.issueFresh={};rec.issueCarry={};
- S.setup.crates.forEach(k=>{rec.issueFresh[k.code]=num(IS.fresh,k.code);rec.issueCarry[k.code]=num(IS.carry,k.code);rec.issued[k.code]=num(IS.fresh,k.code)+num(IS.carry,k.code)});
- rec.issueBy=S.staffNo;rec.issueByName=staffName(S.staffNo);rec.issueAt=Date.now();
+ S.setup.crates.forEach(k=>{rec.issueFresh[k.code]=num(IS.fresh,k.code);rec.issueCarry[k.code]=IS.useCarry?num(IS.carry,k.code):0;rec.issued[k.code]=num(IS.fresh,k.code)+rec.issueCarry[k.code]});
+ rec.useCarry=IS.useCarry;rec.issueBy=S.staffNo;rec.issueByName=staffName(S.staffNo);rec.issueAt=Date.now();
  if(d===S.day){S.recons[r]=rec;if(S.cur&&S.cur.r===r){S.cur.issued=JSON.parse(JSON.stringify(rec.issued));drawCur()}}
  else{(ICache[d]=ICache[d]||{})[r]=Object.assign(rec,{_local:1})}
  save();
@@ -595,6 +602,8 @@ $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup(
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
+$('carryAllOn').onclick=()=>{S.setup.routes.forEach(r=>r.carry=true);save();pushSetup();drawSetup();$('setMsg').textContent='Carry-over will be added to the issue for all routes.'};
+$('carryAllOff').onclick=()=>{S.setup.routes.forEach(r=>r.carry=false);save();pushSetup();drawSetup();$('setMsg').textContent='Carry-over will not be added automatically for any route.'};
 let armed='';
 /* admin clear: blanks recon entries on the same date (issued figures are kept) */
 const voided=c=>{const v=JSON.parse(JSON.stringify(c));delete v._local;
