@@ -132,7 +132,8 @@ h2.s{font-size:20px;margin:18px 0 8px}
 </section>
 <section id="v-today" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="btns"><button id="refresh">Refresh</button></div>
+<div class="btns"><button id="refresh">Refresh</button><button id="resetToday">Reset Today (admin)</button></div>
+<div class="msg" id="rtMsg"></div>
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
 <div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over list</button></div>
@@ -191,7 +192,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 const KEY='crateRecon.app1';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* work day: before the day-start time, it still counts as the previous day */
-const today=()=>{let ds='06:00';try{ds=S.setup.dayStart||ds}catch(e){}const[h,m]=ds.split(':');const d=new Date();if(d.getHours()*60+d.getMinutes()<(+h)*60+(+m))d.setDate(d.getDate()-1);return ymd(d)};
+const today=()=>{let ds='06:00';try{ds=S.setup.dayStart||ds}catch(e){}const[h,m]=ds.split(':');const d=new Date();if(d.getHours()*60+d.getMinutes()<(+h)*60+(+m))d.setDate(d.getDate()-1);let t=ymd(d);try{if(S.setup.dayFloor&&S.setup.dayFloor>t)t=S.setup.dayFloor}catch(e){}return t};
 const hm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const mins=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/60000)):'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -499,6 +500,14 @@ $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});sa
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
 let armed='';
+let rtArm=0;
+$('resetToday').onclick=()=>{
+ if(!pin){$('rtMsg').textContent='Admin only: unlock Setup with the PIN first, then come back here.';return}
+ const nd=shiftDay(S.day,1);
+ if(Date.now()-rtArm>8000){rtArm=Date.now();$('rtMsg').textContent='This closes '+dmy(S.day)+' (it stays in History). Recons from now on count as '+dmy(nd)+'. Tap Reset Today again to confirm.';return}
+ rtArm=0;S.setup.dayFloor=nd;save();pushSetup();rollDay();drawToday();drawCur();drawWho();
+ $('rtMsg').innerHTML='<span class="okm">Today cleared. '+dmy(shiftDay(nd,-1))+' is in History.</span>';
+};
 function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
 twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
 twoTap('resetAll','Clear this phone',()=>{const u=S.syncUrl;S=fresh();S.syncUrl=u;save();$('staffNo').value='';drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
