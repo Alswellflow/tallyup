@@ -105,14 +105,29 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <button role="tab" id="t-hist" aria-selected="false">History</button>
 <button role="tab" id="t-setup" aria-selected="false">Setup</button>
 </nav></div></header>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto">
+<div style="background:var(--y);color:var(--yk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid #111"><div><b style="font-size:30px;line-height:1">TallyUp</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div>
+<div style="max-width:420px;margin:auto;padding:20px 16px">
+<h2 style="margin:0 0 4px;font-size:24px">Sign in</h2>
+<p class="note" id="lkNote">Enter your staff number and your personal PIN.</p>
+<label>Staff number<input id="lkNo" inputmode="numeric" autocomplete="off"></label>
+<label style="margin-top:10px">Personal PIN<input id="lkPin" type="password" inputmode="numeric" autocomplete="off"></label>
+<button class="go" id="lkGo" style="margin-top:14px">Sign in</button>
+<div class="msg" id="lkMsg"></div>
+<p class="note">For your security the app locks after 30 minutes without use.</p>
+<div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">Not connected to the team sheet yet. Open the team link from WhatsApp, or paste the Google Sheet link here.</p>
+<label>Google Sheet link<input id="lkUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+<div class="btns"><button id="lkConnect">Connect</button></div></div>
+</div></div>
 <main>
 <section id="v-recon">
 <div class="card">
 <div class="row">
-<label>Your staff number<input id="staffNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 10452"></label>
+<label>Signed in as<input id="staffNo" readonly tabindex="-1" style="background:var(--con2)"></label>
 <label>Route number<input id="routeNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label>
 </div>
 <div class="who" id="who"></div>
+<div class="btns" style="margin:4px 0 0"><button type="button" id="signOut" style="min-height:36px">Sign out</button></div>
 <button class="go" id="openBtn" style="margin-top:10px">Open route</button>
 </div>
 <div id="routeArea"></div>
@@ -279,14 +294,38 @@ function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
 
 /* ---------- recon ---------- */
+/* ---------- personal sign-in with 30-minute idle lock ---------- */
+const IDLE=30*60*1000;
+async function pinHash(no,pin){const b=new TextEncoder().encode('tallyup|'+no+'|'+pin);const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const staffRec=no=>S.setup.staff.find(s=>s.no===String(no).trim());
+function signedIn(){return S.session&&staffRec(S.session.no)&&Date.now()-(S.session.last||0)<IDLE}
+function lockNow(msg){S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
+function drawLkConn(){$('lkConn').hidden=!!S.syncUrl}
+$('lkConnect').onclick=async()=>{const u=$('lkUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('lkMsg').textContent='This should be the link ending in /exec.';return}
+ $('lkMsg').textContent='Connecting…';try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncUrl').value=u;await pull();$('lkMsg').textContent='Connected. Now sign in.';drawLkConn()}catch(e){$('lkMsg').textContent='Could not reach the sheet.'}};
+function checkLock(){drawLkConn();if(!signedIn()){if($('lock').hidden)lockNow(S.session?'Locked after 30 minutes without use. Sign in again.':'')}else{$('lock').hidden=true}}
+let lastTouch=0;
+['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{if(S.session&&$('lock').hidden){const n=Date.now();if(n-lastTouch>15000){lastTouch=n;S.session.last=n;save()}}},true));
+setInterval(checkLock,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLock()});
+$('lkGo').onclick=async()=>{
+ const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim(),st=staffRec(no);
+ if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';return}
+ if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
+ S.session={no,last:Date.now()};S.staffNo=no;save();$('staffNo').value=no;$('lkPin').value='';$('lkMsg').textContent='';$('lock').hidden=true;drawWho();
+ if(!st.pinHash)$('who').textContent='Reconciled by: '+st.name+' (no personal PIN set yet — ask the admin)';
+};
+$('lkPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lkGo').click()});
+$('signOut').onclick=()=>lockNow('Signed out.');
+$('lkNo').value=S.session?S.session.no:'';
 $('staffNo').value=S.staffNo||'';
 function drawWho(){const v=$('staffNo').value,n=staffName(v);$('who').textContent=v?(n?'Reconciled by: '+n:'Staff number not found. Add it under Setup.'):'';$('sub').textContent='Crate and pallet reconciliation · '+S.day}
-$('staffNo').addEventListener('input',()=>{S.staffNo=$('staffNo').value.trim();save();drawWho()});
+
 drawWho();
 $('openBtn').addEventListener('click',()=>{
  rollDay();
  const r=$('routeNo').value.trim(),ra=$('routeArea');
- if(!staffName($('staffNo').value)){ra.innerHTML='<div class="msg">Enter a valid staff number first.</div>';return}
+ if(!signedIn()){checkLock();return}
  if(!route(r)){ra.innerHTML='<div class="msg">Route '+esc(r)+' is not in the route list. Add it under Setup.</div>';return}
  if(S.cur&&S.cur.r!==r&&S.cur.start&&!S.cur.end){ra.innerHTML='<div class="msg">Route '+esc(S.cur.r)+' is still in progress. Finish it first.</div>';drawCur();return}
  if(!S.cur||S.cur.r!==r){
@@ -406,8 +445,12 @@ function drawSetup(){
  $('dayStart').onchange=e=>{S.setup.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+S.setup.dayStart+'.'};
  $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+S.setup.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
  $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
- $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th></th></tr></thead><tbody>'+S.setup.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('staffTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.staff[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup();drawWho()});
+ $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th>Personal PIN</th><th></th></tr></thead><tbody>'+S.setup.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><input id="sp'+i+'" class="spin" type="password" inputmode="numeric" autocomplete="off" data-i="'+i+'" placeholder="'+(s.pinHash?'Set ✓ (type to change)':'Not set')+'" style="width:150px"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('staffTbl').querySelectorAll('input:not(.spin)').forEach(i=>i.onchange=()=>{const st=S.setup.staff[i.dataset.i],old=st.no;st[i.dataset.k]=i.value.trim();if(i.dataset.k==='no'&&old!==st.no)delete st.pinHash;save();pushSetup();drawWho()});
+ $('staffTbl').querySelectorAll('input.spin').forEach(i=>i.onchange=async()=>{const st=S.setup.staff[i.dataset.i],v=i.value.trim();
+  if(!/^\d{4,6}$/.test(v)){$('setMsg').textContent='PIN must be 4 to 6 digits.';i.value='';return}
+  if(!st.no){$('setMsg').textContent='Enter the staff number first.';i.value='';return}
+  st.pinHash=await pinHash(st.no,v);save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='PIN saved for '+(st.name||st.no)+'.'});
  $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
  $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
@@ -458,7 +501,7 @@ $('iToday').onclick=()=>{$('iDate').value=calToday();$('iArea').innerHTML='';IS=
 $('iTom').onclick=()=>{$('iDate').value=shiftDay(calToday(),1);$('iArea').innerHTML='';IS=null;openIssueTab()};
 $('iOpen').onclick=async()=>{
  const d=$('iDate').value,r=$('iRoute').value.trim();$('iMsg').textContent='';
- if(!staffName($('staffNo').value)){$('iMsg').textContent='Enter your staff number on the Recon tab first.';return}
+ if(!signedIn()){checkLock();return}
  if(!route(r)){$('iMsg').textContent='Route '+r+' is not in the route list.';return}
  $('iMsg').textContent='Loading…';
  let prev={},cur={};
@@ -543,9 +586,10 @@ $('rtGo').onclick=async()=>{
 };
 function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
 twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
-twoTap('resetAll','Clear this phone',()=>{const u=S.syncUrl;S=fresh();S.syncUrl=u;save();$('staffNo').value='';drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
+twoTap('resetAll','Clear this phone',()=>{const u=S.syncUrl;S=fresh();S.syncUrl=u;save();$('staffNo').value='';checkLock();drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
 
 status();pull();
+checkLock();
 }
 </script>
 </body>
