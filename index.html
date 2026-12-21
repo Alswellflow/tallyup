@@ -132,8 +132,8 @@ h2.s{font-size:20px;margin:18px 0 8px}
 </section>
 <section id="v-today" hidden>
 <div class="kpis" id="kpis"></div>
-<div class="btns"><button id="refresh">Refresh</button><button id="resetToday">Reset Today (admin)</button></div>
-<div id="rtBox" hidden class="card"><p class="note" id="rtInfo" style="margin-top:0"></p><label>Admin PIN<input id="rtPin" type="password" inputmode="numeric" autocomplete="off"></label><div class="btns"><button id="rtGo" class="go" style="width:auto;min-height:44px;font-size:16px">Confirm reset</button><button id="rtCancel">Cancel</button></div></div>
+<div class="btns"><button id="refresh">Refresh</button><button id="resetToday">Clear today's records (admin)</button></div>
+<div id="rtBox" hidden class="card"><p class="note" id="rtInfo" style="margin-top:0"></p><label>Admin PIN<input id="rtPin" type="password" inputmode="numeric" autocomplete="off"></label><div class="btns"><button id="rtGo" class="go" style="width:auto;min-height:44px;font-size:16px">Confirm</button><button id="rtCancel">Cancel</button></div></div>
 <div class="msg" id="rtMsg"></div>
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
@@ -150,6 +150,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
 <div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy crate details</button></div>
 <div class="msg okm" id="hMsg"></div>
+<p class="note">Tap a route row to correct it.</p>
 <div class="scroll"><table id="hTbl"></table></div>
 </section>
 <section id="v-setup" hidden>
@@ -186,14 +187,14 @@ h2.s{font-size:20px;margin:18px 0 8px}
 </div>
 </section>
 </main>
-<footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">TallyUp · Created by Alswell Kwesi Agodzo</footer>
+<footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
 
 <script>
 {
 const KEY='crateRecon.app1';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* work day: before the day-start time, it still counts as the previous day */
-const today=()=>{let ds='06:00';try{ds=S.setup.dayStart||ds}catch(e){}const[h,m]=ds.split(':');const d=new Date();if(d.getHours()*60+d.getMinutes()<(+h)*60+(+m))d.setDate(d.getDate()-1);let t=ymd(d);try{if(S.setup.dayFloor&&S.setup.dayFloor>t)t=S.setup.dayFloor}catch(e){}return t};
+const today=()=>{let ds='06:00';try{ds=S.setup.dayStart||ds}catch(e){}const[h,m]=ds.split(':');const d=new Date();if(d.getHours()*60+d.getMinutes()<(+h)*60+(+m))d.setDate(d.getDate()-1);return ymd(d)};
 const hm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const mins=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/60000)):'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -226,8 +227,8 @@ let busy=false,lastOk=0,ft=null,offline=false;
 function status(){
  const el=$('sync');
  if(!S.syncUrl){el.textContent='Not connected';el.dataset.s='off';return}
- if(S.queue.length){el.textContent=(busy?'Saving… ':'Waiting to send: ')+S.queue.length;el.dataset.s='wait';return}
- if(offline){el.textContent='Offline';el.dataset.s='wait';return}
+ if(S.queue.length&&navigator.onLine&&!offline){el.textContent=(busy?'Saving… ':'Waiting to send: ')+S.queue.length;el.dataset.s='wait';return}
+ if(offline||!navigator.onLine){el.textContent='Offline'+(S.queue.length?' – '+S.queue.length+' waiting':'');el.dataset.s='wait';return}
  el.textContent=lastOk?'Synced '+hm(lastOk):'Connecting…';el.dataset.s='ok';
 }
 async function api(body,url){
@@ -267,6 +268,9 @@ function redraw(){
  if(!$('v-setup').hidden&&!$('v-setup').contains(document.activeElement))drawSetup();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+addEventListener('online',()=>{offline=false;status();pull()});
+addEventListener('offline',()=>{offline=true;status()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)pull()},60000);
 
 /* ---------- tabs ---------- */
@@ -299,7 +303,7 @@ function drawCur(){
  const hoboTxt=R.hobo==='issue'?'HOBO: issue a logger':R.hobo==='collect'?'HOBO: collect the logger':'';
  let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(c.r)+'</h2><div class="badges">'+
   (R.full?'<span class="b red">100% recon: check every item</span>':'<span class="b">Normal recon</span>')+
-  (hoboTxt?'<span class="b hot">'+hoboTxt+'</span>':'')+(ended?'<span class="b">Saved by '+esc(byName(c))+'</span>':'')+'</div>'+
+  (hoboTxt?'<span class="b hot">'+hoboTxt+'</span>':'')+(ended?'<span class="b">Saved by '+esc(byName(c))+'</span>':'')+(c.editedAt?'<span class="b">Edited '+hm(c.editedAt)+' by '+esc(c.editedBy||'')+'</span>':'')+(c.day&&c.day!==S.day?'<span class="b red">Editing '+dmy(c.day)+'</span>':'')+'</div>'+
   '<div class="times"><div><span>Start</span><b>'+(hm(c.start)||'--:--')+'</b></div><div><span>Finish</span><b>'+(hm(c.end)||'--:--')+'</b></div><div><span>Recon time</span><b>'+(mins(c.start,c.end)===''?'–':mins(c.start,c.end)+' min')+'</b></div></div>';
  if(!started){h+='<button class="go y" id="startBtn">Start reconciliation</button></div>';ra.innerHTML=h;$('startBtn').onclick=()=>{S.cur.start=Date.now();S.cur.by=S.staffNo;save();drawCur()};return}
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt">'+
@@ -307,25 +311,35 @@ function drawCur(){
   '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div></div></div></div>').join('');
  if(R.full)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
  if(R.hobo&&R.hobo!=='none')h+='<label class="chk"><input type="checkbox" id="hoboOk" '+(c.hoboOk?'checked':'')+'> HOBO logger '+(R.hobo==='issue'?'issued to':'collected from')+' this van</label>';
- h+='<div class="msg" id="curMsg"></div><button class="go" id="finBtn">'+(ended?'Update saved recon':'Finish and save')+'</button></div>';
+ h+='<div class="msg" id="curMsg"></div><button class="go" id="finBtn">'+(ended?'Save correction':'Finish and save')+'</button>'+(ended?'<div class="btns"><button type="button" id="cancelEdit">Cancel</button><button type="button" id="delRec">Delete this entry (admin)</button></div>':'')+'</div>';
  ra.innerHTML=h;
  ra.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');S.cur[i.dataset.f][i.dataset.c]=i.value===''?'':+i.value;$('tot-'+i.dataset.c).textContent=tot(i.dataset.c);save()}));
  ra.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const o=S.cur[b.dataset.f];o[b.dataset.c]=Math.max(0,(+o[b.dataset.c]||0)+(+b.dataset.d));$(b.dataset.f+'-'+b.dataset.c).value=o[b.dataset.c];$('tot-'+b.dataset.c).textContent=tot(b.dataset.c);save()}));
  if($('fullOk'))$('fullOk').onchange=e=>{S.cur.fullOk=e.target.checked;save()};
  if($('hoboOk'))$('hoboOk').onchange=e=>{S.cur.hoboOk=e.target.checked;save()};
  $('finBtn').onclick=finish;
+ if($('cancelEdit'))$('cancelEdit').onclick=()=>{S.cur=null;save();drawCur()};
+ if($('delRec'))$('delRec').onclick=()=>{if(!S.syncUrl){$('curMsg').textContent='Connect to the team sheet first.';return}
+  askPin('Delete the entry for route '+c.r+' on '+dmy(c.day||S.day)+' so it can be entered again? Enter the admin PIN.',()=>{
+   const v=voided(c);if(v.day===S.day)S.recons[v.r]=v;else{const i=hist.findIndex(x=>x.r===v.r);if(i>=0)hist.splice(i,1);drawHist()}
+   enqueue({action:'saveRecon',recon:v,head:HEAD(),row:rowOf(v)});S.cur=null;save();drawCur();
+   return 'Route '+v.r+' entry deleted for '+dmy(v.day)+'.'},$('routeArea'))};
 }
 const HEAD=()=>['Date','Route'].concat(...S.setup.crates.map(k=>[k.code+' Issued',k.code+' Fresh',k.code+' Carry',k.code+' HHT']),['100%','HOBO','Start','Finish','Recon min','Recon by']);
 function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code)]),[R.full?(c.fullOk?'Yes':'No'):'',!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),hm(c.start),hm(c.end),mins(c.start,c.end),byName(c)])}
 function finish(){
  const c=S.cur,R=route(c.r)||{};
  if(R.full&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
+ const wasSaved=!!c.saved;
  if(!c.end)c.end=Date.now();
+ if(wasSaved){c.editedAt=Date.now();c.editedBy=staffName(S.staffNo)||S.staffNo}
  c.day=c.day||S.day;c.full=!!R.full;c.byName=staffName(c.by)||c.byName||c.by;c.saved=Date.now();
- S.recons[c.r]=JSON.parse(JSON.stringify(c));S.cur=null;save();
- enqueue({action:'saveRecon',recon:S.recons[c.r],head:HEAD(),row:rowOf(c)});
+ const copyC=JSON.parse(JSON.stringify(c));
+ if(c.day===S.day)S.recons[c.r]=copyC;else{const i=hist.findIndex(x=>x.r===c.r);if(i>=0)hist[i]=copyC}
+ S.cur=null;save();
+ enqueue({action:'saveRecon',recon:copyC,head:HEAD(),row:rowOf(c)});
  const totals=S.setup.crates.map(k=>({k,t:num(c.fresh,k.code)+num(c.carry,k.code)}));
- $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+' saved</h2><p style="margin:0 0 10px">'+hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min · by '+esc(byName(c))+
+ $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+(wasSaved?' updated':' saved')+(c.day!==S.day?' ('+dmy(c.day)+')':'')+'</h2><p style="margin:0 0 10px">'+hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min · by '+esc(byName(c))+
   (R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
   totals.map((x,ci)=>'<div style="border-left:8px solid '+ccol(x.k.code,ci)+'"><span class="code" style="--cc:'+ccol(x.k.code,ci)+';font-size:16px">'+esc(x.k.code)+'</span><small>'+esc(x.k.name)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
  $('routeNo').value='';$('routeNo').focus();
@@ -485,7 +499,10 @@ function saveIssue(){
 }
 let hist=[];
 const hRows=()=>{const r=$('hRoute').value.trim();return hist.filter(c=>!r||String(c.r)===r).sort((a,b)=>ordIx(a.r)-ordIx(b.r)||String(a.r).localeCompare(String(b.r),undefined,{numeric:true})).map(c=>({R:route(c.r)||{r:c.r},c}))};
-function drawHist(){const rs=hRows();$('hTbl').innerHTML=tblHTML(rs,hist.length?'No record for that route on this date.':'No records for this date.')}
+function drawHist(){const rs=hRows();$('hTbl').innerHTML=tblHTML(rs,hist.length?'No record for that route on this date.':'No records for this date.');
+ $('hTbl').querySelectorAll('tbody tr').forEach((tr,i)=>{const c=rs[i]&&rs[i].c;if(!c)return;tr.style.cursor='pointer';tr.title='Tap to correct';
+  tr.onclick=()=>{if(S.cur&&S.cur.start&&!S.cur.end){$('hMsg').textContent='Finish the route in progress first.';return}
+   S.cur=JSON.parse(JSON.stringify(c));['issued','fresh','carry'].forEach(f=>{if(!S.cur[f])S.cur[f]={}});save();show('recon');drawCur();window.scrollTo(0,0)}})}
 $('hLoad').onclick=async()=>{
  const d=$('hDate').value;if(!d){$('hMsg').textContent='Pick a date.';return}
  if(!S.syncUrl){$('hMsg').textContent='Connect to the team sheet first (Setup).';return}
@@ -501,20 +518,28 @@ $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});sa
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
 let armed='';
+/* admin clear: blanks recon entries on the same date (issued figures are kept) */
+const voided=c=>{const v=JSON.parse(JSON.stringify(c));delete v._local;
+ Object.assign(v,{start:null,end:null,fresh:{},carry:{},fullOk:false,hoboOk:false,by:'',byName:'',saved:null,cleared:Date.now()});return v};
+let rtJob=null;
+function askPin(info,job,place){rtJob=job;$('rtInfo').textContent=info;$('rtPin').value='';$('rtMsg').textContent='';
+ const box=$('rtBox');(place||$('resetToday').parentNode).after(box);box.hidden=false;$('rtPin').focus()}
 $('resetToday').onclick=()=>{
  if(!S.syncUrl){$('rtMsg').textContent='Connect to the team sheet first (Setup).';return}
- const nd=shiftDay(S.day,1);
- $('rtInfo').textContent='This closes '+dmy(S.day)+' (it stays in History). Recons from now on count as '+dmy(nd)+'. Enter the admin PIN to confirm.';
- $('rtPin').value='';$('rtMsg').textContent='';$('rtBox').hidden=false;$('rtPin').focus();
+ const n=Object.values(S.recons).filter(c=>c.end).length;
+ if(!n){$('rtMsg').textContent='Nothing to clear for '+dmy(S.day)+'.';return}
+ askPin('This clears all '+n+' recon entr'+(n===1?'y':'ies')+' for '+dmy(S.day)+', so they can be entered again. The date stays '+dmy(S.day)+'. Issued figures are kept. Enter the admin PIN to confirm.',()=>{
+  Object.values(S.recons).filter(c=>c.end).forEach(c=>{const v=voided(c);S.recons[c.r]=v;enqueue({action:'saveRecon',recon:v,head:HEAD(),row:rowOf(v)})});
+  if(S.cur&&S.cur.end)S.cur=null;save();drawToday();drawCur();
+  return 'Cleared '+n+' entr'+(n===1?'y':'ies')+' for '+dmy(S.day)+'. You can reconcile again.'});
 };
-$('rtCancel').onclick=()=>{$('rtBox').hidden=true;$('rtPin').value=''};
+$('rtCancel').onclick=()=>{$('rtBox').hidden=true;$('rtPin').value='';rtJob=null};
 $('rtGo').onclick=async()=>{
  const v=$('rtPin').value.trim();if(!v){$('rtMsg').textContent='Enter the PIN.';return}
  $('rtMsg').textContent='Checking…';
- try{await api({action:'checkPin',pin:v})}catch(e){$('rtMsg').textContent=/PIN/i.test(e.message)?'Wrong PIN. Today was not reset.':'Could not reach the sheet. Check your connection.';return}
- const nd=shiftDay(S.day,1);S.setup.dayFloor=nd;save();enqueue({action:'saveSetup',setup:S.setup,pin:v});
- $('rtPin').value='';$('rtBox').hidden=true;rollDay();drawToday();drawCur();drawWho();
- $('rtMsg').innerHTML='<span class="okm">Today cleared. '+dmy(shiftDay(nd,-1))+' is in History.</span>';
+ try{await api({action:'checkPin',pin:v})}catch(e){$('rtMsg').textContent=/PIN/i.test(e.message)?'Wrong PIN. Nothing was cleared.':'Could not reach the sheet. Check your connection.';return}
+ $('rtPin').value='';$('rtBox').hidden=true;const m=rtJob?rtJob():'';rtJob=null;
+ $('rtMsg').innerHTML='<span class="okm">'+esc(m)+'</span>';
 };
 function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
 twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
