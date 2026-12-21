@@ -135,7 +135,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="btns"><button id="refresh">Refresh</button></div>
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
-<div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy for Excel</button><button id="copyC">Copy carry-over list</button></div>
+<div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over list</button></div>
 <div class="msg okm" id="copyMsg"></div>
 <h2 class="s">Carry-over to add to tomorrow's load</h2>
 <div class="scroll"><table id="carryTbl"></table></div>
@@ -146,7 +146,7 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <section id="v-hist" hidden>
 <p class="note">Past days are kept in the team sheet. Pick a date to see that day's records, and add a route number to see just that route.</p>
 <div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
-<div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy for Excel</button></div>
+<div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy crate details</button></div>
 <div class="msg okm" id="hMsg"></div>
 <div class="scroll"><table id="hTbl"></table></div>
 </section>
@@ -370,7 +370,8 @@ function drawToday(){
 }
 $('refresh').onclick=()=>{$('copyMsg').textContent='';pull()};
 async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
-$('copyX').onclick=()=>copy([HEAD().join('\t')].concat(rows().map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.');
+const crateTSV=(rs,day)=>['Crate and Pallet Reconciliation Details','Date\t'+dmy(day),HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n');
+$('copyX').onclick=()=>{const rs=rows();if(!rs.length){$('copyMsg').textContent='No finished routes yet.';return}copy(crateTSV(rs,S.day),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.')};
 $('copyQ').onclick=()=>{const t=queueTSV(rows(),S.day);if(!t){$('copyMsg').textContent='No finished routes yet.';return}copy(t,'Queue timings copied with headings. In Excel, click cell A1 of a blank sheet and paste.')};
 $('copyC').onclick=()=>{const rs=rows().filter(x=>S.setup.crates.some(k=>num(x.c.carry,k.code)));copy('Carry-over for tomorrow\'s load ('+S.day+')\n'+rs.map(x=>'Route '+x.R.r+': '+S.setup.crates.filter(k=>num(x.c.carry,k.code)).map(k=>k.name+' ('+k.code+') '+num(x.c.carry,k.code)).join(', ')).join('\n'),'Carry-over list copied. Paste it into WhatsApp or email.')};
 
@@ -492,7 +493,7 @@ $('hLoad').onclick=async()=>{
 };
 $('hRoute').addEventListener('input',drawHist);
 $('hCopyQ').onclick=()=>{const t=queueTSV(hRows(),$('hDate').value);if(!t){$('hMsg').textContent='Show some records first.';return}copy(t,'Queue timings copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
-$('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy([HEAD().join('\t')].concat(rs.map(({c})=>rowOf(c).join('\t'))).join('\n'),'Copied. Paste into Excel in cell A1.','hMsg')};
+$('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy(crateTSV(rs,$('hDate').value),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
 $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup();drawSetup()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
