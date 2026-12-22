@@ -1,7 +1,7 @@
 /* TallyUp offline support: keeps the app files on the phone so it opens without a network.
    Records are saved by the app itself and sent to the sheet when the network returns. */
-const CACHE = 'tallyup-v2';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'tallyup-v3';
+const FILES = ['./', './index.html', './manifest.json', './tallyup-192.png', './tallyup-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
