@@ -32,7 +32,8 @@ header p{margin:2px 0 10px;font-size:14px}
 .sync{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ffffff26;color:#fff;white-space:nowrap}
 .sync[data-s=wait]{background:var(--y);color:var(--yk)}
 nav{display:flex;gap:4px}
-nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--hk);flex:1;font-size:14px;padding:0 4px}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--hk);flex:1;font-size:14px;padding:0 2px;min-width:0}
+#t-outer{color:light-dark(#a8e0b9,#a8e0b9)}#t-outer[aria-selected=true]{color:light-dark(var(--out),#9fd3ae)}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:760px;margin:auto;padding:16px}
 .note{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 12px}
@@ -94,6 +95,11 @@ h2.s{font-size:20px;margin:18px 0 8px}
 .st td{padding:4px}
 .del{border-color:var(--con);min-height:40px;width:40px;padding:0}
 .okm{color:var(--ok)}
+.seg{display:flex;gap:8px;margin:0 0 12px}
+.seg button{flex:1;min-height:48px;font-weight:800;border-color:var(--out);color:light-dark(var(--out),#9fd3ae);background:var(--bg)}
+.seg button[aria-pressed=true]{background:var(--out);color:#fff}
+.seg button small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.pend button.out.ok{background:light-dark(#e6f2ea,#1d3325)}
 /* kente band: gold line, woven pattern, gold line (as on the Alswell letterhead) */
 .kente{height:12px;border-top:2px solid var(--y);border-bottom:2px solid var(--y);background:
  repeating-linear-gradient(0deg,transparent 0 3px,#0000002e 3px 4px),
@@ -121,6 +127,7 @@ header .kente{margin:0 -16px}
 <button role="tab" id="t-issue" aria-selected="false">Issue</button>
 <button role="tab" id="t-today" aria-selected="false">Today</button>
 <button role="tab" id="t-hist" aria-selected="false">History</button>
+<button role="tab" id="t-outer" aria-selected="false" style="line-height:1.1">Outer<br>area</button>
 <button role="tab" id="t-setup" aria-selected="false">Setup</button>
 </nav></div><div class="kente"></div></header>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto">
@@ -162,7 +169,7 @@ header .kente{margin:0 -16px}
 
 <section id="v-issue" hidden>
 <p class="note">Issue for a sales date: normally at night for tomorrow, or today if it was missed. Enter the fresh crates loaded; the app adds the carry-over from the previous day's recon and saves the total as Issued on that route.</p>
-<div class="card">
+<div class="card" id="iCard">
 <div class="btns" style="margin-top:0"><button type="button" id="iToday">Today</button><button type="button" id="iTom">Tomorrow</button></div>
 <div class="row"><label>Sales date<input type="date" id="iDate"></label><label>Route number<input id="iRoute" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label></div>
 <button class="go" id="iOpen" style="margin-top:10px">Open route</button>
@@ -185,7 +192,7 @@ header .kente{margin:0 -16px}
 <div class="scroll"><table id="carryTbl"></table></div>
 <h2 class="s">Still to reconcile</h2>
 <div class="pend" id="pend"></div>
-<div id="outerToday"></div>
+<p class="note" style="margin-top:14px">Outer area routes (Badazaid, Ruwais) have their own report in the <b>Outer area</b> tab.</p>
 </section>
 
 <section id="v-hist" hidden>
@@ -196,6 +203,13 @@ header .kente{margin:0 -16px}
 <p class="note">Tap a route row to correct it.</p>
 <div class="scroll"><table id="hTbl"></table></div>
 <div id="hOuter"></div>
+</section>
+<section id="v-outer" hidden>
+<p class="note">Outer area routes are kept here, apart from the depot. Choose the area, then Recon, Issue or Report.</p>
+<div class="seg" id="oAreas"></div>
+<div class="seg" id="oModes"><button type="button" data-m="recon">Recon</button><button type="button" data-m="issue">Issue</button><button type="button" data-m="report">Report</button></div>
+<div id="oHead"></div>
+<div id="oBody"></div>
 </section>
 <section id="v-setup" hidden>
 <h2 class="s" style="margin-top:0">Team sheet</h2>
@@ -315,6 +329,7 @@ async function pull(){
 function redraw(){
  drawWho();
  if(!$('v-today').hidden)drawToday();
+ if(!$('v-outer').hidden){if(OS.m==='report')drawOuter();else if(OS.m==='recon')oRecPend()}
  if(!$('v-setup').hidden&&!$('v-setup').contains(document.activeElement))drawSetup();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
@@ -323,9 +338,48 @@ addEventListener('offline',()=>{offline=true;status()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)pull()},60000);
 
+/* ---------- outer area tab ---------- */
+const inOuter=()=>!$('v-outer').hidden;
+let OS={a:'',m:'recon'};try{OS=Object.assign(OS,JSON.parse(localStorage.getItem('tallyOuter')||'{}'))}catch(e){}
+/* the recon box and the issue card are shared: they move into whichever tab is open */
+function homeNodes(t){const ra=$('routeArea'),ic=$('iCard'),ia=$('iArea');
+ if(t==='outer'){return}
+ if(t==='issue'&&IS&&areaOf(IS.r)){IS=null;ia.innerHTML=''}
+ if(ra.parentNode!==$('v-recon'))$('v-recon').appendChild(ra);
+ if(ic.parentNode!==$('v-issue')){$('v-issue').insertBefore(ic,$('v-issue').children[1]);$('v-issue').insertBefore(ia,ic.nextSibling)}
+ $('iRoute').closest('label').style.display='';$('iOpen').style.display='';$('iMsg').textContent='';}
+function drawOuter(){
+ const areas=AREAS().filter(a=>inArea(a).length);
+ if(!areas.includes(OS.a))OS.a=areas[0]||'';try{localStorage.setItem('tallyOuter',JSON.stringify(OS))}catch(e){}
+ $('oAreas').innerHTML=areas.length?areas.map(a=>{const all=inArea(a),d=all.filter(r=>isDone(r.r)).length;return'<button type="button" data-a="'+esc(a)+'" aria-pressed="'+(a===OS.a)+'">'+esc(a)+'<small>'+d+' / '+all.length+' reconciled</small></button>'}).join(''):'<p class="note">No Outer area routes yet. Add them under Setup → Routes, choosing the area.</p>';
+ $('oAreas').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(OS.a!==b.dataset.a){OS.a=b.dataset.a;if(S.cur&&!S.cur.end&&areaOf(S.cur.r)){S.cur=null;save()}IS=null;$('iArea').innerHTML=''}drawOuter()});
+ $('oModes').hidden=!areas.length;$('oModes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===OS.m);b.onclick=()=>{OS.m=b.dataset.m;drawOuter()}});
+ const body=$('oBody'),head=$('oHead');homeNodes('park');head.innerHTML='';body.innerHTML='';if(!OS.a)return;
+ const ra=$('routeArea'),ic=$('iCard'),ia=$('iArea');
+ if(OS.m==='recon'){
+  head.innerHTML='<div class="lbl">'+esc(OS.a)+' routes · tap one to reconcile</div><div class="pend" id="oRecPend"></div>';oRecPend();
+  body.appendChild(ra);if(S.cur&&areaOf(S.cur.r)===OS.a)drawCur();else if(!ra.querySelector('.done'))ra.innerHTML='';
+ }else if(OS.m==='issue'){
+  body.appendChild(ic);body.appendChild(ia);$('iRoute').closest('label').style.display='none';$('iOpen').style.display='none';
+  if(!$('iDate').value)$('iDate').value=defSales();labelDays();
+  const pd=document.createElement('div');pd.innerHTML='<div class="lbl">'+esc(OS.a)+' · still to issue</div><div class="pend" id="oIPend"></div>';body.insertBefore(pd,ia);
+  oIssuePend();dayRecs($('iDate').value).then(oIssuePend).catch(()=>{});
+  if(IS&&areaOf(IS.r)!==OS.a){IS=null;ia.innerHTML=''}
+ }else{
+  drawOuterToday(body,OS.a);
+ }
+}
+function oRecPend(){const el=$('oRecPend');if(!el)return;
+ el.innerHTML=inArea(OS.a).map(r=>'<button class="out'+(isDone(r.r)?' ok':'')+'" data-r="'+esc(r.r)+'">'+esc(r.r)+(isDone(r.r)?' ✓':'')+'</button>').join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{rollDay();$('routeNo').value=b.dataset.r;$('openBtn').click();$('routeArea').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('oAreas').querySelectorAll('button small').forEach((sm,i)=>{const a=$('oAreas').querySelectorAll('button')[i].dataset.a,all=inArea(a);sm.textContent=all.filter(r=>isDone(r.r)).length+' / '+all.length+' reconciled'})}
+function oIssuePend(){const el=$('oIPend');if(!el)return;const d=$('iDate').value,m=(d===S.day?S.recons:ICache[d])||{};
+ const all=inArea(OS.a);el.innerHTML=all.map(r=>{const did=!!(m[r.r]&&m[r.r].issueAt);return'<button class="out'+(did?' ok':'')+'" data-r="'+esc(r.r)+'">'+esc(r.r)+(did?' ✓':'')+'</button>'}).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('iRoute').value=b.dataset.r;$('iOpen').click()});}
+
 /* ---------- tabs ---------- */
-const tabs=['recon','issue','today','hist','setup'];
-function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='setup'){drawLock();drawSetup()}}
+const tabs=['recon','issue','today','hist','outer','setup'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='setup'){drawLock();drawSetup()}}
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
 
 /* ---------- recon ---------- */
@@ -388,6 +442,7 @@ $('openBtn').addEventListener('click',()=>{
  const r=$('routeNo').value.trim(),ra=$('routeArea');
  if(!signedIn()){checkLock();return}
  if(!route(r)){ra.innerHTML='<div class="msg">Route '+esc(r)+' is not in the route list. Add it under Setup.</div>';return}
+ if(!!areaOf(r)!==inOuter()){ra.innerHTML='<div class="msg">Route '+esc(r)+(areaOf(r)?' is an Outer area route ('+esc(areaOf(r))+'). Open it from the Outer area tab.':' is a depot route. Open it from the Recon tab.')+'</div>';S.cur=S.cur&&S.cur.start&&!S.cur.end?S.cur:null;return}
  if(S.cur&&S.cur.r!==r&&S.cur.start&&!S.cur.end){ra.innerHTML='<div class="msg">Route '+esc(S.cur.r)+' is still in progress. Finish it first.</div>';drawCur();return}
  if(!S.cur||S.cur.r!==r){
   const prev=S.recons[r];
@@ -403,6 +458,7 @@ const fmtV=v=>v==null?'':v>0?'+'+v:String(v);
 const varHTML=v=>v==null?'<span style="opacity:.6">–</span>':'<span style="white-space:nowrap;color:'+(v<0?'var(--bad)':v>0?'var(--ok)':'inherit')+'">'+fmtV(v)+(v<0?' <small>short</small>':v>0?' <small>excess</small>':'')+'</span>';
 function drawCur(){
  const c=S.cur,ra=$('routeArea');if(!c){ra.innerHTML='';return}
+ if(!!areaOf(c.r)!==inOuter()){ra.innerHTML=(c.start&&!c.end&&!areaOf(c.r))?'<div class="msg">Depot route '+esc(c.r)+' is still in progress in the Recon tab.</div>':'';return}
  const R=route(c.r)||{};const outer=!!R.area;const started=!!c.start||outer,ended=!!c.end;
  const hoboTxt=R.hobo==='issue'?'HOBO: issue a logger':R.hobo==='collect'?'HOBO: collect the logger':'';
  let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(c.r)+'</h2><div class="badges">'+
@@ -446,7 +502,7 @@ function finish(){
  $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+(wasSaved?' updated':' saved')+(c.day!==S.day?' ('+dmy(c.day)+')':'')+'</h2><p style="margin:0 0 10px">'+(R.area?'Outer area · '+esc(R.area)+' · '+hm(c.end):hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min')+' · by '+esc(byName(c))+
   (!R.area&&R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
   totals.map((x,ci)=>'<div style="border-left:8px solid '+ccol(x.k.code,ci)+'"><span class="code" style="--cc:'+ccol(x.k.code,ci)+';font-size:16px">'+esc(x.k.code)+'</span><small>'+esc(x.k.name)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
- $('routeNo').value='';$('routeNo').focus();
+ $('routeNo').value='';if(inOuter())oRecPend();else $('routeNo').focus();
 }
 drawCur();
 
@@ -488,7 +544,6 @@ function drawToday(){
  const p=inArea('').filter(r=>!isDone(r.r));
  $('pend').innerHTML=p.length?p.map(r=>'<button data-r="'+esc(r.r)+'">'+esc(r.r)+(r.full?' · 100%':'')+(r.hobo&&r.hobo!=='none'?' · HOBO':'')+'</button>').join(''):'<p class="note">All routes done.</p>';
  $('pend').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('routeNo').value=b.dataset.r;show('recon');$('openBtn').click()});
- drawOuterToday();
 }
 $('refresh').onclick=()=>{$('copyMsg').textContent='';pull()};
 async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
@@ -506,18 +561,18 @@ $('copyC').onclick=()=>{const rs=carryRows('');if(!rs.length){$('copyMsg').textC
  copy(carryXL(rs,''),'Carry-over table copied. In Excel, click cell A1 of a blank sheet and paste: each crate code gets its own column.')};
 $('copyCW').onclick=()=>{const rs=carryRows('');if(!rs.length){$('copyMsg').textContent='No carry-over today.';return}copy(carryWA(rs,''),'Carry-over copied for WhatsApp.')};
 /* outer areas on the Today tab: own table, own copy buttons, kept out of depot totals and queue timings */
-function drawOuterToday(){
- const box=$('outerToday');if(!box)return;
- box.innerHTML=AREAS().filter(a=>inArea(a).length).map((a,ai)=>{const rs=rows(a),all=inArea(a),p=all.filter(r=>!isDone(r.r));
+function drawOuterToday(box,only){
+ if(!box)return;
+ box.innerHTML=AREAS().filter(a=>inArea(a).length&&(!only||a===only)).map((a,ai)=>{const rs=rows(a),all=inArea(a),p=all.filter(r=>!isDone(r.r));
   return'<div class="area"><div class="kente thin"></div><div class="in"><h2>Outer area · '+esc(a)+'<small>'+rs.length+' / '+all.length+' reconciled</small></h2>'+
   '<div class="scroll"><table>'+tblHTML(rs,'No '+esc(a)+' routes reconciled yet today.',true)+'</table></div>'+
   '<div class="btns"><button data-oa="'+ai+'" data-k="x">Copy crate details</button><button data-oa="'+ai+'" data-k="c">Copy carry-over (Excel)</button><button data-oa="'+ai+'" data-k="w">Copy carry-over (WhatsApp)</button></div><div class="msg okm" id="oMsg'+ai+'"></div>'+
   '<div class="lbl">Still to reconcile</div><div class="pend">'+(p.length?p.map(r=>'<button class="out" data-r="'+esc(r.r)+'">'+esc(r.r)+'</button>').join(''):'<p class="note">All '+esc(a)+' routes done.</p>')+'</div></div></div>'}).join('');
- box.querySelectorAll('button[data-oa]').forEach(b=>b.onclick=()=>{const a=AREAS().filter(a=>inArea(a).length)[+b.dataset.oa],el='oMsg'+b.dataset.oa;
+ box.querySelectorAll('button[data-oa]').forEach(b=>b.onclick=()=>{const a=AREAS().filter(a=>inArea(a).length&&(!only||a===only))[+b.dataset.oa],el='oMsg'+b.dataset.oa;
   if(b.dataset.k==='x'){const rs=rows(a);if(!rs.length){$(el).textContent='No finished '+a+' routes yet.';return}copy(crateTSV(rs,S.day,a),a+' crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.',el);return}
   const rs=carryRows(a);if(!rs.length){$(el).textContent='No '+a+' carry-over today.';return}
   if(b.dataset.k==='c')copy(carryXL(rs,a),a+' carry-over table copied. In Excel, click cell A1 of a blank sheet and paste.',el);else copy(carryWA(rs,a),a+' carry-over copied for WhatsApp.',el)});
- box.querySelectorAll('.pend button[data-r]').forEach(b=>b.onclick=()=>{$('routeNo').value=b.dataset.r;show('recon');$('openBtn').click()});
+ box.querySelectorAll('.pend button[data-r]').forEach(b=>b.onclick=()=>{OS.m='recon';drawOuter();$('routeNo').value=b.dataset.r;$('openBtn').click()});
 }
 /* ---------- setup ---------- */
 $('syncUrl').value=S.syncUrl||'';
@@ -591,7 +646,8 @@ async function openIssueTab(){
 }
 function drawIssuePend(){
  const d=$('iDate').value,m=(d===S.day?S.recons:ICache[d])||{};
- const grp=[''].concat(AREAS()).map(a=>({a,p:inArea(a).filter(r=>!(m[r.r]&&m[r.r].issueAt))})).filter(g=>g.p.length);
+ if(inOuter()){drawOuter();return}
+ const grp=[{a:'',p:inArea('').filter(r=>!(m[r.r]&&m[r.r].issueAt))}].filter(g=>g.p.length);
  $('iPend').innerHTML=grp.length?grp.map(g=>(g.a?'<div class="lbl" style="flex-basis:100%">Outer area · '+esc(g.a)+'</div>':'')+g.p.map(r=>'<button'+(g.a?' class="out"':'')+' data-r="'+esc(r.r)+'">'+esc(r.r)+'</button>').join('')).join(''):'<p class="note">All routes issued for this date.</p>';
  $('iPend').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('iRoute').value=b.dataset.r;$('iOpen').click()});
 }
@@ -602,6 +658,7 @@ $('iOpen').onclick=async()=>{
  const d=$('iDate').value,r=$('iRoute').value.trim();$('iMsg').textContent='';
  if(!signedIn()){checkLock();return}
  if(!route(r)){$('iMsg').textContent='Route '+r+' is not in the route list.';return}
+ if(!!areaOf(r)!==inOuter()){$('iMsg').textContent='Route '+r+(areaOf(r)?' is an Outer area route ('+areaOf(r)+'). Issue it from the Outer area tab.':' is a depot route. Issue it from the Issue tab.');return}
  $('iMsg').textContent='Loading…';
  let prev={},cur={};
  try{prev=await dayRecs(shiftDay(d,-1));cur=await dayRecs(d)}catch(e){$('iMsg').textContent='Could not reach the sheet. Check your connection.';return}
