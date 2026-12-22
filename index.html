@@ -17,10 +17,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#3a5478,#a9b8d0);--page:light-dark(#f3f5f9,#121417);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#efefec,#242422);--y:#e3b23c;--yk:#0b1f3a;--hd:#0b1f3a;--hk:#ffffff;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid light-dark(#0b1f3a,#f2f2ee);background:var(--bg);padding:0 14px;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 input,select{font-size:16px;min-height:44px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
+textarea{font:inherit;font-size:16px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;width:100%;margin-top:4px;resize:vertical}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{background:var(--hd);color:var(--hk);border-bottom:4px solid var(--y);padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top))}
@@ -205,8 +206,9 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="btns"><button id="addStaff">Add staff</button></div>
 <h2 class="s">Routes</h2>
 <p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Use the <b>All</b> box at the top of a column to tick or untick every route at once, then change single routes if needed. Changes save on their own.</p>
-<label>Add several routes at once<input id="bulkR" inputmode="numeric" autocomplete="off" placeholder="e.g. 201 202 203 or 201, 202, 203"></label>
-<div class="btns"><button id="bulkAdd">Add these routes</button></div>
+<label>Add several routes at once<textarea id="bulkR" inputmode="numeric" autocomplete="off" rows="3" placeholder="e.g. 201 202 203 or 201, 202, 203"></textarea></label>
+<p class="note">Routes are kept in number order, smallest first. <b>Add these routes</b> adds the missing ones. <b>Replace whole list</b> makes the list exactly what you pasted, keeping the 100%, HOBO and carry-over settings of routes already there.</p>
+<div class="btns"><button id="bulkAdd">Add these routes</button><button id="bulkRep">Replace whole list</button><button id="sortR">Sort routes</button></div>
 <div class="scroll"><table class="st" id="routeTbl"></table></div>
 <div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
 <div class="msg" id="setMsg"></div>
@@ -618,7 +620,16 @@ $('hCopy').onclick=()=>{const rs=hRows();if(!rs.length){$('hMsg').textContent='S
 $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup();drawSetup()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
- S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
+ S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));sortRoutes();save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
+function sortRoutes(){const seen=new Set();S.setup.routes=S.setup.routes.filter(r=>r.r&&!seen.has(r.r)&&seen.add(r.r)).sort((a,b)=>(parseFloat(a.r)-parseFloat(b.r))||String(a.r).localeCompare(String(b.r),undefined,{numeric:true}))}
+$('sortR').onclick=()=>{sortRoutes();save();pushSetup();drawSetup();$('setMsg').textContent='Routes sorted, smallest first, and saved.'};
+$('bulkRep').onclick=()=>{const list=[...new Set($('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))];
+ if(!list.length){$('setMsg').textContent='Paste the full route list in the box first.';return}
+ const old={};S.setup.routes.forEach(r=>{if(r.r&&!old[r.r])old[r.r]=r});
+ const gone=Object.keys(old).filter(k=>!list.includes(k)),added=list.filter(k=>!old[k]);
+ if(!confirm('Replace the route list with '+list.length+' routes?\n'+added.length+' new'+(added.length?': '+added.join(', '):'')+'\n'+gone.length+' removed'+(gone.length?': '+gone.join(', '):'')))return;
+ S.setup.routes=list.map(k=>old[k]||{r:k,full:false,hobo:'none'});sortRoutes();save();pushSetup();drawSetup();$('bulkR').value='';
+ $('setMsg').textContent='Route list replaced: '+list.length+' routes, '+added.length+' new, '+gone.length+' removed. Saved.'};
 function allState(){const rs=S.setup.routes,set=(id,n)=>{const e=$(id);if(!e)return;e.checked=rs.length>0&&n===rs.length;e.indeterminate=n>0&&n<rs.length};set('allF',rs.filter(r=>r.full).length);set('allC',rs.filter(r=>r.carry!==false).length)}
 let armed='';
 /* admin clear: blanks recon entries on the same date (issued figures are kept) */
