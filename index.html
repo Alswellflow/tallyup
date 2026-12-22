@@ -115,6 +115,7 @@ header .kente{margin:0 -16px}
 .area h2{margin:0;font-size:20px;color:light-dark(var(--out),#9fd3ae)}
 .area h2 small{font-size:14px;color:var(--mut);font-weight:700;margin-left:6px}
 .lbl{font-size:13px;font-weight:800;color:light-dark(var(--out),#9fd3ae);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.st td.rhd{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a);font-size:16px;padding:10px 12px;text-align:left}
 </style>
 </head>
 <body>
@@ -233,7 +234,9 @@ header .kente{margin:0 -16px}
 <h2 class="s">Crate types</h2>
 <div class="scroll"><table class="st" id="crateTbl"></table></div>
 <h2 class="s">Staff</h2>
-<div class="scroll"><table class="st" id="staffTbl"></table></div>
+<label>Choose a staff member<select id="staffSel"></select></label>
+<div id="staffBox" class="card" hidden style="margin-top:12px"></div>
+<div class="msg okm" id="staffMsg"></div>
 <div class="btns"><button id="addStaff">Add staff</button></div>
 <h2 class="s">Routes</h2>
 <p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Use the <b>All</b> box at the top of a column to tick or untick every route at once, then change single routes if needed. Changes save on their own.</p>
@@ -584,19 +587,36 @@ $('connect').onclick=async()=>{
  catch(e){$('syncMsg').textContent='Could not reach the sheet. Check the link and that access is set to Anyone.'}
 };
 $('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
+/* staff: pick one from the drop-down, then edit that person below it */
+let staffCur=null;
+function drawStaff(){
+ const L=S.setup.staff,say=(m,bad)=>{$('staffMsg').textContent=m;$('staffMsg').classList.toggle('okm',!bad)};
+ let ix=L.indexOf(staffCur);
+ if(ix<0&&staffCur&&staffCur.no)ix=L.findIndex(s=>s.no===staffCur.no);
+ staffCur=ix<0?null:L[ix];
+ $('staffSel').innerHTML='<option value="">Select staff ('+L.length+')</option>'+L.map((s,i)=>'<option value="'+i+'"'+(i===ix?' selected':'')+'>'+esc((s.name||'New staff')+(s.no?' · '+s.no:'')+(s.pinHash?' · PIN set ✓':' · no PIN'))+'</option>').join('');
+ $('staffSel').onchange=e=>{staffCur=e.target.value===''?null:L[+e.target.value];say('');drawStaff()};
+ const box=$('staffBox'),st=staffCur;box.hidden=!st;
+ if(!st){box.innerHTML='';return}
+ box.innerHTML='<div class="row"><label>Staff no.<input id="sn" inputmode="numeric" autocomplete="off" value="'+esc(st.no)+'"></label><label>Name<input id="sm" autocomplete="off" value="'+esc(st.name)+'"></label></div><label style="margin-top:10px">Personal PIN<input id="sp" type="password" inputmode="numeric" autocomplete="off" placeholder="'+(st.pinHash?'Set ✓ (type to change)':'Not set (type 4 to 6 digits)')+'"></label><div class="btns" style="margin-bottom:0"><button type="button" id="sdel">Remove this staff</button></div>';
+ $('sn').onchange=e=>{const old=st.no,v=e.target.value.trim();
+  if(v&&L.some(s=>s!==st&&s.no===v)){say('Staff number '+v+' is already in the list.',1);e.target.value=old;return}
+  st.no=v;if(old!==v)delete st.pinHash;save();pushSetup();drawWho();drawStaff()};
+ $('sm').onchange=e=>{st.name=e.target.value.trim();save();pushSetup();drawWho();
+  $('staffSel').options[L.indexOf(st)+1].textContent=(st.name||'New staff')+(st.no?' · '+st.no:'')+(st.pinHash?' · PIN set ✓':' · no PIN')};
+ $('sp').onchange=async e=>{const i=e.target,v=i.value.trim();if(!v)return;
+  if(!/^\d{4,6}$/.test(v)){say('PIN must be 4 to 6 digits.',1);i.value='';return}
+  if(!st.no){say('Enter the staff number first.',1);i.value='';return}
+  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();drawStaff();say('Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.')};
+ $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from TallyUp?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
+}
 function drawSetup(){
  $('dayStart').value=S.setup.dayStart||'06:00';
  $('dayStart').onchange=e=>{S.setup.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+S.setup.dayStart+'.'};
  $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+S.setup.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
  $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
- $('staffTbl').innerHTML='<thead><tr><th>Staff no.</th><th>Name</th><th>Personal PIN</th><th></th></tr></thead><tbody>'+S.setup.staff.map((s,i)=>'<tr><td><input id="sn'+i+'" inputmode="numeric" data-i="'+i+'" data-k="no" value="'+esc(s.no)+'"></td><td><input id="sm'+i+'" data-i="'+i+'" data-k="name" value="'+esc(s.name)+'"></td><td><input id="sp'+i+'" class="spin" type="password" inputmode="numeric" autocomplete="off" data-i="'+i+'" placeholder="'+(s.pinHash?'Set ✓ (type to change)':'Not set')+'" style="width:150px"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('staffTbl').querySelectorAll('input:not(.spin)').forEach(i=>i.onchange=()=>{const st=S.setup.staff[i.dataset.i],old=st.no;st[i.dataset.k]=i.value.trim();if(i.dataset.k==='no'&&old!==st.no)delete st.pinHash;save();pushSetup();drawWho()});
- $('staffTbl').querySelectorAll('input.spin').forEach(i=>i.onchange=async()=>{const st=S.setup.staff[i.dataset.i],v=i.value.trim();
-  if(!/^\d{4,6}$/.test(v)){$('setMsg').textContent='PIN must be 4 to 6 digits.';i.value='';return}
-  if(!st.no){$('setMsg').textContent='Enter the staff number first.';i.value='';return}
-  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.'});
- $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
- $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>Area</th><th style="text-align:center">100%<input type="checkbox" id="allF" aria-label="Tick or untick 100% for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>HOBO</th><th style="text-align:center">Carry-over<br>to issue<input type="checkbox" id="allC" aria-label="Tick or untick carry-over for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>{const a=r.area||'',pa=i?(S.setup.routes[i-1].area||''):null,hd=a!==pa?'<tr><td colspan="9" class="lbl" style="text-align:left;padding-top:14px'+(a?'':';color:var(--hd)')+'">'+(a?'Outer area · '+esc(a):'Depot routes')+' ('+S.setup.routes.filter(x=>(x.area||'')===a).length+')</td></tr>':'';return hd+'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px'+(a?';border-color:var(--out)':'')+'"></td><td><select id="ra'+i+'" data-i="'+i+'" style="width:auto">'+[''].concat(AREAS()).map(x=>'<option value="'+esc(x)+'"'+(x===a?' selected':'')+'>'+(x?esc(x):'Depot')+'</option>').join('')+'</select></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join('')+'</tbody>';
+ drawStaff();
+ $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>Area</th><th style="text-align:center">100%<input type="checkbox" id="allF" aria-label="Tick or untick 100% for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>HOBO</th><th style="text-align:center">Carry-over<br>to issue<input type="checkbox" id="allC" aria-label="Tick or untick carry-over for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>{const a=r.area||'',pa=i?(S.setup.routes[i-1].area||''):null,hd=a!==pa?'<tr><td colspan="9" class="lbl'+(a?'':' rhd')+'" style="text-align:left'+(a?';padding-top:14px':'')+'">'+(a?'Outer area · '+esc(a):'Depot routes')+' ('+S.setup.routes.filter(x=>(x.area||'')===a).length+')</td></tr>':'';return hd+'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px'+(a?';border-color:var(--out)':'')+'"></td><td><select id="ra'+i+'" data-i="'+i+'" style="width:auto">'+[''].concat(AREAS()).map(x=>'<option value="'+esc(x)+'"'+(x===a?' selected':'')+'>'+(x?esc(x):'Depot')+'</option>').join('')+'</select></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'" style="width:auto"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
  {const pos={};S.setup.routes.forEach((r,i)=>{if(r.r)(pos[r.r]=pos[r.r]||[]).push(i)});
  const dup=Object.keys(pos).filter(k=>pos[k].length>1);
@@ -720,7 +740,7 @@ $('hLoad').onclick=async()=>{
 $('hRoute').addEventListener('input',drawHist);
 $('hCopyQ').onclick=()=>{const t=queueTSV(hRows(),$('hDate').value);if(!t){$('hMsg').textContent='Show some records first.';return}copy(t,'Queue timings copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
 $('hCopy').onclick=()=>{const rs=hRows().filter(x=>!hArea(x.c));if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy(crateTSV(rs,$('hDate').value),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
-$('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup();drawSetup()};
+$('addStaff').onclick=()=>{staffCur={no:'',name:''};S.setup.staff.push(staffCur);save();pushSetup();$('staffMsg').textContent='';drawStaff();$('sn').focus()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);const ba=$('bulkArea').value;nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none',area:ba}));sortRoutes();save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added to '+(ba?'Outer area · '+ba:'Depot routes')+' and saved.':'No new routes to add.'};
