@@ -204,11 +204,11 @@ h2.s{font-size:20px;margin:18px 0 8px}
 <div class="scroll"><table class="st" id="staffTbl"></table></div>
 <div class="btns"><button id="addStaff">Add staff</button></div>
 <h2 class="s">Routes</h2>
-<p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Changes save on their own.</p>
+<p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Use the <b>All</b> box at the top of a column to tick or untick every route at once, then change single routes if needed. Changes save on their own.</p>
 <label>Add several routes at once<input id="bulkR" inputmode="numeric" autocomplete="off" placeholder="e.g. 201 202 203 or 201, 202, 203"></label>
 <div class="btns"><button id="bulkAdd">Add these routes</button></div>
 <div class="scroll"><table class="st" id="routeTbl"></table></div>
-<div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="carryAllOn">Carry-over on for all</button><button id="carryAllOff">Carry-over off for all</button><button id="resetAll">Clear this phone</button></div>
+<div class="btns"><button id="addRoute">Add route</button><button id="clearFlags">Clear 100% and HOBO flags</button><button id="resetAll">Clear this phone</button></div>
 <div class="msg" id="setMsg"></div>
 </div>
 </section>
@@ -501,14 +501,18 @@ function drawSetup(){
   if(!st.no){$('setMsg').textContent='Enter the staff number first.';i.value='';return}
   st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();i.value='';i.placeholder='Set ✓ (type to change)';$('setMsg').textContent='Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.'});
  $('staffTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.staff.splice(b.dataset.i,1);save();pushSetup();drawSetup();drawWho()});
- $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>100%</th><th>HOBO</th><th>Carry-over<br>to issue</th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
+ $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th style="text-align:center">100%<input type="checkbox" id="allF" aria-label="Tick or untick 100% for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>HOBO</th><th style="text-align:center">Carry-over<br>to issue<input type="checkbox" id="allC" aria-label="Tick or untick carry-over for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px"></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
  {const pos={};S.setup.routes.forEach((r,i)=>{if(r.r)(pos[r.r]=pos[r.r]||[]).push(i)});
  const dup=Object.keys(pos).filter(k=>pos[k].length>1);
  dup.forEach(k=>pos[k].forEach(i=>{const e=$('rr'+i);if(e){e.style.borderColor='var(--bad)';e.style.borderWidth='3px';const tr=e.closest('tr');if(tr)tr.style.background='light-dark(#fde8e6,#3a1d1b)'}}));
  if(dup.length)$('setMsg').textContent='Listed more than once: '+dup.map(k=>k+' (rows '+pos[k].map(i=>i+1).join(' and ')+')').join(', ')+'. They are marked in red. Keep one and remove the other with × at the end of its row (scroll the table to the right).'}
  $('routeTbl').querySelectorAll('input[id^=rf]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].full=i.checked;save();pushSetup()});
- $('routeTbl').querySelectorAll('input[id^=rc]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].carry=i.checked;save();pushSetup()});
+ $('routeTbl').querySelectorAll('input[id^=rc]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].carry=i.checked;save();pushSetup();allState()});
+ $('routeTbl').querySelectorAll('input[id^=rf]').forEach(i=>i.addEventListener('change',allState));
+ $('allF').onchange=e=>{const v=e.target.checked;S.setup.routes.forEach(r=>r.full=v);save();pushSetup();drawSetup();$('setMsg').textContent=v?'100% ticked for all routes.':'100% cleared for all routes.'};
+ $('allC').onchange=e=>{const v=e.target.checked;S.setup.routes.forEach(r=>r.carry=v);save();pushSetup();drawSetup();$('setMsg').textContent=v?'Carry-over will be added to the issue for all routes.':'Carry-over will not be added automatically for any route.'};
+ allState();
  $('routeTbl').querySelectorAll('select').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
  $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
 }
@@ -615,8 +619,7 @@ $('addStaff').onclick=()=>{S.setup.staff.push({no:'',name:''});save();pushSetup(
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none'}));save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added and saved.':'No new routes to add.'};
-$('carryAllOn').onclick=()=>{S.setup.routes.forEach(r=>r.carry=true);save();pushSetup();drawSetup();$('setMsg').textContent='Carry-over will be added to the issue for all routes.'};
-$('carryAllOff').onclick=()=>{S.setup.routes.forEach(r=>r.carry=false);save();pushSetup();drawSetup();$('setMsg').textContent='Carry-over will not be added automatically for any route.'};
+function allState(){const rs=S.setup.routes,set=(id,n)=>{const e=$(id);if(!e)return;e.checked=rs.length>0&&n===rs.length;e.indeterminate=n>0&&n<rs.length};set('allF',rs.filter(r=>r.full).length);set('allC',rs.filter(r=>r.carry!==false).length)}
 let armed='';
 /* admin clear: blanks recon entries on the same date (issued figures are kept) */
 const voided=c=>{const v=JSON.parse(JSON.stringify(c));delete v._local;
