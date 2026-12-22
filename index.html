@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#5c5c58,#a8a8a2);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#efefec,#242422);--y:#e3b23c;--yk:#0b1f3a;--hd:#0b1f3a;--hk:#ffffff;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ee);--mut:light-dark(#3a5478,#a9b8d0);--page:light-dark(#f3f5f9,#121417);--con:light-dark(#d8d8d4,#33332f);--con2:light-dark(#efefec,#242422);--y:#e3b23c;--yk:#0b1f3a;--hd:#0b1f3a;--hk:#ffffff;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd69b)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;font-weight:700}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid light-dark(#0b1f3a,#f2f2ee);background:var(--bg);padding:0 14px;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 input,select{font-size:16px;min-height:44px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
 .scroll{overflow-x:auto}
@@ -34,8 +34,10 @@ nav{display:flex;gap:4px}
 nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--hk);flex:1;font-size:14px;padding:0 4px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:760px;margin:auto;padding:16px}
-.note{font-size:13px;color:var(--mut);margin:0 0 12px}
-.card{border:1.5px solid var(--con);border-radius:14px;padding:14px;margin-bottom:14px}
+.note{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 12px}
+section>.note{background:light-dark(#e8eef7,#1d2738);color:light-dark(#0b1f3a,#dfe6f2);border-left:5px solid var(--y);border-radius:10px;padding:10px 12px}
+h1,h2,h3{color:inherit}main h2{color:light-dark(#0b1f3a,#f2f2ee)}
+.card{background:var(--bg);box-shadow:0 1px 3px #0b1f3a14;border:1.5px solid var(--con);border-radius:14px;padding:14px;margin-bottom:14px}
 .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .row>label{flex:1 1 140px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
@@ -80,7 +82,7 @@ th:first-child,td:first-child{text-align:left}
 th{font-size:12px;color:var(--mut);font-weight:700;vertical-align:bottom}
 tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.kpis div{background:var(--con2);border-radius:12px;padding:10px 12px}
+.kpis div{background:var(--bg);border:1.5px solid var(--con);border-left:5px solid var(--y);border-radius:12px;padding:10px 12px}
 .kpis b{font-size:30px;display:block;line-height:1.1}
 .kpis span{font-size:13px;color:var(--mut)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
