@@ -204,10 +204,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="pend" id="iPend"></div>
 </section>
 <section id="v-near" hidden>
-<div class="row" style="margin-bottom:12px"><label>Collection date<input type="date" id="nDay"></label></div>
-<div class="seg" id="nModes"><button type="button" data-m="count">Count</button><button type="button" data-m="total">Docket</button><button type="button" data-m="crates">Crates</button><button type="button" data-m="rec">Records</button></div>
+<div class="btns" id="nBackRow" style="margin-top:0"><button type="button" id="nHome">‹ Back to near expiry</button></div>
 <div id="nWarn"></div>
 <div id="nBody"></div>
+<div class="row" style="margin-top:12px"><label>Another date<input type="date" id="nDay"></label></div>
 <div class="btns" id="nClearRow"><button type="button" id="nClear">Delete this day's entries (admin)</button></div>
 <div id="nPinBox" hidden class="card"><p class="note" id="nPinInfo" style="margin-top:0"></p><label>Admin PIN<input id="nPin" type="password" inputmode="numeric" autocomplete="off"></label><div class="btns"><button id="nPinGo" class="go" style="width:auto;min-height:44px;font-size:16px">Delete</button><button id="nPinNo">Cancel</button></div><div class="msg" id="nPinMsg"></div></div>
 </section>
@@ -319,12 +319,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
  const M=$('sm'),fail=x=>{$('sMsg').textContent=x.message;const g=$('sGo');if(g){g.disabled=false;g.textContent=g.dataset.t}},busy=()=>{const g=$('sGo');g.dataset.t=g.textContent;g.disabled=true;g.textContent='Please wait…';$('sMsg').textContent=''};
  function first(msg){
   M.innerHTML='<div class="card"><h2 style="margin:0 0 12px;font-size:24px">Start your count</h2>'+(st.code?'<p class="good">Code received ✓</p>':'<label>Today\'s code (ask the stock controller)<input id="sCode" inputmode="numeric" autocomplete="off" maxlength="4" value=""></label>')+
-   '<label style="margin-top:12px">Your name<input id="sName" autocomplete="name" maxlength="40" value="'+e(st.name)+'"></label><label style="margin-top:12px">Your route number<input id="sRoute" inputmode="numeric" autocomplete="off" maxlength="10" value="'+e(st.last)+'"></label>'+
+   '<label style="margin-top:12px">Your route number<input id="sRoute" inputmode="numeric" autocomplete="off" maxlength="10" value="'+e(st.last)+'"></label>'+
    '<button class="go" id="sGo" style="margin-top:16px">Start</button><div class="msg" id="sMsg">'+e(msg||'')+'</div></div>';
-  $('sGo').onclick=async()=>{const n=$('sName').value.trim(),r=$('sRoute').value.trim();if($('sCode')){st.code=$('sCode').value.trim();st.cd=new Date().toDateString()}
+  $('sGo').onclick=async()=>{const r=$('sRoute').value.trim();if($('sCode')){st.code=$('sCode').value.trim();st.cd=new Date().toDateString()}
    if(!/^\d{4}$/.test(st.code||'')){st.code='';$('sMsg').textContent='Enter the 4-digit code from the stock controller.';return}
-   if(n.length<2){$('sMsg').textContent='Write your name.';return}if(!r){$('sMsg').textContent='Write your route number.';return}
-   st.name=n;st.last=r;wr(st);busy();
+   if(!r){$('sMsg').textContent='Write your route number.';return}
+   st.last=r;wr(st);busy();
    try{const j=await call({sub:'start',route:r});const keep=st.d&&st.d.day===j.day&&st.d.r===r&&st.d.open;st.d=keep?{...st.d,products:j.products}:{day:j.day,r,q:j.q||{},products:j.products,again:!!j.q,open:true};wr(st);count()}
    catch(x){if(/code/i.test(x.message)){st.code='';wr(st);first(x.message)}else fail(x)}}}
  function count(){const d=st.d,P=d.products;
@@ -335,9 +335,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   M.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;up()});
   M.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('q'+b.dataset.i).value=d.q[c]||'';up()});
   $('sBack').onclick=()=>first();
-  $('sGo').onclick=async()=>{busy();try{await call({sub:'save',day:d.day,route:d.r,name:st.name,q:d.q});d.open=false;d.again=true;wr(st);done(tot())}catch(x){fail(x)}};scrollTo(0,0)}
+  $('sGo').onclick=async()=>{busy();try{await call({sub:'save',day:d.day,route:d.r,name:'Salesman',q:d.q});d.open=false;d.again=true;wr(st);done(tot())}catch(x){fail(x)}};scrollTo(0,0)}
  function done(n){const d=st.d;
-  M.innerHTML='<div class="card" style="text-align:center"><div style="font-size:64px;line-height:1.1;color:var(--ok)">✓</div><h2 style="margin:4px 0;font-size:26px">Route '+e(d.r)+' sent</h2><p style="font-size:44px;font-weight:800;margin:6px 0">'+n+' <small style="font-size:18px">pieces</small></p><p class="note">Sent by '+e(st.name)+' at '+new Date().toTimeString().slice(0,5)+'. Show this screen to the stock controller.</p><button class="go" id="sFix">Correct this count</button><div class="btns" style="justify-content:center;margin-bottom:0"><button type="button" id="sNew">Another route</button></div></div>';
+  M.innerHTML='<div class="card" style="text-align:center"><div style="font-size:64px;line-height:1.1;color:var(--ok)">✓</div><h2 style="margin:4px 0;font-size:26px">Route '+e(d.r)+' sent</h2><p style="font-size:44px;font-weight:800;margin:6px 0">'+n+' <small style="font-size:18px">pieces</small></p><p class="note">Sent at '+new Date().toTimeString().slice(0,5)+'. Show this screen to the stock controller.</p><button class="go" id="sFix">Correct this count</button><div class="btns" style="justify-content:center;margin-bottom:0"><button type="button" id="sNew">Another route</button></div></div>';
   $('sFix').onclick=()=>{d.open=true;wr(st);count()};$('sNew').onclick=()=>{st.last='';first()};scrollTo(0,0)}
  first();
 })();
@@ -435,7 +435,7 @@ setInterval(()=>{if(!document.hidden)pull()},60000);
 const inOuter=()=>!$('v-outer').hidden;
 let OS={a:'',m:'recon'};try{OS=Object.assign(OS,JSON.parse(localStorage.getItem('tallyOuter')||'{}'))}catch(e){}
 /* the recon box and the issue card are shared: they move into whichever tab is open */
-function homeNodes(t){const ra=$('routeArea'),ic=$('iCard'),ia=$('iArea');
+function homeNodes(t){$('salesBtn').hidden=!NC().sk;const ra=$('routeArea'),ic=$('iCard'),ia=$('iArea');
  if(t==='outer'){return}
  if(t==='issue'&&IS&&areaOf(IS.r)){IS=null;ia.innerHTML=''}
  if(ra.parentNode!==$('v-recon'))$('v-recon').appendChild(ra);
@@ -892,7 +892,7 @@ const NC=()=>{const n=S.setup.near||(S.setup.near=nearDef());if(!(n.v>=2)){const
  if(!(n.v>=3)){const P=n.products;if(!P.some(p=>p.c==='11630'))P.forEach(p=>{if(p.c==='1163')p.c='11630'});P.forEach(p=>{if(p.c==='11630'&&!+p.k)p.k=96});n.v=3}return n};
 const NP=()=>NC().products.filter(p=>p.c);
 const nStore=()=>{if(!S.near)S.near={d:{},q:[]};return S.near};
-const NE={day:S.day,manual:false,mode:'count',r:null,edit:false,state:'',msg:'',busy:false};
+const NE={day:S.day,manual:false,mode:'home',r:null,edit:false,state:'',msg:'',busy:false};
 const nGet=(day,k)=>(nStore().d[day]||{})[k];
 const nRecs=day=>uniq().map(r=>nGet(day,'R:'+r.r)).filter(Boolean).concat(Object.keys(nStore().d[day]||{}).filter(k=>k.startsWith('R:')&&!route(k.slice(2))).map(k=>nGet(day,k)));
 const r2=n=>Math.round(n*100)/100;
@@ -929,44 +929,54 @@ function nWarn(){const el=$('nWarn'),n=nStore().q.length;
   NE.state==='off'?'<p class="warn">No connection. '+(n?n+' waiting to send. ':'')+'Counts from other devices may be missing.</p>':''}
 function showNear(){if(!NE.manual&&NE.day!==S.day){NE.day=S.day;NE.r=null}drawNear();nPull(NE.day)}
 $('nDay').onchange=e=>{const v=e.target.value||S.day;NE.day=v;NE.manual=v!==S.day;NE.r=null;NE.msg='';drawNear();nPull(v)};
-$('nModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{NE.mode=b.dataset.m;NE.r=null;NE.msg='';drawNear();nPull(NE.day)});
-setInterval(()=>{if(!document.hidden&&(nStore().q.length||!$('v-near').hidden))nPull(NE.day)},60000);
+const nGo=m=>{NE.mode=m;NE.r=null;NE.msg='';NE.recr=false;drawNear();nPull(NE.day);$('v-near').scrollIntoView({block:'start'})};
+$('nHome').onclick=()=>{S.nearDraft=null;NE.day=S.day;NE.manual=false;NE.more=false;nGo('home')};
+setInterval(()=>{if(!document.hidden&&(nStore().q.length||!$('v-near').hidden))nPull(NE.day)},30000);
 addEventListener('online',()=>nFlush());
-function drawNear(){NE.dirty=false;$('nDay').value=NE.day;$('nModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NE.mode));nWarn();
- $('nPinBox').hidden=true;$('nClearRow').hidden=NE.mode==='rec'||(NE.mode==='count'&&!!NE.r)||!Object.keys(nStore().d[NE.day]||{}).length;$('nDay').closest('.row').hidden=NE.mode==='rec';
- ({count:drawNCount,total:drawNTotal,crates:drawNCrates,rec:drawNRec})[NE.mode]()}
+function drawNear(){NE.dirty=false;$('nDay').value=NE.day;const home=NE.mode==='home';$('nBackRow').hidden=(home&&NE.day===S.day)||!!NE.r;nWarn();
+ $('nPinBox').hidden=true;$('nClearRow').hidden=!(home&&NE.more)||!Object.keys(nStore().d[NE.day]||{}).length;$('nDay').closest('.row').hidden=!((home&&NE.more)||NE.mode==='crates');
+ ({home:drawNHome,count:drawNCount,total:drawNTotal,crates:drawNCrates,rec:drawNRec})[NE.mode]()}
 const nIsDone=r=>!!nGet(NE.day,'R:'+r);
 
 /* ----- count one route ----- */
 function nOpen(r){if(!signedIn()){checkLock();return}if(!route(r)){NE.msg='Route '+r+' is not in the route list.';drawNear();return}
  if(route(r).area&&!nGet(NE.day,'R:'+r)){NE.msg='Route '+r+' is an outer area route. Near expiry is not collected from the outer area.';drawNear();return}
- const old=nGet(NE.day,'R:'+r),d=S.nearDraft;NE.msg='';NE.r=r;
+ const old=nGet(NE.day,'R:'+r),d=S.nearDraft;NE.msg='';NE.r=r;NE.ret=NE.mode==='total'?'total':'home';NE.mode='count';
  if(!d||d.r!==r||d.day!==NE.day)S.nearDraft={day:NE.day,r,q:old?{...old.q}:{},counter:old?old.counter:'',isEdit:!!old};
  save();drawNear();$('v-near').scrollIntoView({block:'start'})}
+/* ----- the simple first page: 1 collect, 2 docket. Everything used now and then is under More ----- */
+function drawNHome(){
+ const el=$('nBody'),day=NE.day,td=day===S.day,on=!!NC().sk,w=nWait(day),recs=nRecs(day),ready=nCrOk(day),chip=(r,ok)=>'<button type="button" data-r="'+esc(r)+'" class="'+(ok?'ok':'')+'">'+esc(r)+(ok?' ✓':'')+'</button>';
+ el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+(td?'':'<p class="warn">You are looking at '+dmy(day)+'.</p>')+
+  '<div class="card"><h2 style="margin:0;font-size:24px">1. Collect</h2>'+(on&&td?'<p class="note">Salesmen scan the code and send their own count.</p><button class="go y" id="nSales">Show sales code</button>':'<p class="note">'+(td?'Sales entry is off, so enter the count for each route here.':'Enter or correct a count for this day.')+'</p><button class="go y" id="nEnter">Enter a count</button>')+
+  '<p style="margin:16px 0 6px"><b>Received: '+recs.length+'</b></p>'+(recs.length?'<div class="pend">'+recs.map(x=>chip(x.r,1)).join('')+'</div>':'<p class="note" style="margin:0">No counts yet.</p>')+
+  (w.length?'<p style="margin:16px 0 6px"><b>Still waiting: '+w.length+'</b></p><div class="pend" id="nHW">'+w.map(r=>chip(r)).join('')+'</div><p class="note" style="margin-bottom:0">These vans are reconciled, but no near expiry was sent. Remind the salesman, or tap the route to enter it for him.</p>':'')+'</div>'+
+  '<div class="card" style="margin-top:14px"><h2 style="margin:0;font-size:24px">2. Docket</h2><p class="note">'+(ready?'The docket is ready.':'When all vans are in, check the milk, count the crates and get the docket.')+'</p><button class="go" id="nFin">'+(ready?'Open docket':'Start docket')+'</button></div>'+
+  '<div class="btns" style="margin-top:14px"><button type="button" id="nMore" aria-expanded="'+!!NE.more+'">'+(NE.more?'Less ▴':'More ▾')+'</button>'+(NE.more?(on&&td?'<button type="button" id="nEnter">Enter a count myself</button>':'')+'<button type="button" id="nMC">Contractor crates</button><button type="button" id="nMR">Records</button>':'')+'</div>';
+ el.querySelectorAll('.pend button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r));
+ if($('nSales'))$('nSales').onclick=showSales;if($('nEnter'))$('nEnter').onclick=()=>nGo('count');
+ $('nFin').onclick=()=>nGo('total');$('nMore').onclick=()=>{NE.more=!NE.more;NE.msg='';drawNear()};
+ if(NE.more){$('nMC').onclick=()=>nGo('crates');$('nMR').onclick=()=>nGo('rec')}
+}
 function drawNCount(){
  const el=$('nBody');
  if(!NE.r){
-  const all=nRoutes(),w=nWait(NE.day),dn=all.filter(r=>nIsDone(r.r)).length,grp=a=>{const l=inArea(a);return l.length?'<div class="lbl">'+(a?'Outer area · '+esc(a):'Depot routes')+' · '+l.filter(r=>nIsDone(r.r)).length+' counted</div><div class="pend">'+l.map(r=>'<button data-r="'+esc(r.r)+'" class="'+(nIsDone(r.r)?'ok':'')+'">'+esc(r.r)+(nIsDone(r.r)?(nGet(NE.day,'R:'+r.r).src==='sales'?' ✓ S':' ✓'):'')+'</button>').join('')+'</div>':''};
-  el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+'<div class="card"><label>Route number<input id="nRoute" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label><button class="go" id="nGo" style="margin-top:10px">Count this route</button><button type="button" id="nSales" style="width:100%;margin-top:10px;min-height:48px;font-weight:800">Show sales code</button></div>'+
-   (w.length?'<h2 class="s">Waiting: '+w.length+'</h2><p class="note">These routes are reconciled, but nobody has entered their near expiry yet. Tap one to count it. If they brought nothing, you can say so for all of them at once under Docket.</p><div class="pend">'+w.map(r=>'<button data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>':'')+
-   '<h2 class="s">'+dn+(dn===1?' route':' routes')+' counted</h2><p class="note">Only count the routes that bring near expiry. Tap a route to count it, or to correct a saved count (✓). S means the salesman sent it.</p>'+grp('');
-  $('nSales').onclick=showSales;
+  el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+'<div class="card"><label>Route number<input id="nRoute" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label><button class="go" id="nGo" style="margin-top:10px">Count this route</button></div><h2 class="s">Or tap the route</h2><div class="pend">'+nRoutes().map(x=>'<button data-r="'+esc(x.r)+'" class="'+(nIsDone(x.r)?'ok':'')+'">'+esc(x.r)+(nIsDone(x.r)?' ✓':'')+'</button>').join('')+'</div>';
   $('nGo').onclick=()=>{const v=$('nRoute').value.trim();if(v)nOpen(v)};
   $('nRoute').onkeydown=e=>{if(e.key==='Enter')$('nGo').click()};
   el.querySelectorAll('.pend button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r));return}
  const d=S.nearDraft,rc=NE.day===S.day?S.recons[NE.r]:null,sv=nGet(NE.day,'R:'+NE.r);
- el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+(sv&&sv.src==='sales'?'<span class="b">Sent by sales: '+esc(sv.counter)+'</span>':'')+'</div>'+
-  '<label>Counted by (salesman or assistant)<input id="nCounter" autocomplete="off" value="'+esc(d.counter)+'" placeholder="Name"></label><div style="margin-top:12px">'+
+ el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+(sv&&sv.src==='sales'?'<span class="b">Sent by the salesman</span>':'')+'</div>'+
+  '<div style="margin-top:12px">'+
   NP().map((p,i)=>'<div class="nrow"><div><b>'+esc(p.c)+'</b><span>'+esc(p.d)+'</span></div><div class="step"><button type="button" data-i="'+i+'" data-d="-1" aria-label="minus">−</button><input id="nq'+i+'" data-i="'+i+'" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Pieces of '+esc(p.c)+'" value="'+esc(d.q[p.c]||'')+'"><button type="button" data-i="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')+
   '</div><p class="note" style="margin:10px 0 0">Count pieces only. Crates are counted at the end, when all routes are finished.</p><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button>'+(sv?'<button type="button" id="nDelR">Delete this count (admin)</button>':'')+'</div></div>';
  const P=NP(),sum=()=>{const n=P.reduce((a,p)=>a+(+d.q[p.c]||0),0);$('nSum').textContent=n;$('nSave').textContent=n?'Save count':'Save: nothing near expiry'};sum();
  el.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;save();sum()});
  el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('nq'+b.dataset.i).value=d.q[c]||'';save();sum()});
- $('nCounter').oninput=e=>{d.counter=e.target.value;save()};
  if($('nDelR'))$('nDelR').onclick=()=>nAskClear('R:'+NE.r);
- $('nBack').onclick=()=>{NE.r=null;S.nearDraft=null;save();drawNear()};
+ $('nBack').onclick=()=>{NE.r=null;S.nearDraft=null;NE.mode=NE.ret||'home';save();drawNear()};
  $('nSave').onclick=()=>{if(!signedIn()){checkLock();return}const q={};Object.entries(d.q).forEach(([c,n])=>{if(+n)q[c]=+n});const n=Object.values(q).reduce((a,b)=>a+b,0),r=NE.r;
-  NE.r=null;S.nearDraft=null;NE.msg='Route '+r+' saved: '+n+' pieces.';nPut(NE.day,'R:'+r,{r,q,counter:d.counter.trim(),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear();$('v-near').scrollIntoView({block:'start'})}
+  NE.r=null;S.nearDraft=null;NE.mode=NE.ret||'home';NE.msg='Route '+r+' saved: '+n+' pieces.';nPut(NE.day,'R:'+r,{r,q,counter:d.counter.trim(),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear();$('v-near').scrollIntoView({block:'start'})}
 }
 
 /* ----- crates for the contractor: counted once, after all near expiry is collected and put together in full crates ----- */
@@ -975,7 +985,7 @@ const nCr=day=>nGet(day,'CRATES')||(NE.led||{})[day]||{};
 const nCrOk=day=>{const c=nGet(day,'CRATES');return !!(c&&c.issued!=null&&c.snap===nSnap(day)&&nChecked(day))};
 const nCrFree=day=>!nRecs(day).length&&day!==S.day;   /* past days with no counts in the app: records may be typed in */
 function nCrCard(day){const c=nCr(day),open=nCrFree(day)||!!nChecked(day),stale=nRecs(day).length&&c.issued!=null&&c.snap!==nSnap(day);
- return'<div class="card">'+(open?'':'<p class="warn">Crates issued opens after Step 1: all near expiry collected and the milk checked.</p>')+
+ return'<div class="card">'+(open?'':'<p class="warn">You can enter the crates issued after the milk is checked (Docket, step 1).</p>')+
   (open&&stale?'<p class="warn">The milk count changed after '+c.issued+' crates were counted. Count the crates again and save.</p>':'')+
   '<div class="row"><label>Crates issued (final count)<input id="ncI" inputmode="numeric" maxlength="5" value="'+esc(open&&stale?'':c.issued??'')+'" placeholder="'+(open?'Count them':'Locked')+'" '+(open?'':'disabled')+'></label><label>Returned by contractor<input id="ncR" inputmode="numeric" maxlength="5" value="'+esc(c.returned??'')+'" placeholder="0"></label></div>'+
   '<label style="margin-top:10px">Crates counted by<input id="ncB" autocomplete="off" value="'+esc(c.counter||'')+'" placeholder="Stock controller or assigned staff"></label>'+
@@ -996,25 +1006,31 @@ function nGuideHTML(day,got){const g=nGuide(day);if(!g.rows.length)return'';cons
  return'<div class="scroll"><table><thead><tr><th>Size</th><th>Pieces</th><th>Per crate</th><th>Crates (guide)</th></tr></thead><tbody>'+g.rows.map(o=>'<tr><td><b>'+nSize(o.l)+'</b></td><td>'+o.n+'</td><td>'+(o.k||'–')+'</td><td>'+(o.c??'–')+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td><td>'+g.sum+'</td></tr></tfoot></table></div><p class="note">'+(g.full?(d?'You counted '+Math.abs(d)+(d>0?' more':' fewer')+' than the guide.':'Your count matches the guide.'):'Some products have no pieces per crate in Setup, so the guide is not complete.')+' It is only a guide: the crates you counted go on the docket.</p>'}
 function drawNTotal(){
  const day=NE.day,L=nLines(day),recs=nRecs(day),ck=nChecked(day),old=nGet(day,'CHECK'),cr=nGet(day,'CRATES')||{},ready=nCrOk(day),wait=nWait(day),wk=wait.join(),away=day===S.day?nRoutes().filter(x=>!isDone(x.r)&&!nIsDone(x.r)).length:0,okNone=!wait.length||NE.none===wk,pcs=L.reduce((a,x)=>a+x.n,0),lit=r2(L.reduce((a,x)=>a+x.lit,0)),el=$('nBody');
- el.innerHTML='<div class="kpis"><div><b>'+recs.length+'</b><span>Routes counted</span></div><div><b>'+pcs+'</b><span>Pieces</span></div><div><b>'+lit.toFixed(2)+'</b><span>Litres</span></div></div>'+
-  '<div class="scroll"><table class="nl"><thead><tr><th>SKU</th><th>Description</th><th>Total</th><th>Litres</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+esc(x.c)+'</b></td><td>'+esc(x.d)+'</td><td><b>'+x.n+'</b></td><td>'+x.lit.toFixed(2)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td>'+pcs+'</td><td>'+lit.toFixed(2)+'</td></tr></tfoot></table></div>'+
-  '<h2 class="s">Step 1 · Collect everything and check the milk</h2>'+
-  (wait.length?'<div class="card" style="margin-bottom:12px"><b>'+wait.length+' reconciled '+(wait.length===1?'route has':'routes have')+' no near expiry entered</b><p class="note" style="margin:6px 0 8px">Tap a route if it brought some.</p><div class="pend" id="nWaitP">'+wait.map(r=>'<button type="button" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div><label class="chk" style="margin-top:10px"><input type="checkbox" id="nNone" '+(okNone?'checked':'')+'> These routes brought no near expiry</label></div>':'<p class="good">Every reconciled route is accounted for.</p>')+
-  (away?'<p class="note">'+away+' routes are not reconciled today. Routes that are off today do not matter. If a van is still coming, wait for it.</p>':'')+
-  (!ck&&old&&old.on?'<p class="warn">'+(old.snap===nSnap(day)?'More routes were reconciled after '+esc(old.byName)+' checked. Say if they brought near expiry, then tick again.':'A count was changed after '+esc(old.byName)+' checked it. Please check the milk again.')+'</p>':'')+
-  (ck?'<p class="good">Checked by '+esc(ck.byName)+' at '+hm(ck.at)+'.</p>':'')+
-  '<label class="chk"><input type="checkbox" id="nChk" '+(ck?'checked':'')+(pcs&&okNone?'':' disabled')+'> All near expiry is collected, and I physically checked the milk against these totals</label>'+
-  '<h2 class="s">Step 2 · Put the milk in full crates, then count the crates</h2>'+
-  '<p class="note">Fill the part-full crates first. Then count the crates the contractor will really take. Do not add up the crates each route brought.</p>'+nCrCard(day)+
-  '<h2 class="s">Step 3 · Docket</h2>'+(ready?'<p class="good">Ready: '+pcs+' pieces in '+cr.issued+' crates'+(cr.counter?', counted by '+esc(cr.counter):'')+'.</p>'+nGuideHTML(day,cr.issued):'<p class="note">The docket opens when Steps 1 and 2 are done.</p>')+
-  '<button class="go" id="nXls" '+(ready?'':'disabled')+'>Download docket (Excel)</button><div class="btns"><button id="nPrint" '+(ready?'':'disabled')+'>Print docket</button><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div><div class="msg okm" id="nMsg"></div>'+
-  '<h2 class="s">Counts by route</h2><div class="scroll"><table>'+(recs.length?'<thead><tr><th>Route</th>'+L.map(x=>'<th>'+esc(x.c)+'</th>').join('')+'<th>Total</th><th>Counted by</th><th>Saved by</th></tr></thead><tbody>'+recs.map(x=>'<tr><td><b>'+esc(x.r)+'</b></td>'+L.map(p=>'<td>'+((x.q||{})[p.c]||'')+'</td>').join('')+'<td><b>'+Object.values(x.q||{}).reduce((a,b)=>a+b,0)+'</b></td><td>'+esc(x.counter||'')+'</td><td>'+esc(x.byName||'')+'</td></tr>').join('')+'</tbody>':'<tr><td>No routes counted yet.</td></tr>')+'</table></div>';
- nCrBind(day,drawNear);
- if($('nNone')){$('nNone').onchange=e=>{NE.none=e.target.checked?wk:'';e.target.blur();drawNear()};el.querySelectorAll('#nWaitP button').forEach(b=>b.onclick=()=>{NE.mode='count';nOpen(b.dataset.r)})}
- $('nChk').onchange=e=>{if(!signedIn()){checkLock();return}
+ const step=!ck?1:!ready||NE.recr?2:3,done=(n,x,id)=>'<div class="good" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>✓ '+x+'</span><button type="button" id="'+id+'">Change</button></div>';
+ el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+'<h2 style="margin:0 0 10px;font-size:24px">Docket '+dmy(day)+'</h2>'+
+  '<div class="kpis"><div><b>'+recs.length+'</b><span>Routes counted</span></div><div><b>'+pcs+'</b><span>Pieces</span></div><div><b>'+lit.toFixed(2)+'</b><span>Litres</span></div></div>'+
+  (step>1?done(1,'Milk checked by '+esc(ck.byName)+' at '+hm(ck.at),'nRe1'):'')+(step>2?done(2,cr.issued+' crates'+(cr.counter?', counted by '+esc(cr.counter):''),'nRe2'):'')+
+  '<h2 class="s">Step '+step+' of 3 · '+['Check the milk','Count the crates','Get the docket'][step-1]+'</h2>'+
+  (step===1?
+   (!ck&&old&&old.on?'<p class="warn">'+(old.snap===nSnap(day)?'More vans were reconciled after '+esc(old.byName)+' checked. Say if they brought near expiry, then tick again.':'A count was changed after '+esc(old.byName)+' checked it. Please check the milk again.')+'</p>':'')+
+   '<div class="scroll"><table class="nl"><thead><tr><th>SKU</th><th>Description</th><th>Total</th><th>Litres</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+esc(x.c)+'</b></td><td>'+esc(x.d)+'</td><td><b>'+x.n+'</b></td><td>'+x.lit.toFixed(2)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td>'+pcs+'</td><td>'+lit.toFixed(2)+'</td></tr></tfoot></table></div>'+
+   (away?'<p class="note">'+away+(away===1?' route is':' routes are')+' not reconciled today. If a van is still coming, wait for it. Routes that are off do not matter.</p>':'')+
+   (wait.length?'<div class="card" style="margin-bottom:12px"><b>'+(wait.length===1?'1 van':wait.length+' vans')+' sent no near expiry</b><p class="note" style="margin:6px 0 8px">Tap a route if it brought some.</p><div class="pend" id="nWaitP">'+wait.map(r=>'<button type="button" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div><label class="chk" style="margin-top:10px"><input type="checkbox" id="nNone" '+(okNone?'checked':'')+'> These routes brought no near expiry</label></div>':'')+
+   '<label class="chk"><input type="checkbox" id="nChk"'+(pcs&&okNone?'':' disabled')+'> I counted the milk, and it matches these totals</label>'+(pcs?'':'<p class="note">There is no near expiry entered for this day yet.</p>')
+  :step===2?'<p class="note">Fill the part-full crates first. Then count the crates the contractor will take.</p>'+nCrCard(day)
+  :'<button class="go y" id="nXls">Download docket (Excel)</button><div class="btns"><button id="nPrint">Print docket</button></div>')+
+  '<div class="msg okm" id="nMsg"></div><details id="nDet"'+(NE.det?' open':'')+'><summary style="cursor:pointer;font-weight:700;padding:12px 0">More details</summary>'+(step===3?nGuideHTML(day,cr.issued):'')+
+  '<div class="btns"><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div>'+
+  '<div class="scroll"><table>'+(recs.length?'<thead><tr><th>Route</th>'+L.map(x=>'<th>'+esc(x.c)+'</th>').join('')+'<th>Total</th><th>Counted by</th><th>Saved by</th></tr></thead><tbody>'+recs.map(x=>'<tr><td><b>'+esc(x.r)+'</b></td>'+L.map(p=>'<td>'+((x.q||{})[p.c]||'')+'</td>').join('')+'<td><b>'+Object.values(x.q||{}).reduce((a,b)=>a+b,0)+'</b></td><td>'+esc(x.counter||'')+'</td><td>'+esc(x.byName||'')+'</td></tr>').join('')+'</tbody>':'<tr><td>No routes counted yet.</td></tr>')+'</table></div></details>';
+ $('nDet').ontoggle=e=>NE.det=e.target.open;
+ if($('nRe1'))$('nRe1').onclick=()=>{if(!signedIn()){checkLock();return}NE.recr=false;NE.none='';nPut(day,'CHECK',{none:[],on:false,snap:'',by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear()};
+ if($('nRe2'))$('nRe2').onclick=()=>{NE.recr=true;drawNear()};
+ if(step===2)nCrBind(day,()=>{NE.recr=false;drawNear()});
+ if($('nNone')){$('nNone').onchange=e=>{NE.none=e.target.checked?wk:'';e.target.blur();drawNear()};el.querySelectorAll('#nWaitP button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r))}
+ if($('nChk'))$('nChk').onchange=e=>{if(!signedIn()){checkLock();return}
   const pn=old&&old.on&&old.none||[];nPut(day,'CHECK',{none:e.target.checked?pn.concat(wait):[],on:e.target.checked,snap:nSnap(day),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});e.target.blur();drawNear()};
- $('nXls').onclick=()=>{dl('Near expiry docket '+dmy(day)+'.xlsx',nBook(day));$('nMsg').textContent='Docket downloaded. It has two sheets: Docket and By route.'};
- $('nPrint').onclick=()=>nPrint(day);
+ if($('nXls'))$('nXls').onclick=()=>{dl('Near expiry docket '+dmy(day)+'.xlsx',nBook(day));$('nMsg').textContent='Docket downloaded. It has two sheets: Docket and By route.'};
+ if($('nPrint'))$('nPrint').onclick=()=>nPrint(day);
  $('nCopyT').onclick=()=>copy(L.map(x=>x.n).join('\n'),'Totals copied for: '+L.map(x=>x.c).join(', ')+'. Your template must have the same rows. In your template, click the first cell under Total and paste.','nMsg');
  $('nCopyR').onclick=()=>{if(!recs.length){$('nMsg').textContent='No routes counted yet.';return}
   copy([['Date','Route'].concat(L.map(x=>x.c),['Total']).join('\t')].concat(recs.map(x=>[day,x.r].concat(L.map(p=>(x.q||{})[p.c]||0),[Object.values(x.q||{}).reduce((a,b)=>a+b,0)]).join('\t')),[['Total',''].concat(L.map(x=>x.n),[pcs]).join('\t')]).join('\n'),'Counts by route copied. In Excel, click cell A1 of a blank sheet and paste.','nMsg')};
@@ -1169,13 +1185,13 @@ function nAskClear(k){const what=k?'the count of route '+k.slice(2)+' on '+dmy(N
   if(NE.busy){$('nPinMsg').textContent='Still sending a count. Try again in a moment.';return}
   try{await nApi({action:'nearClear',day,k:k||'',pin,products:NP()})}catch(e){$('nPinMsg').textContent=/PIN/.test(e.message)?'Wrong PIN. Nothing was deleted.':nErr(e)==='old'?'The Google Sheet needs the latest Near expiry update first.':'Could not reach the sheet. Nothing was deleted.';return}
   const s=nStore();s.q=s.q.filter(x=>!(x.day===day&&(!k||x.k===k)));if(k){if(s.d[day])delete s.d[day][k]}else{delete s.d[day];if(NE.led)delete NE.led[day];NE.none=''}
-  s.h={};NE.r=null;S.nearDraft=null;save();$('nPinBox').hidden=true;$('nPin').value='';NE.msg=k?'Count of route '+k.slice(2)+' deleted.':'All near-expiry entries for '+dmy(day)+' were deleted.';NE.mode='count';drawNear()}}
+  s.h={};NE.r=null;S.nearDraft=null;save();$('nPinBox').hidden=true;$('nPin').value='';NE.msg=k?'Count of route '+k.slice(2)+' deleted.':'All near-expiry entries for '+dmy(day)+' were deleted.';NE.mode='home';drawNear()}}
 $('nClear').onclick=()=>nAskClear('');
 
 /* ----- settings (admin) ----- */
 function drawNearSetup(){const n=NC(),p=n.period||(n.period={}),ok=m=>{save();pushSetup();$('npMsg').textContent=m||'Saved.'};
  const on=!!n.sk;$('npSaleTxt').textContent=on?'It is on. Salesmen and assistants scan the daily code and enter only their own route.':'It is off. Turn it on so salesmen and assistants can enter their own near-expiry count with a daily code.';$('npSale').textContent=on?'Make a new code now':'Turn on sales entry';$('npSaleOff').hidden=!on;
- $('npSale').onclick=()=>{if(on&&!confirm('Make a new code? The code given out today will stop working.'))return;const a=crypto.getRandomValues(new Uint8Array(12));n.sk=[...a].map(x=>x.toString(36).padStart(2,'0')).join('');drawNearSetup();ok(on?'New code ready.':'Sales entry is on. Tap Show sales code on the Recon tab.')};
+ $('npSale').onclick=()=>{if(on&&!confirm('Make a new code? The code given out today will stop working.'))return;const a=crypto.getRandomValues(new Uint8Array(12));n.sk=[...a].map(x=>x.toString(36).padStart(2,'0')).join('');drawNearSetup();ok(on?'New code ready.':'Sales entry is on. Tap Show sales code on the Recon or Near expiry tab.')};
  $('npSaleOff').onclick=()=>{delete n.sk;drawNearSetup();ok('Sales entry is off.')};
  $('npCon').value=n.contractor||'';$('npSite').value=n.site||'';$('npPer').value=p.name||'';$('npOpen').value=p.open||0;$('npFrom').value=p.from||'';$('npTo').value=p.to||'';
  $('npCon').onchange=e=>{n.contractor=e.target.value.trim();ok()};$('npSite').onchange=e=>{n.site=e.target.value.trim();ok()};$('npPer').onchange=e=>{p.name=e.target.value.trim();ok()};
