@@ -854,7 +854,7 @@ async function nFlush(){const s=nStore();if(!S.syncUrl||NE.busy)return;NE.busy=t
 async function nPull(day){if(!S.syncUrl)return nWarn();await nFlush();
  try{const j=await nApi({action:'nearLoad',day}),s=nStore(),m={};Object.assign(m,j.items||{});s.q.filter(x=>x.day===day).forEach(x=>m[x.k]=x.v);s.d[day]=m;NE.state='ok';save()}
  catch(e){NE.state=nErr(e)}
- nWarn();if(!$('v-near').hidden&&day===NE.day&&!(NE.mode==='count'&&NE.r)&&!$('nBody').contains(document.activeElement))drawNear()}
+ nWarn();if(!$('v-near').hidden&&day===NE.day&&!NE.dirty&&!(NE.mode==='count'&&NE.r)&&!$('nBody').contains(document.activeElement))drawNear()}
 function nWarn(){const el=$('nWarn'),n=nStore().q.length;
  el.innerHTML=!S.syncUrl?'<p class="warn">Not connected to the team sheet. Counts stay on this device only.</p>':
   NE.state==='old'?'<p class="warn">The Google Sheet does not have the Near expiry update yet. Counts are safe on this device'+(n?' ('+n+' waiting)':'')+' and will be sent once the admin adds it.</p>':
@@ -864,7 +864,7 @@ $('nDay').onchange=e=>{const v=e.target.value||S.day;NE.day=v;NE.manual=v!==S.da
 $('nModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{NE.mode=b.dataset.m;NE.r=null;NE.msg='';drawNear();nPull(NE.day)});
 setInterval(()=>{if(!document.hidden&&(nStore().q.length||!$('v-near').hidden))nPull(NE.day)},60000);
 addEventListener('online',()=>nFlush());
-function drawNear(){$('nDay').value=NE.day;$('nModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NE.mode));nWarn();
+function drawNear(){NE.dirty=false;$('nDay').value=NE.day;$('nModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NE.mode));nWarn();
  ({count:drawNCount,total:drawNTotal,crates:drawNCrates})[NE.mode]()}
 const nIsDone=r=>!!nGet(NE.day,'R:'+r);
 
@@ -886,7 +886,7 @@ function drawNCount(){
  el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+'</div>'+
   '<label>Counted by (salesman or assistant)<input id="nCounter" autocomplete="off" value="'+esc(d.counter)+'" placeholder="Name"></label><div style="margin-top:12px">'+
   NP().map((p,i)=>'<div class="nrow"><div><b>'+esc(p.c)+'</b><span>'+esc(p.d)+'</span></div><div class="step"><button type="button" data-i="'+i+'" data-d="-1" aria-label="minus">−</button><input id="nq'+i+'" data-i="'+i+'" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Pieces of '+esc(p.c)+'" value="'+esc(d.q[p.c]||'')+'"><button type="button" data-i="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')+
-  '</div><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button></div></div>';
+  '</div><p class="note" style="margin:10px 0 0">Count pieces only. Crates are counted at the end, when all routes are finished.</p><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button></div></div>';
  const P=NP(),sum=()=>{const n=P.reduce((a,p)=>a+(+d.q[p.c]||0),0);$('nSum').textContent=n;$('nSave').textContent=n?'Save count':'Save: nothing near expiry'};sum();
  el.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;save();sum()});
  el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('nq'+b.dataset.i).value=d.q[c]||'';save();sum()});
@@ -896,19 +896,45 @@ function drawNCount(){
   NE.r=null;S.nearDraft=null;NE.msg='Route '+r+' saved: '+n+' pieces.';nPut(NE.day,'R:'+r,{r,q,counter:d.counter.trim(),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear();$('v-near').scrollIntoView({block:'start'})}
 }
 
+/* ----- crates for the contractor: counted once, after all near expiry is collected and put together in full crates ----- */
+const nCr=day=>nGet(day,'CRATES')||(NE.led||{})[day]||{};
+/* counted crates are valid only for the milk they were counted with */
+const nCrOk=day=>{const c=nGet(day,'CRATES');return !!(c&&c.issued!=null&&c.snap===nSnap(day)&&nChecked(day))};
+const nCrFree=day=>!nRecs(day).length&&day!==S.day;   /* past days with no counts in the app: records may be typed in */
+function nCrCard(day){const c=nCr(day),open=nCrFree(day)||!!nChecked(day),stale=nRecs(day).length&&c.issued!=null&&c.snap!==nSnap(day);
+ return'<div class="card">'+(open?'':'<p class="warn">Crates issued opens after Step 1. Finish all routes, collect all the near expiry and check the milk first.</p>')+
+  (open&&stale?'<p class="warn">The milk count changed after '+c.issued+' crates were counted. Count the crates again and save.</p>':'')+
+  '<div class="row"><label>Crates issued (final count)<input id="ncI" inputmode="numeric" maxlength="5" value="'+esc(open&&stale?'':c.issued??'')+'" placeholder="'+(open?'Count them':'Locked')+'" '+(open?'':'disabled')+'></label><label>Returned by contractor<input id="ncR" inputmode="numeric" maxlength="5" value="'+esc(c.returned??'')+'" placeholder="0"></label></div>'+
+  '<label style="margin-top:10px">Crates counted by<input id="ncB" autocomplete="off" value="'+esc(c.counter||'')+'" placeholder="Stock controller or assigned staff"></label>'+
+  '<button class="go" id="ncS" style="margin-top:12px">Save crates</button><div class="msg okm" id="ncM"></div></div>'}
+function nCrBind(day,after){const m=(x,bad)=>{$('ncM').textContent=x;$('ncM').classList.toggle('okm',!bad)};
+ NE.dirty=false;['ncI','ncR'].forEach(i=>$(i).oninput=e=>{NE.dirty=true;e.target.value=e.target.value.replace(/\D/g,'')});$('ncB').oninput=()=>NE.dirty=true;
+ $('ncS').onclick=()=>{if(!signedIn()){checkLock();return}
+  const g=i=>$(i).value===''?null:+$(i).value,old=nCr(day),open=!$('ncI').disabled,by=$('ncB').value.trim();
+  if(g('ncI')==null&&g('ncR')==null){m('Enter the crates first.',1);return}
+  if(open&&g('ncI')!=null&&!by&&!nCrFree(day)){m('Write who counted the crates.',1);$('ncB').focus();return}
+  const v={issued:open?g('ncI'):old.issued??null,returned:g('ncR'),counter:by,snap:open?nSnap(day):old.snap,by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()};
+  NE.led=NE.led||{};NE.led[day]=v;NE.dirty=false;nPut(day,'CRATES',v);after();if($('ncM'))$('ncM').textContent='Crates saved for '+dmy(day)+'.'}}
+
 /* ----- totals and docket ----- */
 function drawNTotal(){
- const day=NE.day,L=nLines(day),recs=nRecs(day),all=uniq().length,ck=nChecked(day),old=nGet(day,'CHECK'),cr=nGet(day,'CRATES')||{},pcs=L.reduce((a,x)=>a+x.n,0),lit=r2(L.reduce((a,x)=>a+x.lit,0)),el=$('nBody');
+ const day=NE.day,L=nLines(day),recs=nRecs(day),all=uniq().length,ck=nChecked(day),old=nGet(day,'CHECK'),cr=nGet(day,'CRATES')||{},ready=nCrOk(day),left=uniq().filter(x=>!nIsDone(x.r)).map(x=>x.r),pcs=L.reduce((a,x)=>a+x.n,0),lit=r2(L.reduce((a,x)=>a+x.lit,0)),el=$('nBody');
  el.innerHTML='<div class="kpis"><div><b>'+recs.length+' / '+all+'</b><span>Routes counted</span></div><div><b>'+pcs+'</b><span>Pieces</span></div><div><b>'+lit.toFixed(2)+'</b><span>Litres</span></div></div>'+
   '<div class="scroll"><table class="nl"><thead><tr><th>SKU</th><th>Description</th><th>Total</th><th>Litres</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+esc(x.c)+'</b></td><td>'+esc(x.d)+'</td><td><b>'+x.n+'</b></td><td>'+x.lit.toFixed(2)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td>'+pcs+'</td><td>'+lit.toFixed(2)+'</td></tr></tfoot></table></div>'+
-  '<h2 class="s">Check before the docket</h2>'+
+  '<h2 class="s">Step 1 · Collect everything and check the milk</h2>'+
+  (left.length?'<p class="note">Not counted yet ('+left.length+'): '+esc(left.slice(0,12).join(', '))+(left.length>12?' and '+(left.length-12)+' more':'')+'</p>':'<p class="good">All routes are counted.</p>')+
   (!ck&&old&&old.on?'<p class="warn">A count was changed after '+esc(old.byName)+' checked it. Please check the milk again.</p>':'')+
   (ck?'<p class="good">Checked by '+esc(ck.byName)+' at '+hm(ck.at)+'.</p>':'')+
-  (cr.issued==null&&cr.returned==null?'<p class="note">No contractor crates entered for this date yet. Add them under <b>Crates</b> so they show on the docket.</p>':'<p class="note">Crates: '+(cr.issued??0)+' issued, '+(cr.returned??0)+' returned.</p>')+
-  '<label class="chk"><input type="checkbox" id="nChk" '+(ck?'checked':'')+(pcs?'':' disabled')+'> I physically checked the milk against these totals</label>'+
-  '<button class="go" id="nXls" '+(ck?'':'disabled')+'>Download docket (Excel)</button><div class="btns"><button id="nPrint" '+(ck?'':'disabled')+'>Print docket</button><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div><div class="msg okm" id="nMsg"></div>'+
+  '<label class="chk"><input type="checkbox" id="nChk" '+(ck?'checked':'')+(pcs?'':' disabled')+'> All near expiry is collected, and I physically checked the milk against these totals</label>'+
+  '<h2 class="s">Step 2 · Put the milk in full crates, then count the crates</h2>'+
+  '<p class="note">Fill the part-full crates first. Then count the crates the contractor will really take. Do not add up the crates each route brought.</p>'+nCrCard(day)+
+  '<h2 class="s">Step 3 · Docket</h2>'+(ready?'<p class="good">Ready: '+pcs+' pieces in '+cr.issued+' crates'+(cr.counter?', counted by '+esc(cr.counter):'')+'.</p>':'<p class="note">The docket opens when Steps 1 and 2 are done.</p>')+
+  '<button class="go" id="nXls" '+(ready?'':'disabled')+'>Download docket (Excel)</button><div class="btns"><button id="nPrint" '+(ready?'':'disabled')+'>Print docket</button><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div><div class="msg okm" id="nMsg"></div>'+
   '<h2 class="s">Counts by route</h2><div class="scroll"><table>'+(recs.length?'<thead><tr><th>Route</th>'+L.map(x=>'<th>'+esc(x.c)+'</th>').join('')+'<th>Total</th><th>Counted by</th><th>Saved by</th></tr></thead><tbody>'+recs.map(x=>'<tr><td><b>'+esc(x.r)+'</b></td>'+L.map(p=>'<td>'+((x.q||{})[p.c]||'')+'</td>').join('')+'<td><b>'+Object.values(x.q||{}).reduce((a,b)=>a+b,0)+'</b></td><td>'+esc(x.counter||'')+'</td><td>'+esc(x.byName||'')+'</td></tr>').join('')+'</tbody>':'<tr><td>No routes counted yet.</td></tr>')+'</table></div>';
- $('nChk').onchange=e=>{if(!signedIn()){checkLock();return}nPut(day,'CHECK',{on:e.target.checked,snap:nSnap(day),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});e.target.blur();drawNear()};
+ nCrBind(day,drawNear);
+ $('nChk').onchange=e=>{if(!signedIn()){checkLock();return}
+  if(e.target.checked&&left.length&&!confirm(left.length+' routes are not counted yet: '+left.slice(0,20).join(', ')+(left.length>20?'…':'')+'\n\nAre you sure they have no near expiry?')){e.target.checked=false;return}
+  nPut(day,'CHECK',{on:e.target.checked,snap:nSnap(day),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});e.target.blur();drawNear()};
  $('nXls').onclick=()=>{dl('Near expiry docket '+dmy(day)+'.xlsx',nBook(day));$('nMsg').textContent='Docket downloaded. It has two sheets: Docket and By route.'};
  $('nPrint').onclick=()=>nPrint(day);
  $('nCopyT').onclick=()=>copy(L.map(x=>x.n).join('\n'),'Totals copied in the order '+L[0].c+' to '+L[L.length-1].c+'. In your template, click the first cell under Total and paste.','nMsg');
@@ -933,16 +959,15 @@ function nPrint(day){const L=nLines(day),cr=nGet(day,'CRATES')||{},c=NC();let b=
 function nPeriod(){const p=NC().period||{};return{name:p.name||'',from:p.from||NE.day.slice(0,8)+'01',to:p.to||NE.day,open:+p.open||0}}
 function nLedger(){const p=nPeriod(),m={...(NE.led||{})};Object.keys(nStore().d).forEach(d=>{const c=nGet(d,'CRATES');if(c)m[d]=c});
  const out=[];for(let d=p.from;d<=p.to&&out.length<120;d=shiftDay(d,1)){const c=m[d]||{};out.push({d,i:c.issued??null,r:c.returned??null,v:(+c.returned||0)-(+c.issued||0)})}return out}
-async function nLoadLedger(){if(!S.syncUrl)return;const p=nPeriod();try{const j=await nApi({action:'nearCrates',from:p.from,to:p.to});NE.led=j.items||{};if(NE.mode==='crates'&&!$('nBody').contains(document.activeElement))drawNCrates(true)}catch(e){NE.state=nErr(e);nWarn()}}
+async function nLoadLedger(){if(!S.syncUrl)return;const p=nPeriod();try{const j=await nApi({action:'nearCrates',from:p.from,to:p.to});NE.led=j.items||{};if(NE.mode==='crates'&&!NE.dirty&&!$('nBody').contains(document.activeElement))drawNCrates(true)}catch(e){NE.state=nErr(e);nWarn()}}
 function drawNCrates(loaded){
- const day=NE.day,c=nGet(day,'CRATES')||(NE.led||{})[day]||{},p=nPeriod(),L=nLedger(),si=L.reduce((a,x)=>a+(+x.i||0),0),sr=L.reduce((a,x)=>a+(+x.r||0),0),el=$('nBody'),bal=p.open+sr-si;
- el.innerHTML='<div class="card"><h2 style="margin:0 0 8px;font-size:20px">Purple crates · '+dmy(day)+'</h2><div class="row"><label>Issued to contractor<input id="ncI" inputmode="numeric" maxlength="5" value="'+esc(c.issued??'')+'" placeholder="0"></label><label>Returned by contractor<input id="ncR" inputmode="numeric" maxlength="5" value="'+esc(c.returned??'')+'" placeholder="0"></label></div><button class="go" id="ncS" style="margin-top:12px">Save crates</button><div class="msg okm" id="ncM">'+esc(NE.msg)+'</div></div>'+
+ const day=NE.day,p=nPeriod(),L=nLedger(),si=L.reduce((a,x)=>a+(+x.i||0),0),sr=L.reduce((a,x)=>a+(+x.r||0),0),el=$('nBody'),bal=p.open+sr-si;
+ el.innerHTML='<h2 class="s" style="margin-top:0">Purple crates · '+dmy(day)+'</h2>'+nCrCard(day)+
   '<div class="kpis"><div><b>'+varHTML(bal)+'</b><span>Balance'+(p.name?' '+esc(p.name):'')+' (returned − issued)</span></div></div>'+
   '<p class="note">'+(bal<0?'The contractor still holds '+(-bal)+' crates.':bal>0?'The contractor has returned '+bal+' more crates than were issued. Check the records.':'Crates are balanced.')+' Tap a date to enter or correct it.</p>'+
   '<div class="btns"><button id="ncX">Download crate record (Excel)</button></div>'+
   '<div class="scroll"><table><thead><tr><th>Date</th><th>Issued</th><th>Return</th><th>Var</th></tr></thead><tbody><tr><td>Opening variance</td><td></td><td></td><td>'+varHTML(p.open)+'</td></tr>'+L.map(x=>'<tr data-d="'+x.d+'" style="cursor:pointer'+(x.d===day?';background:var(--con2)':'')+'"><td><b>'+dmy(x.d).slice(0,6)+'</b></td><td>'+(x.i??'')+'</td><td>'+(x.r??'')+'</td><td>'+(x.i==null&&x.r==null?'':varHTML(x.v))+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td>'+si+'</td><td>'+sr+'</td><td>'+varHTML(sr-si)+'</td></tr><tr><td>Grand total</td><td></td><td></td><td>'+varHTML(bal)+'</td></tr></tfoot></table></div>';
- ['ncI','ncR'].forEach(i=>$(i).oninput=e=>e.target.value=e.target.value.replace(/\D/g,''));
- $('ncS').onclick=()=>{if(!signedIn()){checkLock();return}const g=i=>$(i).value===''?null:+$(i).value,v={issued:g('ncI'),returned:g('ncR'),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()};NE.led=NE.led||{};NE.led[day]=v;NE.msg='Crates saved for '+dmy(day)+'.';nPut(day,'CRATES',v);drawNCrates(true)};
+ nCrBind(day,()=>drawNCrates(true));
  el.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>{NE.day=t.dataset.d;NE.manual=NE.day!==S.day;NE.msg='';drawNear();nPull(NE.day);$('v-near').scrollIntoView({block:'start'})});
  $('ncX').onclick=()=>{dl('Contractor crates '+(p.name||dmy(p.from)+' to '+dmy(p.to)).replace(/[^\w .-]/g,'')+'.xlsx',nCrateBook());$('ncM').textContent='Crate record downloaded.'};
  if(!loaded)nLoadLedger();
@@ -994,7 +1019,7 @@ function nBook(day){
  mg.push('A'+(D.length+1)+':D'+(D.length+1));D.push([['Upon Issue',{b:1,a:'center'}]]);const sg=D.length;
  mg.push('A'+(sg+1)+':B'+(sg+1),'C'+(sg+1)+':D'+(sg+1),'A'+(sg+2)+':B'+(sg+2),'C'+(sg+2)+':D'+(sg+2));
  D.push([['',G],['',G],['',G],['',G]],[['Stock controller Sign',GB],['',G],['Receiver Sign',GB],['',G]]);
- if(ck)D.push([],[['Totals checked by '+ck.byName+', '+hm(ck.at),{s:9}]]);
+ if(ck)D.push([],[['Totals checked by '+ck.byName+', '+hm(ck.at)+(cr.counter?'. Crates counted by '+cr.counter:''),{s:9}]]);
  return xlsx([{name:'Docket',img:nLogo(),cols:[13,42,13,13],rows:D,merge:mg,h:{0:60,[sg]:70}},{name:'By route',cols:[11].concat(L.map(()=>9),[10,20,20]),rows:by,grid:1,land:1,tall:1,freeze:3}])}
 function nCrateBook(){const p=nPeriod(),L=nLedger(),c=NC(),B={b:1,x:1,a:'center',g:1},R={g:1,a:'right'},RB={g:1,a:'right',b:1};
  const rows=[[[((c.contractor||'Contractor')+' crates issued and return').toUpperCase(),{b:1,s:14}]],[[p.name,{b:1}]],[['DATE',B],['ISSUED',B],['RETURN',B],['VAR',B]],[['Opening variance',{g:1}],['',R],['',R],[p.open,R]]];
