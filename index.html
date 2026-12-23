@@ -132,6 +132,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .nl td:nth-child(2),.nl th:nth-child(2){text-align:left;white-space:normal}
 #npTbl input{min-width:76px}#npTbl td:nth-child(2) input{min-width:230px}
 #printBox{display:none}
+.row[hidden],.btns[hidden],.card[hidden]{display:none!important}
+#nModes{gap:6px}#nModes button{padding:0 2px;font-size:15px;min-width:0}
 @media print{body>*:not(#printBox){display:none!important}#printBox{display:block;background:#fff;color:#000;font:13px Arial,sans-serif;color-scheme:light}
 #printBox table{width:100%;font-size:13px}#printBox td,#printBox th{border:1px solid #000;padding:5px 8px;color:#000}#printBox .bl{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @page{size:A4 portrait;margin:18mm}}
@@ -184,6 +186,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="who" id="who"></div>
 <div class="btns" style="margin:4px 0 0"><button type="button" id="signOut" style="min-height:36px">Sign out</button><button type="button" id="chPin" style="min-height:36px">Change my PIN</button></div>
 <button class="go" id="openBtn" style="margin-top:10px">Open route</button>
+<button type="button" id="salesBtn" style="width:100%;margin-top:10px;min-height:48px;font-weight:800">Show sales code</button>
 </div>
 <div id="routeArea"></div>
 </section>
@@ -202,9 +205,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </section>
 <section id="v-near" hidden>
 <div class="row" style="margin-bottom:12px"><label>Collection date<input type="date" id="nDay"></label></div>
-<div class="seg" id="nModes"><button type="button" data-m="count">Count</button><button type="button" data-m="total">Docket</button><button type="button" data-m="crates">Crates</button></div>
+<div class="seg" id="nModes"><button type="button" data-m="count">Count</button><button type="button" data-m="total">Docket</button><button type="button" data-m="crates">Crates</button><button type="button" data-m="rec">Records</button></div>
 <div id="nWarn"></div>
 <div id="nBody"></div>
+<div class="btns" id="nClearRow"><button type="button" id="nClear">Delete this day's entries (admin)</button></div>
+<div id="nPinBox" hidden class="card"><p class="note" id="nPinInfo" style="margin-top:0"></p><label>Admin PIN<input id="nPin" type="password" inputmode="numeric" autocomplete="off"></label><div class="btns"><button id="nPinGo" class="go" style="width:auto;min-height:44px;font-size:16px">Delete</button><button id="nPinNo">Cancel</button></div><div class="msg" id="nPinMsg"></div></div>
 </section>
 <section id="v-today" hidden>
 <div class="kpis" id="kpis"></div>
@@ -271,6 +276,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note">Crate period: the variance starts from the opening figure and adds every day from the first to the last date.</p>
 <div class="row"><label>Period name<input id="npPer" autocomplete="off" placeholder="e.g. P12"></label><label>Opening variance<input id="npOpen" autocomplete="off" placeholder="e.g. -40"></label></div>
 <div class="row" style="margin-top:10px"><label>First date<input type="date" id="npFrom"></label><label>Last date<input type="date" id="npTo"></label></div>
+<p class="note" style="margin-top:14px"><b>Sales entry.</b> <span id="npSaleTxt"></span></p>
+<div class="btns"><button type="button" id="npSale"></button><button type="button" id="npSaleOff">Turn off</button></div>
 <div class="msg okm" id="npMsg"></div>
 <h2 class="s">Staff</h2>
 <label>Choose a staff member<select id="staffSel"></select></label>
@@ -292,7 +299,51 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px"><div class="kente thin" style="max-width:220px;margin:6px auto 10px;border-radius:2px"></div>TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
 
 <script>
-{
+/* ================= SALES ENTRY =================
+   A separate, very small screen for salesmen and assistants. It opens from the QR code that logistics shows on the ramp.
+   It never loads the recon app. The team sheet checks the day's code on every request. */
+(()=>{
+ const K='tallySales',rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+ let st=rd(),main=null;try{main=JSON.parse(localStorage.getItem('crateRecon.app1')||'null')}catch(e){}
+ const h=new URLSearchParams(location.hash.slice(1)),scan=h.get('s');
+ if(!scan&&!(st.id&&!(main&&main.syncUrl)&&!new URL(location.href).searchParams.get('sync')))return;
+ window.TALLYSALES=true;
+ if(scan){const c=h.get('c')||'';st.code=c;st.cd=new Date().toDateString();st.id=scan;history.replaceState(null,'',location.pathname)}
+ if(st.cd!==new Date().toDateString())st.code='';
+ wr(st);
+ addEventListener('hashchange',()=>{if(/s=/.test(location.hash))location.reload()});
+ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i);
+ const call=async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+st.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nearSales',code:st.code,...b})})).json()}catch(x){throw Error('No connection. Your count is kept on this phone. Try again when you have a signal.')}
+  if(r.near!==1)throw Error('Sales entry is not ready on the team sheet yet. Tell the stock controller.');if(!r.ok)throw Error(r.error);return r};
+ document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="tallyup-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">TallyUp</b><div style="font-size:14px;font-weight:700">Near-expiry count · Sales</div></div></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
+ const M=$('sm'),fail=x=>{$('sMsg').textContent=x.message;const g=$('sGo');if(g){g.disabled=false;g.textContent=g.dataset.t}},busy=()=>{const g=$('sGo');g.dataset.t=g.textContent;g.disabled=true;g.textContent='Please wait…';$('sMsg').textContent=''};
+ function first(msg){
+  M.innerHTML='<div class="card"><h2 style="margin:0 0 12px;font-size:24px">Start your count</h2>'+(st.code?'<p class="good">Code received ✓</p>':'<label>Today\'s code (ask the stock controller)<input id="sCode" inputmode="numeric" autocomplete="off" maxlength="4" value=""></label>')+
+   '<label style="margin-top:12px">Your name<input id="sName" autocomplete="name" maxlength="40" value="'+e(st.name)+'"></label><label style="margin-top:12px">Your route number<input id="sRoute" inputmode="numeric" autocomplete="off" maxlength="10" value="'+e(st.last)+'"></label>'+
+   '<button class="go" id="sGo" style="margin-top:16px">Start</button><div class="msg" id="sMsg">'+e(msg||'')+'</div></div>';
+  $('sGo').onclick=async()=>{const n=$('sName').value.trim(),r=$('sRoute').value.trim();if($('sCode')){st.code=$('sCode').value.trim();st.cd=new Date().toDateString()}
+   if(!/^\d{4}$/.test(st.code||'')){st.code='';$('sMsg').textContent='Enter the 4-digit code from the stock controller.';return}
+   if(n.length<2){$('sMsg').textContent='Write your name.';return}if(!r){$('sMsg').textContent='Write your route number.';return}
+   st.name=n;st.last=r;wr(st);busy();
+   try{const j=await call({sub:'start',route:r});const keep=st.d&&st.d.day===j.day&&st.d.r===r&&st.d.open;st.d=keep?{...st.d,products:j.products}:{day:j.day,r,q:j.q||{},products:j.products,again:!!j.q,open:true};wr(st);count()}
+   catch(x){if(/code/i.test(x.message)){st.code='';wr(st);first(x.message)}else fail(x)}}}
+ function count(){const d=st.d,P=d.products;
+  M.innerHTML='<div class="card"><h2 style="margin:0;font-size:28px">Route '+e(d.r)+'</h2><p class="note">'+(d.again?'You already sent a count. Correct it here and send again.':'Count the <b>pieces</b> of near-expiry milk. Do not count crates.')+'</p>'+
+   P.map((p,i)=>'<div class="nrow"><div><b>'+e(p.c)+'</b><span>'+e(p.d)+'</span></div><div class="step"><button type="button" data-i="'+i+'" data-d="-1" aria-label="minus">−</button><input id="q'+i+'" data-i="'+i+'" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Pieces of '+e(p.c)+'" value="'+e(d.q[p.c]||'')+'"><button type="button" data-i="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')+
+   '<div class="nsum"><span>Total pieces</span><b id="sSum"></b></div><button class="go y" id="sGo"></button><div class="msg" id="sMsg"></div><div class="btns" style="margin-bottom:0"><button type="button" id="sBack">Back</button></div></div>';
+  const tot=()=>P.reduce((a,p)=>a+(+d.q[p.c]||0),0),up=()=>{wr(st);const n=tot();$('sSum').textContent=n;$('sGo').textContent=n?'Send count':'Send: no near expiry'};up();
+  M.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;up()});
+  M.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('q'+b.dataset.i).value=d.q[c]||'';up()});
+  $('sBack').onclick=()=>first();
+  $('sGo').onclick=async()=>{busy();try{await call({sub:'save',day:d.day,route:d.r,name:st.name,q:d.q});d.open=false;d.again=true;wr(st);done(tot())}catch(x){fail(x)}};scrollTo(0,0)}
+ function done(n){const d=st.d;
+  M.innerHTML='<div class="card" style="text-align:center"><div style="font-size:64px;line-height:1.1;color:var(--ok)">✓</div><h2 style="margin:4px 0;font-size:26px">Route '+e(d.r)+' sent</h2><p style="font-size:44px;font-weight:800;margin:6px 0">'+n+' <small style="font-size:18px">pieces</small></p><p class="note">Sent by '+e(st.name)+' at '+new Date().toTimeString().slice(0,5)+'. Show this screen to the stock controller.</p><button class="go" id="sFix">Correct this count</button><div class="btns" style="justify-content:center;margin-bottom:0"><button type="button" id="sNew">Another route</button></div></div>';
+  $('sFix').onclick=()=>{d.open=true;wr(st);count()};$('sNew').onclick=()=>{st.last='';first()};scrollTo(0,0)}
+ first();
+})();
+</script>
+<script>
+if(!window.TALLYSALES){
 const KEY='crateRecon.app1';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* work day: before the day-start time, it still counts as the previous day */
@@ -841,7 +892,9 @@ function nTotals(day){const t={};NP().forEach(p=>t[p.c]=0);nRecs(day).forEach(x=
 /* products on the docket: the Setup list, plus any code that was counted and later removed from Setup */
 function nLines(day){const t=nTotals(day),known=NP();return known.concat(Object.keys(t).filter(c=>t[c]&&!known.some(p=>p.c===c)).map(c=>({c,d:'(removed from Setup)',l:0}))).map(p=>({...p,n:t[p.c]||0,lit:r2((t[p.c]||0)*(+p.l||0))}))}
 const nSnap=day=>JSON.stringify(nLines(day).filter(x=>x.n).map(x=>[x.c,x.n]).sort());
-const nRecd=day=>day===S.day?uniq().filter(x=>isDone(x.r)).map(x=>x.r):[];
+/* near expiry is collected from depot routes only, never from the outer area */
+const nRoutes=()=>uniq().filter(x=>!x.area);
+const nRecd=day=>day===S.day?nRoutes().filter(x=>isDone(x.r)).map(x=>x.r):[];
 function nWait(day){const c=nGet(day,'CHECK'),none=c&&c.on&&c.none||[];return nRecd(day).filter(r=>!nGet(day,'R:'+r)&&!none.includes(r))}
 function nChecked(day){const c=nGet(day,'CHECK');return c&&c.on&&c.snap===nSnap(day)&&!nWait(day).length?c:null}
 /* guide only: products of the same size share crates, part-full crates are combined */
@@ -861,7 +914,7 @@ async function nFlush(){const s=nStore();if(!S.syncUrl||NE.busy)return;NE.busy=t
 async function nPull(day){if(!S.syncUrl)return nWarn();await nFlush();
  try{const j=await nApi({action:'nearLoad',day}),s=nStore(),m={};Object.assign(m,j.items||{});s.q.filter(x=>x.day===day).forEach(x=>m[x.k]=x.v);s.d[day]=m;NE.state='ok';save()}
  catch(e){NE.state=nErr(e)}
- nWarn();if(!$('v-near').hidden&&day===NE.day&&!NE.dirty&&!(NE.mode==='count'&&NE.r)&&!$('nBody').contains(document.activeElement))drawNear()}
+ nWarn();if(!$('v-near').hidden&&day===NE.day&&!NE.dirty&&NE.mode!=='rec'&&$('nPinBox').hidden&&!(NE.mode==='count'&&NE.r)&&!$('nBody').contains(document.activeElement))drawNear()}
 function nWarn(){const el=$('nWarn'),n=nStore().q.length;
  el.innerHTML=!S.syncUrl?'<p class="warn">Not connected to the team sheet. Counts stay on this device only.</p>':
   NE.state==='old'?'<p class="warn">The Google Sheet does not have the Near expiry update yet. Counts are safe on this device'+(n?' ('+n+' waiting)':'')+' and will be sent once the admin adds it.</p>':
@@ -872,33 +925,37 @@ $('nModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{NE.mode=b.datas
 setInterval(()=>{if(!document.hidden&&(nStore().q.length||!$('v-near').hidden))nPull(NE.day)},60000);
 addEventListener('online',()=>nFlush());
 function drawNear(){NE.dirty=false;$('nDay').value=NE.day;$('nModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NE.mode));nWarn();
- ({count:drawNCount,total:drawNTotal,crates:drawNCrates})[NE.mode]()}
+ $('nPinBox').hidden=true;$('nClearRow').hidden=NE.mode==='rec'||(NE.mode==='count'&&!!NE.r)||!Object.keys(nStore().d[NE.day]||{}).length;$('nDay').closest('.row').hidden=NE.mode==='rec';
+ ({count:drawNCount,total:drawNTotal,crates:drawNCrates,rec:drawNRec})[NE.mode]()}
 const nIsDone=r=>!!nGet(NE.day,'R:'+r);
 
 /* ----- count one route ----- */
 function nOpen(r){if(!signedIn()){checkLock();return}if(!route(r)){NE.msg='Route '+r+' is not in the route list.';drawNear();return}
+ if(route(r).area&&!nGet(NE.day,'R:'+r)){NE.msg='Route '+r+' is an outer area route. Near expiry is not collected from the outer area.';drawNear();return}
  const old=nGet(NE.day,'R:'+r),d=S.nearDraft;NE.msg='';NE.r=r;
  if(!d||d.r!==r||d.day!==NE.day)S.nearDraft={day:NE.day,r,q:old?{...old.q}:{},counter:old?old.counter:'',isEdit:!!old};
  save();drawNear();$('v-near').scrollIntoView({block:'start'})}
 function drawNCount(){
  const el=$('nBody');
  if(!NE.r){
-  const all=uniq(),w=nWait(NE.day),dn=all.filter(r=>nIsDone(r.r)).length,grp=a=>{const l=inArea(a);return l.length?'<div class="lbl">'+(a?'Outer area · '+esc(a):'Depot routes')+' · '+l.filter(r=>nIsDone(r.r)).length+' counted</div><div class="pend">'+l.map(r=>'<button data-r="'+esc(r.r)+'" class="'+(nIsDone(r.r)?'ok':'')+'">'+esc(r.r)+(nIsDone(r.r)?' ✓':'')+'</button>').join('')+'</div>':''};
-  el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+'<div class="card"><label>Route number<input id="nRoute" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label><button class="go" id="nGo" style="margin-top:10px">Count this route</button></div>'+
+  const all=nRoutes(),w=nWait(NE.day),dn=all.filter(r=>nIsDone(r.r)).length,grp=a=>{const l=inArea(a);return l.length?'<div class="lbl">'+(a?'Outer area · '+esc(a):'Depot routes')+' · '+l.filter(r=>nIsDone(r.r)).length+' counted</div><div class="pend">'+l.map(r=>'<button data-r="'+esc(r.r)+'" class="'+(nIsDone(r.r)?'ok':'')+'">'+esc(r.r)+(nIsDone(r.r)?(nGet(NE.day,'R:'+r.r).src==='sales'?' ✓ S':' ✓'):'')+'</button>').join('')+'</div>':''};
+  el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+'<div class="card"><label>Route number<input id="nRoute" inputmode="numeric" autocomplete="off" placeholder="e.g. 210"></label><button class="go" id="nGo" style="margin-top:10px">Count this route</button><button type="button" id="nSales" style="width:100%;margin-top:10px;min-height:48px;font-weight:800">Show sales code</button></div>'+
    (w.length?'<h2 class="s">Waiting: '+w.length+'</h2><p class="note">These routes are reconciled, but nobody has entered their near expiry yet. Tap one to count it. If they brought nothing, you can say so for all of them at once under Docket.</p><div class="pend">'+w.map(r=>'<button data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>':'')+
-   '<h2 class="s">'+dn+' routes counted</h2><p class="note">Only count the routes that bring near expiry. Tap a route to count it, or to correct a saved count (✓).</p>'+[''].concat(AREAS()).map(grp).join('');
+   '<h2 class="s">'+dn+(dn===1?' route':' routes')+' counted</h2><p class="note">Only count the routes that bring near expiry. Tap a route to count it, or to correct a saved count (✓). S means the salesman sent it.</p>'+grp('');
+  $('nSales').onclick=showSales;
   $('nGo').onclick=()=>{const v=$('nRoute').value.trim();if(v)nOpen(v)};
   $('nRoute').onkeydown=e=>{if(e.key==='Enter')$('nGo').click()};
   el.querySelectorAll('.pend button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r));return}
- const d=S.nearDraft,rc=NE.day===S.day?S.recons[NE.r]:null;
- el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+'</div>'+
+ const d=S.nearDraft,rc=NE.day===S.day?S.recons[NE.r]:null,sv=nGet(NE.day,'R:'+NE.r);
+ el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+(sv&&sv.src==='sales'?'<span class="b">Sent by sales: '+esc(sv.counter)+'</span>':'')+'</div>'+
   '<label>Counted by (salesman or assistant)<input id="nCounter" autocomplete="off" value="'+esc(d.counter)+'" placeholder="Name"></label><div style="margin-top:12px">'+
   NP().map((p,i)=>'<div class="nrow"><div><b>'+esc(p.c)+'</b><span>'+esc(p.d)+'</span></div><div class="step"><button type="button" data-i="'+i+'" data-d="-1" aria-label="minus">−</button><input id="nq'+i+'" data-i="'+i+'" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Pieces of '+esc(p.c)+'" value="'+esc(d.q[p.c]||'')+'"><button type="button" data-i="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')+
-  '</div><p class="note" style="margin:10px 0 0">Count pieces only. Crates are counted at the end, when all routes are finished.</p><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button></div></div>';
+  '</div><p class="note" style="margin:10px 0 0">Count pieces only. Crates are counted at the end, when all routes are finished.</p><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button>'+(sv?'<button type="button" id="nDelR">Delete this count (admin)</button>':'')+'</div></div>';
  const P=NP(),sum=()=>{const n=P.reduce((a,p)=>a+(+d.q[p.c]||0),0);$('nSum').textContent=n;$('nSave').textContent=n?'Save count':'Save: nothing near expiry'};sum();
  el.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;save();sum()});
  el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('nq'+b.dataset.i).value=d.q[c]||'';save();sum()});
  $('nCounter').oninput=e=>{d.counter=e.target.value;save()};
+ if($('nDelR'))$('nDelR').onclick=()=>nAskClear('R:'+NE.r);
  $('nBack').onclick=()=>{NE.r=null;S.nearDraft=null;save();drawNear()};
  $('nSave').onclick=()=>{if(!signedIn()){checkLock();return}const q={};Object.entries(d.q).forEach(([c,n])=>{if(+n)q[c]=+n});const n=Object.values(q).reduce((a,b)=>a+b,0),r=NE.r;
   NE.r=null;S.nearDraft=null;NE.msg='Route '+r+' saved: '+n+' pieces.';nPut(NE.day,'R:'+r,{r,q,counter:d.counter.trim(),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear();$('v-near').scrollIntoView({block:'start'})}
@@ -930,7 +987,7 @@ function nCrBind(day,after){const m=(x,bad)=>{$('ncM').textContent=x;$('ncM').cl
 function nGuideHTML(day,got){const g=nGuide(day);if(!g.rows.length)return'';const d=got-g.sum;
  return'<div class="scroll"><table><thead><tr><th>Size</th><th>Pieces</th><th>Per crate</th><th>Crates (guide)</th></tr></thead><tbody>'+g.rows.map(o=>'<tr><td><b>'+nSize(o.l)+'</b></td><td>'+o.n+'</td><td>'+(o.k||'–')+'</td><td>'+(o.c??'–')+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td><td>'+g.sum+'</td></tr></tfoot></table></div><p class="note">'+(g.full?(d?'You counted '+Math.abs(d)+(d>0?' more':' fewer')+' than the guide.':'Your count matches the guide.'):'Some products have no pieces per crate in Setup, so the guide is not complete.')+' It is only a guide: the crates you counted go on the docket.</p>'}
 function drawNTotal(){
- const day=NE.day,L=nLines(day),recs=nRecs(day),ck=nChecked(day),old=nGet(day,'CHECK'),cr=nGet(day,'CRATES')||{},ready=nCrOk(day),wait=nWait(day),wk=wait.join(),away=day===S.day?uniq().filter(x=>!isDone(x.r)&&!nIsDone(x.r)).length:0,okNone=!wait.length||NE.none===wk,pcs=L.reduce((a,x)=>a+x.n,0),lit=r2(L.reduce((a,x)=>a+x.lit,0)),el=$('nBody');
+ const day=NE.day,L=nLines(day),recs=nRecs(day),ck=nChecked(day),old=nGet(day,'CHECK'),cr=nGet(day,'CRATES')||{},ready=nCrOk(day),wait=nWait(day),wk=wait.join(),away=day===S.day?nRoutes().filter(x=>!isDone(x.r)&&!nIsDone(x.r)).length:0,okNone=!wait.length||NE.none===wk,pcs=L.reduce((a,x)=>a+x.n,0),lit=r2(L.reduce((a,x)=>a+x.lit,0)),el=$('nBody');
  el.innerHTML='<div class="kpis"><div><b>'+recs.length+'</b><span>Routes counted</span></div><div><b>'+pcs+'</b><span>Pieces</span></div><div><b>'+lit.toFixed(2)+'</b><span>Litres</span></div></div>'+
   '<div class="scroll"><table class="nl"><thead><tr><th>SKU</th><th>Description</th><th>Total</th><th>Litres</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+esc(x.c)+'</b></td><td>'+esc(x.d)+'</td><td><b>'+x.n+'</b></td><td>'+x.lit.toFixed(2)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td>'+pcs+'</td><td>'+lit.toFixed(2)+'</td></tr></tfoot></table></div>'+
   '<h2 class="s">Step 1 · Collect everything and check the milk</h2>'+
@@ -1041,8 +1098,77 @@ function nCrateBook(){const p=nPeriod(),L=nLedger(),c=NC(),B={b:1,x:1,a:'center'
  rows.push([['Total',{g:1,b:1}],[{f:'SUM(B5:B'+e+')',v:si},RB],[{f:'SUM(C5:C'+e+')',v:sr},RB],[{f:'C'+(e+1)+'-B'+(e+1),v:sr-si},RB]],[['GRAND TOTAL',{g:1,b:1}],['',R],['',R],[{f:'D4+D'+(e+1),v:p.open+sr-si},RB]]);
  return xlsx([{name:'Crates',cols:[20,14,14,14],rows}])}
 
+/* ----- QR code (byte mode, medium error correction, versions 1 to 10) ----- */
+function qrMatrix(text){
+ const D=[...new TextEncoder().encode(text)],EC=[10,16,26,18,24,16,18,22,22,26],NB=[1,1,1,2,2,4,4,4,5,5];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>1){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>6)r-=36}return r>>3};
+ let v=1;for(;v<=10;v++)if(raw(v)-EC[v-1]*NB[v-1]>=D.length+(v<10?2:3))break;if(v>10)throw Error('too long');
+ const total=raw(v),ec=EC[v-1],nb=NB[v-1],cap=total-ec*nb,bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+ put(4,4);put(D.length,v<10?8:16);D.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+ const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*0x11D;z^=(y>>>i&1)*x}return z&255};
+ const g=Array(ec).fill(0);g[ec-1]=1;let root=1;for(let i=0;i<ec;i++){for(let j=0;j<ec;j++){g[j]=mul(g[j],root);if(j+1<ec)g[j]^=g[j+1]}root=mul(root,2)}
+ const rs=d=>{const r=Array(ec).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);g.forEach((c,i)=>r[i]^=mul(c,f))});return r};
+ const ns=nb-total%nb,sl=Math.floor(total/nb),B=[];for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+sl-ec+(i<ns?0:1));k+=d.length;B.push({d,e:rs(d)})}
+ const out=[];for(let i=0;i<=sl-ec;i++)B.forEach(b=>{if(i<b.d.length)out.push(b.d[i])});for(let i=0;i<ec;i++)B.forEach(b=>out.push(b.e[i]));
+ const n=v*4+17,m=Array.from({length:n},()=>Array(n).fill(0)),fx=Array.from({length:n},()=>Array(n).fill(0)),set=(x,y,k)=>{if(x>=0&&y>=0&&x<n&&y<n){m[y][x]=k?1:0;fx[y][x]=1}};
+ for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ [[3,3],[n-4,3],[3,n-4]].forEach(([X,Y])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const k=Math.max(Math.abs(dx),Math.abs(dy));set(X+dx,Y+dy,k!==2&&k!==4)}});
+ const al=[];if(v>1){const c=Math.floor(v/7)+2,s=Math.ceil((v*4+4)/(c*2-2))*2;for(let p=n-7;al.length<c-1;p-=s)al.unshift(p);al.unshift(6)}
+ al.forEach((X,i)=>al.forEach((Y,j)=>{const L=al.length-1;if((i===0&&j===0)||(i===0&&j===L)||(i===L&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(X+dx,Y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+ const mask=0,fd=0<<3|mask;let r=fd;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*0x537;const f=(fd<<10|r)^0x5412,b=i=>f>>>i&1;
+ for(let i=0;i<=5;i++)set(8,i,b(i));set(8,7,b(6));set(8,8,b(7));set(7,8,b(8));for(let i=9;i<15;i++)set(14-i,8,b(i));
+ for(let i=0;i<8;i++)set(n-1-i,8,b(i));for(let i=8;i<15;i++)set(8,n-15+i,b(i));set(8,n-8,1);
+ if(v>6){let q=v;for(let i=0;i<12;i++)q=q<<1^(q>>>11)*0x1F25;const w=v<<12|q;for(let i=0;i<18;i++){const k=w>>>i&1,a=n-11+i%3,c=Math.floor(i/3);set(a,c,k);set(c,a,k)}}
+ let i=0;for(let R=n-1;R>=1;R-=2){if(R===6)R=5;for(let V=0;V<n;V++)for(let j=0;j<2;j++){const x=R-j,y=(R+1&2)===0?n-1-V:V;if(!fx[y][x]&&i<out.length*8){m[y][x]=out[i>>>3]>>>(7-(i&7))&1;i++}}}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fx[y][x]&&(x+y)%2===0)m[y][x]^=1;
+ return m}
+function qrSVG(text){const m=qrMatrix(text),n=m.length;let p='';m.forEach((r,y)=>r.forEach((k,x)=>{if(k)p+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}));return'<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" role="img" aria-label="QR code for sales entry" style="width:100%;max-width:300px;background:#fff;border-radius:12px;display:block;margin:auto" shape-rendering="crispEdges"><path d="'+p+'" fill="#000"/></svg>'}
+
+/* ----- the day's sales code: the same sum is done by the team sheet, so it works without a network ----- */
+function salesCode(sk,day){let h=2166136261;for(const c of sk+'|'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15;return String(1000+(h>>>0)%9000)}
+function showSales(){if(!signedIn()){checkLock();return}
+ let b=$('salesBox');if(!b){b=document.createElement('div');b.id='salesBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
+ const sk=NC().sk,id=((S.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1],day=today();
+ b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center">'+(!sk||!id?'<h2>Sales entry is off</h2><p class="note">An admin can turn it on in Setup, under Near expiry.</p>':
+  '<h2 style="margin:0;font-size:24px">Sales code for '+dmy(day)+'</h2><p class="note">Ask the salesman to scan this with his phone camera.</p>'+qrSVG(location.origin+location.pathname+'#s='+id+'&c='+salesCode(sk,day))+
+  '<p class="note" style="margin:14px 0 0">No camera? Tell him the code:</p><div style="font-size:64px;font-weight:800;letter-spacing:10px;line-height:1.2">'+salesCode(sk,day)+'</div><p class="note">It changes every day at '+esc(S.setup.dayStart||'06:00')+'. Give it only on the ramp.</p>')+'<button class="go" id="salesX">Close</button></div>';
+ b.hidden=false;b.scrollTop=0;$('salesX').onclick=()=>b.hidden=true}
+$('salesBtn').onclick=showSales;
+addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload()});
+
+/* ----- records of earlier days ----- */
+function drawNRec(loaded){
+ const el=$('nBody'),mo=NE.month||(NE.month=NE.day.slice(0,7)),H=(nStore().h||{})[mo],P=NP(),lit=q=>r2(P.reduce((a,p)=>a+(+q[p.c]||0)*(+p.l||0),0)),L=H?Object.keys(H).sort().reverse().map(d=>({d,...H[d]})):[];
+ el.innerHTML='<label style="max-width:220px">Month<input type="month" id="nMonth" value="'+mo+'"></label><p class="note" style="margin-top:10px">Every day is kept automatically. Tap a day to open its docket, counts and crates.</p>'+
+  (L.length?'<div class="scroll"><table><thead><tr><th>Date</th><th>Routes</th><th>Pieces</th><th>Litres</th><th>Crates issued</th><th>Returned</th><th>Checked by</th></tr></thead><tbody>'+L.map(x=>'<tr data-d="'+x.d+'" style="cursor:pointer"><td><b>'+dmy(x.d).slice(0,6)+'</b></td><td>'+x.routes+'</td><td><b>'+x.n+'</b></td><td>'+lit(x.q).toFixed(2)+'</td><td>'+(x.issued??'')+'</td><td>'+(x.returned??'')+'</td><td>'+esc(x.by||'')+'</td></tr>').join('')+'</tbody></table></div><div class="btns"><button id="nMx">Download this month (Excel)</button></div>':'<p class="note">'+(loaded?(NE.state==='ok'?'No near-expiry records in this month.':'Records could not be loaded. Check the message above.'):'Loading…')+'</p>');
+ $('nMonth').onchange=e=>{if(e.target.value){NE.month=e.target.value;drawNRec()}};
+ el.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>{NE.day=t.dataset.d;NE.manual=NE.day!==S.day;NE.mode='total';drawNear();nPull(NE.day);$('v-near').scrollIntoView({block:'start'})});
+ if($('nMx'))$('nMx').onclick=()=>{const B={b:1,x:1,a:'center',g:1},R={g:1,a:'right'},A=L.slice().reverse(),e=A.length+3;
+  const rows=[[['Near expiry '+mo,{b:1,s:14}]],[],[['Date',B],['Routes',B]].concat(P.map(p=>[p.c,B]),[['Pieces',B],['Litres',B],['Crates issued',B],['Crates returned',B],['Checked by',B]])];
+  A.forEach(x=>rows.push([[xlDate(x.d),{g:1,n:'d-mmm-yy'}],[x.routes,R]].concat(P.map(p=>[+x.q[p.c]||0,R]),[[x.n,{g:1,b:1,a:'right'}],[lit(x.q),{g:1,a:'right',n:'0.00'}],[x.issued??'',R],[x.returned??'',R],[x.by||'',{g:1}]])));
+  const sum=(c,v,n)=>[{f:'SUM('+colL(c)+'4:'+colL(c)+e+')',v},{g:1,b:1,a:'right',...(n?{n}:{})}],T=k=>A.reduce((a,x)=>a+(+k(x)||0),0);
+  rows.push([['Total',{g:1,b:1}],['',R]].concat(P.map((p,i)=>sum(i+2,T(x=>x.q[p.c]))),[sum(P.length+2,T(x=>x.n)),sum(P.length+3,r2(T(x=>lit(x.q))),'0.00'),sum(P.length+4,T(x=>x.issued)),sum(P.length+5,T(x=>x.returned)),['',{g:1}]]));
+  dl('Near expiry '+mo+'.xlsx',xlsx([{name:'Month',cols:[12,9].concat(P.map(()=>9),[10,11,13,14,20]),rows,grid:1,land:1,tall:1,freeze:3}]))};
+ if(!loaded&&S.syncUrl)nApi({action:'nearHistory',from:mo+'-01',to:mo+'-31'}).then(j=>{const s=nStore();s.h={[mo]:j.days||{}};NE.state='ok';save();if(NE.mode==='rec'&&NE.month===mo)drawNRec(true)}).catch(e=>{NE.state=nErr(e);nWarn();if(NE.mode==='rec')drawNRec(true)});
+}
+
+/* ----- clear practice data (admin PIN, checked by the team sheet) ----- */
+function nAskClear(k){const what=k?'the count of route '+k.slice(2)+' on '+dmy(NE.day):'ALL near-expiry entries for '+dmy(NE.day)+': route counts, the milk check and the contractor crates';
+ $('nPinInfo').textContent='This deletes '+what+'. It cannot be undone. Enter the admin PIN to confirm.';$('nPin').value='';$('nPinMsg').textContent='';$('nPinBox').hidden=false;$('nPin').focus();
+ $('nPinNo').onclick=()=>{$('nPinBox').hidden=true;$('nPin').value=''};
+ $('nPinGo').onclick=async()=>{const pin=$('nPin').value.trim(),day=NE.day;if(!pin){$('nPinMsg').textContent='Enter the PIN.';return}$('nPinMsg').textContent='Deleting…';
+  if(NE.busy){$('nPinMsg').textContent='Still sending a count. Try again in a moment.';return}
+  try{await nApi({action:'nearClear',day,k:k||'',pin,products:NP()})}catch(e){$('nPinMsg').textContent=/PIN/.test(e.message)?'Wrong PIN. Nothing was deleted.':nErr(e)==='old'?'The Google Sheet needs the latest Near expiry update first.':'Could not reach the sheet. Nothing was deleted.';return}
+  const s=nStore();s.q=s.q.filter(x=>!(x.day===day&&(!k||x.k===k)));if(k){if(s.d[day])delete s.d[day][k]}else{delete s.d[day];if(NE.led)delete NE.led[day];NE.none=''}
+  s.h={};NE.r=null;S.nearDraft=null;save();$('nPinBox').hidden=true;$('nPin').value='';NE.msg=k?'Count of route '+k.slice(2)+' deleted.':'All near-expiry entries for '+dmy(day)+' were deleted.';NE.mode='count';drawNear()}}
+$('nClear').onclick=()=>nAskClear('');
+
 /* ----- settings (admin) ----- */
 function drawNearSetup(){const n=NC(),p=n.period||(n.period={}),ok=m=>{save();pushSetup();$('npMsg').textContent=m||'Saved.'};
+ const on=!!n.sk;$('npSaleTxt').textContent=on?'It is on. Salesmen and assistants scan the daily code and enter only their own route.':'It is off. Turn it on so salesmen and assistants can enter their own near-expiry count with a daily code.';$('npSale').textContent=on?'Make a new code now':'Turn on sales entry';$('npSaleOff').hidden=!on;
+ $('npSale').onclick=()=>{if(on&&!confirm('Make a new code? The code given out today will stop working.'))return;const a=crypto.getRandomValues(new Uint8Array(12));n.sk=[...a].map(x=>x.toString(36).padStart(2,'0')).join('');drawNearSetup();ok(on?'New code ready.':'Sales entry is on. Tap Show sales code on the Recon tab.')};
+ $('npSaleOff').onclick=()=>{delete n.sk;drawNearSetup();ok('Sales entry is off.')};
  $('npCon').value=n.contractor||'';$('npSite').value=n.site||'';$('npPer').value=p.name||'';$('npOpen').value=p.open||0;$('npFrom').value=p.from||'';$('npTo').value=p.to||'';
  $('npCon').onchange=e=>{n.contractor=e.target.value.trim();ok()};$('npSite').onchange=e=>{n.site=e.target.value.trim();ok()};$('npPer').onchange=e=>{p.name=e.target.value.trim();ok()};
  $('npOpen').onchange=e=>{const v=e.target.value.trim().replace('−','-');if(!/^[+-]?\d+$/.test(v)){$('npMsg').textContent='Opening variance must be a whole number, e.g. -40.';e.target.value=p.open||0;return}p.open=+v;ok()};
