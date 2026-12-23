@@ -247,7 +247,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s" style="margin-top:0">Team sheet</h2>
 <p class="note">Paste the Google Sheet web app link once. Every phone connected to it saves into the same sheet and sees the same routes.</p>
 <label>Google Sheet link<input id="syncUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
-<div class="btns"><button id="connect">Connect</button><button id="copyTeam">Copy team link</button></div>
+<div class="btns"><button id="connect">Connect</button><button id="copyTeam">Copy team link</button><button id="qrTeam">Share app (QR code)</button></div>
 <div class="msg" id="syncMsg"></div>
 <p class="note">To install: open this page in Chrome or Safari, then use the browser menu and choose Add to Home Screen.</p>
 <div id="lockBox" class="card">
@@ -677,6 +677,13 @@ $('connect').onclick=async()=>{
  catch(e){$('syncMsg').textContent='Could not reach the sheet. Check the link and that access is set to Anyone.'}
 };
 $('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
+const teamLink=()=>location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl);
+$('qrTeam').onclick=()=>{if(!signedIn()){checkLock();return}if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}
+ let b=$('teamBox');if(!b){b=document.createElement('div');b.id='teamBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
+ b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share TallyUp with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
+  '<p class="note" style="margin:14px 0">For recon staff only. Add the person under Staff first, then he signs in with his staff number. Salesmen use the sales code, not this one.</p><button class="go y" id="teamSend">Send link</button><div class="msg" id="teamMsg"></div><button class="go" id="teamX" style="margin-top:12px">Close</button></div>';
+ b.hidden=false;b.scrollTop=0;$('teamX').onclick=()=>b.hidden=true;
+ $('teamSend').onclick=()=>{const c=()=>copy(teamLink(),'Link copied. Paste it in WhatsApp.','teamMsg');if(navigator.share)navigator.share({title:'TallyUp',text:'TallyUp team link',url:teamLink()}).catch(e=>{if(e.name!=='AbortError')c()});else c()}};
 /* staff: pick one from the drop-down, then edit that person below it */
 let staffCur=null;
 function drawStaff(){
@@ -879,9 +886,10 @@ twoTap('resetAll','Clear this phone',()=>{const nq=S.near&&S.near.q.length;if(nq
 const nearDef=()=>({v:2,contractor:'',site:'ABU DHABI',crate:'9924',period:{name:'',from:'',to:'',open:0},products:[
  {c:'2040',d:'MILK FF 2L PET (NFPC)',l:2,k:10},{c:'2050',d:'MILK LF 2L PET (NFPC)',l:2,k:10},{c:'2092',d:'MILK FF 1GALLON PET (NFPC)',l:3.78,k:5},
  {c:'2121',d:'MILK FF 1L PET (1X20) NFPC',l:1,k:20},{c:'2122',d:'MILK LF 1L PET (1X20) NFPC',l:1,k:20},
- {c:'2123',d:'MILK FF 500ML PET (1X32) NFPC',l:.5,k:32},{c:'2124',d:'MILK LF 500ML PET (1X32) NFPC',l:.5,k:32},{c:'1163',d:'MILK FF 180ML PET (NFPC)',l:.18,k:96}]});
+ {c:'2123',d:'MILK FF 500ML PET (1X32) NFPC',l:.5,k:32},{c:'2124',d:'MILK LF 500ML PET (1X32) NFPC',l:.5,k:32},{c:'11630',d:'MILK FF 180ML PET (NFPC)',l:.18,k:96}]});
 /* setups saved before version 2 get the pieces per crate, and lose SKU 2116, which is no longer active */
-const NC=()=>{const n=S.setup.near||(S.setup.near=nearDef());if(!(n.v>=2)){const d=nearDef().products;n.products=(n.products||[]).filter(p=>p.c!=='2116');n.products.forEach(p=>{const x=d.find(y=>y.c===p.c);if(x&&p.k==null)p.k=x.k});n.v=2}return n};
+const NC=()=>{const n=S.setup.near||(S.setup.near=nearDef());if(!(n.v>=2)){const d=nearDef().products;n.products=(n.products||[]).filter(p=>p.c!=='2116');n.products.forEach(p=>{const x=d.find(y=>y.c===p.c);if(x&&p.k==null)p.k=x.k});n.v=2}
+ if(!(n.v>=3)){const P=n.products;if(!P.some(p=>p.c==='11630'))P.forEach(p=>{if(p.c==='1163')p.c='11630'});P.forEach(p=>{if(p.c==='11630'&&!+p.k)p.k=96});n.v=3}return n};
 const NP=()=>NC().products.filter(p=>p.c);
 const nStore=()=>{if(!S.near)S.near={d:{},q:[]};return S.near};
 const NE={day:S.day,manual:false,mode:'count',r:null,edit:false,state:'',msg:'',busy:false};
@@ -1123,7 +1131,7 @@ function qrMatrix(text){
  let i=0;for(let R=n-1;R>=1;R-=2){if(R===6)R=5;for(let V=0;V<n;V++)for(let j=0;j<2;j++){const x=R-j,y=(R+1&2)===0?n-1-V:V;if(!fx[y][x]&&i<out.length*8){m[y][x]=out[i>>>3]>>>(7-(i&7))&1;i++}}}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fx[y][x]&&(x+y)%2===0)m[y][x]^=1;
  return m}
-function qrSVG(text){const m=qrMatrix(text),n=m.length;let p='';m.forEach((r,y)=>r.forEach((k,x)=>{if(k)p+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}));return'<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" role="img" aria-label="QR code for sales entry" style="width:100%;max-width:300px;background:#fff;border-radius:12px;display:block;margin:auto" shape-rendering="crispEdges"><path d="'+p+'" fill="#000"/></svg>'}
+function qrSVG(text,label){const m=qrMatrix(text),n=m.length;let p='';m.forEach((r,y)=>r.forEach((k,x)=>{if(k)p+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}));return'<svg viewBox="0 0 '+(n+8)+' '+(n+8)+'" role="img" aria-label="'+(label||'QR code for sales entry')+'" style="width:100%;max-width:300px;background:#fff;border-radius:12px;display:block;margin:auto" shape-rendering="crispEdges"><path d="'+p+'" fill="#000"/></svg>'}
 
 /* ----- the day's sales code: the same sum is done by the team sheet, so it works without a network ----- */
 function salesCode(sk,day){let h=2166136261;for(const c of sk+'|'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15;return String(1000+(h>>>0)%9000)}
