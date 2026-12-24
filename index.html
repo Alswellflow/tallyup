@@ -726,7 +726,7 @@ function drawSetup(){
  $('allC').onchange=e=>{const v=e.target.checked;S.setup.routes.forEach(r=>r.carry=v);save();pushSetup();drawSetup();$('setMsg').textContent=v?'Carry-over will be added to the issue for all routes.':'Carry-over will not be added automatically for any route.'};
  allState();
  $('routeTbl').querySelectorAll('select[id^=rh]').forEach(i=>i.onchange=()=>{S.setup.routes[i.dataset.i].hobo=i.value;save();pushSetup()});
- $('routeTbl').querySelectorAll('select[id^=ra]').forEach(i=>i.onchange=()=>{const r=S.setup.routes[i.dataset.i];r.area=i.value;sortRoutes();save();pushSetup();drawSetup();$('setMsg').textContent='Route '+r.r+' moved to '+(r.area?'Outer area · '+r.area:'Depot routes')+'.'});
+ $('routeTbl').querySelectorAll('select[id^=ra]').forEach(i=>i.onchange=()=>{const r=S.setup.routes[i.dataset.i],nm=a=>a?'Outer area · '+a:'Depot routes';if(!confirm('Move route '+r.r+' from '+nm(r.area)+' to '+nm(i.value)+'?')){i.value=r.area||'';return}r.area=i.value;sortRoutes();save();pushSetup();drawSetup();$('setMsg').textContent='Route '+r.r+' moved to '+(r.area?'Outer area · '+r.area:'Depot routes')+'.'});
  {const keepA=$('bulkArea').value;$('bulkArea').innerHTML=[''].concat(AREAS()).map(x=>'<option value="'+esc(x)+'">'+(x?'Outer area · '+esc(x):'Depot routes')+'</option>').join('');$('bulkArea').value=AREAS().includes(keepA)?keepA:''}
  $('routeTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{S.setup.routes.splice(b.dataset.i,1);save();pushSetup();drawSetup()});
 }
