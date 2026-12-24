@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TallyUp</title>
+<title>DepotMate</title>
 <meta name="theme-color" content="#0b1f3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="TallyUp">
+<meta name="apple-mobile-web-app-title" content="DepotMate">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="tallyup-192.png">
-<link rel="apple-touch-icon" href="tallyup-192.png">
+<link rel="icon" href="depotmate-192.png">
+<link rel="apple-touch-icon" href="depotmate-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -142,7 +142,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <header><div class="in">
-<div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="tallyup-192.png" alt="" width="36" height="36" style="border-radius:9px;border:2px solid var(--y)">TallyUp</h1><span class="sync" id="sync" data-s="off">Not connected</span></div>
+<div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="36" height="36" style="border-radius:9px;border:2px solid var(--y)">DepotMate</h1><span class="sync" id="sync" data-s="off">Not connected</span></div>
 <p style="margin:2px 0 0;font-size:13px;font-weight:700">by Alswell</p>
 <p id="sub">Crate and pallet reconciliation</p>
 <nav role="tablist">
@@ -156,7 +156,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button role="tab" id="t-setup" aria-selected="false">Setup</button>
 </nav></div><div class="kente"></div></header>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto">
-<div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="tallyup-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">TallyUp</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div><div class="kente"></div>
+<div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">DepotMate</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div><div class="kente"></div>
 <div style="max-width:420px;margin:auto;padding:20px 16px">
 <h2 style="margin:0 0 4px;font-size:24px">Sign in</h2>
 <p class="note" id="lkNote">Enter your staff number and your personal PIN.</p>
@@ -313,7 +313,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 </section>
 </main>
-<footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px"><div class="kente thin" style="max-width:220px;margin:6px auto 10px;border-radius:2px"></div>TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
+<footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px"><div class="kente thin" style="max-width:220px;margin:6px auto 10px;border-radius:2px"></div>DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
 
 <script>
 /* ================= SALES ENTRY =================
@@ -332,7 +332,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i);
  const call=async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+st.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nearSales',code:st.code,...b})})).json()}catch(x){throw Error('No connection. Your count is kept on this phone. Try again when you have a signal.')}
   if(r.near!==1)throw Error('Sales entry is not ready on the team sheet yet. Tell the stock controller.');if(!r.ok)throw Error(r.error);return r};
- document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="tallyup-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">TallyUp</b><div style="font-size:14px;font-weight:700">Near-expiry count · Sales</div></div></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">TallyUp · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
+ document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div style="font-size:14px;font-weight:700">Near-expiry count · Sales</div></div></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
  const M=$('sm'),fail=x=>{$('sMsg').textContent=x.message;const g=$('sGo');if(g){g.disabled=false;g.textContent=g.dataset.t}},busy=()=>{const g=$('sGo');g.dataset.t=g.textContent;g.disabled=true;g.textContent='Please wait…';$('sMsg').textContent=''};
  function first(msg){
   M.innerHTML='<div class="card"><h2 style="margin:0 0 12px;font-size:24px">Start your count</h2>'+(st.code?'<p class="good">Code received ✓</p>':'<label>Today\'s code (ask the stock controller)<input id="sCode" inputmode="numeric" autocomplete="off" maxlength="4" value=""></label>')+
@@ -700,10 +700,10 @@ $('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect firs
 const teamLink=()=>location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl);
 $('qrTeam').onclick=()=>{if(!signedIn()){checkLock();return}if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}
  let b=$('teamBox');if(!b){b=document.createElement('div');b.id='teamBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
- b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share TallyUp with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
+ b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share DepotMate with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
   '<p class="note" style="margin:14px 0">For recon staff only. Add the person under Staff first, then he signs in with his staff number. Salesmen use the sales code, not this one.</p><button class="go y" id="teamSend">Send link</button><div class="msg" id="teamMsg"></div><button class="go" id="teamX" style="margin-top:12px">Close</button></div>';
  b.hidden=false;b.scrollTop=0;$('teamX').onclick=()=>b.hidden=true;
- $('teamSend').onclick=()=>{const c=()=>copy(teamLink(),'Link copied. Paste it in WhatsApp.','teamMsg');if(navigator.share)navigator.share({title:'TallyUp',text:'TallyUp team link',url:teamLink()}).catch(e=>{if(e.name!=='AbortError')c()});else c()}};
+ $('teamSend').onclick=()=>{const c=()=>copy(teamLink(),'Link copied. Paste it in WhatsApp.','teamMsg');if(navigator.share)navigator.share({title:'DepotMate',text:'DepotMate team link',url:teamLink()}).catch(e=>{if(e.name!=='AbortError')c()});else c()}};
 /* staff: pick one from the drop-down, then edit that person below it */
 let staffCur=null;
 function drawStaff(){
@@ -725,7 +725,7 @@ function drawStaff(){
   if(!/^\d{4,6}$/.test(v)){say('PIN must be 4 to 6 digits.',1);i.value='';return}
   if(!st.no){say('Enter the staff number first.',1);i.value='';return}
   st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();drawStaff();say('Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.')};
- $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from TallyUp?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
+ $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
 }
 function drawSetup(){
  $('dayStart').value=S.setup.dayStart||'06:00';
@@ -1338,7 +1338,7 @@ function tablePages(txt){
  return pages.map((rs,pi)=>{const[c,x]=cv(W,H);let y=95;x.fillStyle='#0b1f3a';x.font=F(1,44);let ts=44;while(x.measureText(title).width>W-160&&ts>20)x.font=F(1,--ts);x.fillText(title,80,y);x.font=F(0,30);x.fillStyle='#3a4a63';x.fillText(sub,80,y+=54);x.fillStyle='#d9a92f';x.fillRect(80,y+34,W-160,5);y+=66;
   x.fillStyle='#0b1f3a';x.fillRect(x0,y,tw,hh);let X=x0;x.font=F(1,fs);x.fillStyle='#fff';x.textAlign='center';hl.forEach((a,i)=>{a.forEach((s,k)=>x.fillText(s,X+w[i]/2,y+hh/2+(k-(a.length-1)/2)*fs*1.2));X+=w[i]});y+=hh;
   rs.forEach((r,ri)=>{const T=last(r);x.fillStyle=T?'#e8edf5':ri%2?'#f6f8fb':'#fff';x.fillRect(x0,y,tw,rh);X=x0;r.slice(0,n).forEach((v,i)=>{const N=num(v);x.font=F(T||!i,fs);x.fillStyle=vi[i]&&N&&parseFloat(v.replace('−','-'))?(/^[-−]/.test(v)?'#b3261e':'#1b7f4b'):'#111';x.textAlign=N&&i?'right':'left';x.fillText(v,N&&i?X+w[i]-pad:X+pad,y+rh/2+1);X+=w[i]});x.strokeStyle='#c9d1de';x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y+rh);x.lineTo(x0+tw,y+rh);x.stroke();y+=rh});
-  x.fillStyle='#5b6880';x.font=F(0,22);x.textAlign='left';x.fillText('TallyUp · Created by Alswell Kwesi Agodzo',80,H-50);x.textAlign='right';x.fillText(dmy(ymd(now))+' '+hm(now)+' · page '+(pi+1)+' of '+pages.length,W-80,H-50);return c})}
+  x.fillStyle='#5b6880';x.font=F(0,22);x.textAlign='left';x.fillText('DepotMate · Created by Alswell Kwesi Agodzo',80,H-50);x.textAlign='right';x.fillText(dmy(ymd(now))+' '+hm(now)+' · page '+(pi+1)+' of '+pages.length,W-80,H-50);return c})}
 function sendTSV(name,txt,el){return sendFile(name,()=>tablePages(txt),el)}
 /* the docket, drawn like the printed one */
 const sendDocket=(day,el)=>sendFile('Near expiry docket '+dmy(day),()=>docketPages(day),el);
