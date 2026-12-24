@@ -420,7 +420,7 @@ async function pull(){
  status();
 }
 function redraw(){
- drawWho();
+ drawWho();$('salesBtn').hidden=!NC().sk;
  if(!$('v-today').hidden)drawToday();
  if(!$('v-outer').hidden){if(OS.m==='report')drawOuter();else if(OS.m==='recon')oRecPend()}
  if(!$('v-setup').hidden&&!$('v-setup').contains(document.activeElement))drawSetup();
@@ -597,7 +597,7 @@ function finish(){
   totals.map((x,ci)=>'<div style="border-left:8px solid '+ccol(x.k.code,ci)+'"><span class="code" style="--cc:'+ccol(x.k.code,ci)+';font-size:16px">'+esc(x.k.code)+'</span><small>'+esc(x.k.name)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
  $('routeNo').value='';if(inOuter())oRecPend();else $('routeNo').focus();
 }
-drawCur();
+/* the open route is drawn at the very end of start-up, when everything it needs is ready */
 
 /* ---------- today ---------- */
 const ordIx=r=>{const i=S.setup.routes.findIndex(x=>x.r===String(r));return i<0?1e6:i};
@@ -891,7 +891,7 @@ const nearDef=()=>({v:2,contractor:'',site:'ABU DHABI',crate:'9924',period:{name
 const NC=()=>{const n=S.setup.near||(S.setup.near=nearDef());if(!(n.v>=2)){const d=nearDef().products;n.products=(n.products||[]).filter(p=>p.c!=='2116');n.products.forEach(p=>{const x=d.find(y=>y.c===p.c);if(x&&p.k==null)p.k=x.k});n.v=2}
  if(!(n.v>=3)){const P=n.products;if(!P.some(p=>p.c==='11630'))P.forEach(p=>{if(p.c==='1163')p.c='11630'});P.forEach(p=>{if(p.c==='11630'&&!+p.k)p.k=96});n.v=3}return n};
 const NP=()=>NC().products.filter(p=>p.c);
-const nStore=()=>{if(!S.near)S.near={d:{},q:[]};return S.near};
+const nStore=()=>{if(!S.near)S.near={d:{},q:[]};S.near.d=S.near.d||{};S.near.q=S.near.q||[];return S.near};
 const NE={day:S.day,manual:false,mode:'home',r:null,edit:false,state:'',msg:'',busy:false};
 const nGet=(day,k)=>(nStore().d[day]||{})[k];
 const nRecs=day=>uniq().map(r=>nGet(day,'R:'+r.r)).filter(Boolean).concat(Object.keys(nStore().d[day]||{}).filter(k=>k.startsWith('R:')&&!route(k.slice(2))).map(k=>nGet(day,k)));
@@ -1210,8 +1210,11 @@ function drawNearSetup(){const n=NC(),p=n.period||(n.period={}),ok=m=>{save();pu
  $('npAdd').onclick=()=>{n.products.push({c:'',d:'',l:0});save();drawNearSetup();const a=$('npTbl').querySelectorAll('input[data-k=c]');a[a.length-1].focus()};
 }
 
-status();pull();
-checkLock();nFlush();
+/* start-up: connection and lock first, so a problem in one screen can never stop the app */
+checkLock();status();
+$('salesBtn').hidden=!NC().sk;
+try{drawCur()}catch(e){console.error(e);$('routeArea').innerHTML='<p class="warn">The unfinished route could not be opened. Type its number above to start it again.</p>'}
+pull();nFlush();
 }
 </script>
 </body>
