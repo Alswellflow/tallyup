@@ -117,7 +117,7 @@ header .kente{margin:0 -16px}
 .lbl{font-size:13px;font-weight:800;color:light-dark(var(--out),#9fd3ae);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.4px}
 .st td.rhd{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a);font-size:16px;padding:10px 12px;text-align:left}
 /* ---------- near expiry ---------- */
-@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-bottom:6px}nav button{border-radius:10px;min-height:40px;line-height:1.1}}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:6px}nav button{border-radius:10px;min-height:42px;line-height:1.1;font-size:13.5px}}
 #nModes button{border-color:light-dark(#0b1f3a,#e3b23c);color:light-dark(#0b1f3a,#e3b23c)}
 #nModes button[aria-pressed=true]{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a)}
 .nrow{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:10px;align-items:center;border-top:1.5px solid var(--con);padding:10px 0}
@@ -127,11 +127,22 @@ header .kente{margin:0 -16px}
 .nsum b{font-size:28px;line-height:1.1}
 .pend button.ok{background:light-dark(#e6f2ea,#1d3325);border-color:light-dark(#1e6b3a,#7fd69b)}
 .warn{border-left:5px solid var(--bad);background:light-dark(#fde8e6,#3a1d1b);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
+dialog.kind{border:0;border-radius:18px;padding:20px;width:min(340px,88vw);background:var(--bg);color:var(--ink)}dialog.kind::backdrop{background:#0b1f3a99}dialog.kind h2{margin:0 0 12px}dialog.kind button{display:block;width:100%;margin:0 0 10px;padding:14px}dialog.kind small{display:block;font-weight:400;opacity:.8;font-size:13px;margin-top:2px}
 button.wa{border-color:light-dark(#1b7f4b,#5fce93);color:light-dark(#14663b,#9be8bd)}
 .good{border-left:5px solid var(--ok);background:light-dark(#e6f2ea,#1d3325);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .nl td:nth-child(2),.nl th:nth-child(2){text-align:left;white-space:normal}
 .prow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#8884)}.prow div{flex:1;min-width:0}.prow b{font-size:18px}.prow span{display:block;font-size:14px;color:var(--mut)}.prow button{min-height:44px;flex:none}.prow .rm{color:var(--bad);border-color:var(--bad)}
+/* ---------- poultry ---------- */
+.lk{border:0;background:none;padding:4px 6px;min-height:36px;color:light-dark(#0b4aa2,#9cc3ff);text-decoration:underline;font-weight:600}
+.bg{width:100%;min-height:84px;border:0;border-radius:18px;color:#fff;font-size:24px;font-weight:800;margin:14px 0}.gr{background:#1b7f4b}.rd{background:#b3261e}
+.vg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.vg button{min-height:74px;padding:8px 4px;overflow:hidden}.vg b{display:block;font-size:22px;line-height:1.1}.vg small{font-size:12px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vg .load{border-color:#d9a92f;background:light-dark(#fff4dc,#3a3015)}.vg .ready,.vg .out,.vg .in{border-color:var(--ok);background:light-dark(#e6f2ea,#1d3325)}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.vh h2{margin:0;font-size:28px}
+.tm{font-size:68px;font-weight:800;text-align:center;line-height:1.1;margin-bottom:10px;font-variant-numeric:tabular-nums}.ck{font-size:60px;line-height:1.1;color:var(--ok)}
+.tp{border-top:1.5px solid var(--con);padding:12px 0}.wh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.wh span{font-size:13px;color:var(--mut);font-weight:600;width:100%}.wh button{min-height:44px;font-size:14px;padding:4px 10px;border-color:var(--con);font-weight:600;text-align:left}.wh button[aria-pressed=true]{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a);border-color:transparent}
+.vr{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--con)}.vr>div{flex:1;cursor:default}.vr b{font-size:21px;line-height:1.1;display:block}.vr span{display:block;font-size:14px;color:var(--mut)}.vr .s{font-weight:700}.vr .ready,.vr .in{color:var(--ok)}.vr .load{color:light-dark(#8a5a00,#f0c65a)}.vr.ok b{color:var(--ok)}
+.bt{min-height:48px;flex:none}.bt.on{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a)}.vt{background:light-dark(#f3f5f9,#121417);border-radius:12px;padding:12px;margin:10px 0}
+.tr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1.5px solid var(--con)}.tr:last-child{border:0}.tr span{flex:1;font-weight:700}.tr small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}.tr input{width:136px;flex:none;padding:0 8px}.rc td input{text-align:right;width:100%;max-width:120px;margin-left:auto}.rc td{padding:6px 4px;font-size:16px}
 #printBox{display:none}
 .row[hidden],.btns[hidden],.card[hidden]{display:none!important}
 #nModes{gap:6px}#nModes button{padding:0 2px;font-size:15px;min-width:0}
@@ -149,6 +160,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button role="tab" id="t-recon" aria-selected="true">Recon</button>
 <button role="tab" id="t-issue" aria-selected="false">Issue</button>
 <button role="tab" id="t-near" aria-selected="false" style="line-height:1.1">Near<br>expiry</button>
+<button role="tab" id="t-poul" aria-selected="false">Poultry</button>
 <button role="tab" id="t-today" aria-selected="false">Today</button>
 <button role="tab" id="t-hist" aria-selected="false">History</button>
 <button role="tab" id="t-outer" aria-selected="false" style="line-height:1.1">Outer<br>area</button>
@@ -222,7 +234,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
 <div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over (Excel)</button><button id="copyCW">Copy carry-over (WhatsApp)</button></div>
-<div class="lbl">Send on WhatsApp (PDF)</div>
+<div class="lbl">Send on WhatsApp (photo or PDF)</div>
 <div class="btns"><button class="wa" id="waQ">Queue timings</button><button class="wa" id="waX">Crate details</button><button class="wa" id="waC">Carry-over</button></div>
 <div class="msg okm" id="copyMsg"></div>
 <h2 class="s">Carry-over to add to tomorrow's load</h2>
@@ -236,12 +248,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note">Past days are kept in the team sheet. Pick a date to see that day's records, and add a route number to see just that route.</p>
 <div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
 <div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy crate details</button></div>
-<div class="lbl">Send on WhatsApp (PDF)</div>
+<div class="lbl">Send on WhatsApp (photo or PDF)</div>
 <div class="btns"><button class="wa" id="waHQ">Queue timings</button><button class="wa" id="waHX">Crate details</button></div>
 <div class="msg okm" id="hMsg"></div>
 <p class="note">Tap a route row to correct it.</p>
 <div class="scroll"><table id="hTbl"></table></div>
 <div id="hOuter"></div>
+</section>
+<section id="v-poul" hidden>
+<label style="max-width:220px;margin-bottom:12px">Sales date<input type="date" id="poDay"></label>
+<div id="poWarn"></div>
+<div id="poBody"></div>
 </section>
 <section id="v-outer" hidden>
 <p class="note">Outer area routes are kept here, apart from the depot. Choose the area, then Recon, Issue or Report.</p>
@@ -296,6 +313,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note" style="margin-top:14px"><b>Sales entry.</b> <span id="npSaleTxt"></span></p>
 <div class="btns"><button type="button" id="npSale"></button><button type="button" id="npSaleOff">Turn off</button></div>
 <div class="msg okm" id="npMsg"></div>
+<h2 class="s">Poultry</h2>
+<p class="note" id="pgTxt"></p>
+<div class="btns"><button type="button" id="pgOn">Turn on Poultry</button></div>
+<div class="btns" id="pgRow"><button type="button" id="pgShow">Show gate link (QR)</button><button type="button" id="pgNew">New gate link</button><button type="button" id="pgOff">Turn off</button></div>
+<div class="msg okm" id="pgMsg"></div>
 <h2 class="s">Staff</h2>
 <label>Choose a staff member<select id="staffSel"></select></label>
 <div id="staffBox" class="card" hidden style="margin-top:12px"></div>
@@ -316,10 +338,120 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px"><div class="kente thin" style="max-width:220px;margin:6px auto 10px;border-radius:2px"></div>DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
 
 <script>
+/* ================= POULTRY: shared part, loading bay page and gate page =================
+   Buttons send "this was tapped now". The team sheet's own clock sets the time, so a wrong phone clock or a late signal cannot spoil it. */
+const DM=(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i);
+ const D8=144e5,cal=(t=Date.now())=>new Date(t+D8).toISOString().slice(0,10),hm=t=>t?new Date(t+D8).toISOString().slice(11,16):'',hour=()=>new Date(Date.now()+D8).getUTCHours();
+ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dmy=d=>d.slice(8)+'-'+MO[+d.slice(5,7)-1]+'-'+d.slice(0,4),shift=(d,n)=>cal(Date.parse(d+'T12:00:00Z')-D8+n*864e5);
+ const min=(a,b)=>a&&b?Math.max(0,Math.round((b-a)/6e4)):'',dur=m=>m===''?'':(m>=60?Math.floor(m/60)+' h ':'')+m%60+' min';
+ const WHO=['Security','Stock controller','Salesman'],state=v=>!v?'none':v.in?'in':v.out?'out':v.lf?'ready':v.ls?'load':'none';
+ const signed=v=>v==null||v===''?'':(+v).toFixed(1).replace('-','−');
+ /* saves on the phone first, then sends one by one. Nothing is lost without a signal */
+ function engine(o){
+  const s=o.store;s.d=s.d||{};s.q=s.q||[];s.vans=s.vans||[];s.off=s.off||0;const E={s,state:'',busy:false};
+  const items=d=>s.d[d]=s.d[d]||{},put1=(m,it)=>{const r=m[it.k]=m[it.k]||{};(it.now||[]).forEach(f=>{if(!r[f])r[f]=it.t+s.off});Object.entries(it.set||{}).forEach(([f,v])=>{if(v==null||v==='')delete r[f];else r[f]=v})};
+  const take=j=>{if(j.near!==1)throw Error('Unknown action');s.off=j.now-Date.now();if(Math.abs(s.off)<4000)s.off=0;s.vans=j.vans||s.vans;const m=j.items||{};s.q.filter(x=>x.day===j.day).forEach(x=>put1(m,x));s.d[j.day]=m;Object.keys(s.d).sort().slice(0,-10).forEach(d=>delete s.d[d])};
+  const bad=x=>{if(x.server&&!/unknown action/i.test(x.message))return false;E.state=x.server?'old':'off';return true};
+  E.get=(d,k)=>(s.d[d]||{})[k];E.items=items;E.now=()=>Date.now()+s.off;
+  E.put=(day,k,set,now,quiet)=>{const it={day,k,set:set||{},now:now||[],t:Date.now()};put1(items(day),it);s.q.push(it);o.save();if(!quiet)o.changed();E.flush()};
+  E.flush=async()=>{if(E.busy||!o.ready())return;E.busy=true;let msg='';
+   while(s.q.length){const it=s.q[0];try{const j=await o.call({sub:'put',day:it.day,k:it.k,set:it.set,now:it.now,age:Date.now()-it.t});s.q=s.q.filter(x=>x!==it);take(j);E.state='ok'}catch(x){if(bad(x))break;s.q=s.q.filter(y=>y!==it);msg=x.message;E.again=true}o.save()}
+   E.busy=false;if(msg)o.error(msg);if(E.again){E.again=false;await E.pull(E.day||cal())}else o.changed()};
+  E.pull=async d=>{E.day=d;if(!o.ready())return;if(s.q.length){await E.flush();if(s.q.length){o.changed();return}}try{take(await o.call({sub:'load',day:d}));E.state='ok';o.save()}catch(x){if(!bad(x))o.error(x.message)}o.changed()};
+  E.call=async b=>{const j=await o.call(b);take(j);o.save();o.changed();return j};
+  E.note=()=>E.state==='old'?'The Google Sheet does not have the Poultry update yet. Entries are safe on this phone.':E.state==='off'?'No connection.'+(s.q.length?' '+s.q.length+' waiting to send. They keep the time you tapped.':''):'';
+  setInterval(()=>{if(s.q.length)E.flush()},8000);addEventListener('online',()=>E.flush());return E}
+ /* redraw only when nobody is typing or pressing */
+ let press=0;addEventListener('pointerdown',()=>press=Date.now(),true);
+ const calm=(root,fn)=>{let t=null;const go=()=>{clearTimeout(t);t=null;const a=document.activeElement,r=root();if(!r)return;if((a&&r.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||Date.now()-press<450){t=setTimeout(go,500);return}fn()};return go};
+ /* temperature with a minus key (many phone keypads have none) and who read it */
+ const last=d=>{try{return localStorage.getItem('dmWho')||d}catch(e){return d}};
+ const temp=(f,b,label,r,def)=>'<div class="tp" data-f="'+f+'" data-b="'+b+'"><label>'+label+' °C<span class="step" style="margin-top:4px"><button type="button" class="sg" aria-label="Plus or minus" style="width:64px;font-size:18px;border-radius:10px 0 0 10px">+/−</button><input inputmode="decimal" autocomplete="off" maxlength="6" placeholder="e.g. −1.5" value="'+esc(r[f]==null?'':String(r[f]).replace('-','−'))+'" style="border-radius:0 10px 10px 0;border-right:1.5px solid var(--con)"></span></label><div class="wh"><span>Read by</span>'+WHO.map(w=>'<button type="button" aria-pressed="'+((r[b]||last(def))===w)+'">'+w+'</button>').join('')+'</div></div>';
+ const bindTemp=(root,save,say)=>root.querySelectorAll('.tp').forEach(t=>{const i=t.querySelector('input'),B=[...t.querySelectorAll('.wh button')],who=()=>(B.find(b=>b.getAttribute('aria-pressed')==='true')||B[0]).textContent;let old=i.value;
+  const go=()=>{const x=i.value.trim().replace(',','.').replace('−','-');if(x===''){if(old!=='')save({[t.dataset.f]:null,[t.dataset.b]:null});old='';return}const n=Number(x);
+   if(!isFinite(n)||Math.abs(n)>60){say('Check the temperature.');i.value=old;return}if((n>25||n<-30)&&!confirm('Is '+n+' °C correct?')){i.value=old;return}say('');old=i.value=String(Math.round(n*10)/10).replace('-','−');save({[t.dataset.f]:Math.round(n*10)/10,[t.dataset.b]:who()})};
+  i.onchange=go;t.querySelector('.sg').onclick=()=>{i.value=/^[−-]/.test(i.value)?i.value.slice(1):'−'+i.value;if(i.value.length>1)go();else i.focus()};
+  B.forEach(b=>b.onclick=()=>{B.forEach(y=>y.setAttribute('aria-pressed',y===b));try{localStorage.setItem('dmWho',b.textContent)}catch(e){}if(old!=='')save({[t.dataset.b]:b.textContent})})});
+
+ /* ---------- the two outside pages ---------- */
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+ const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync'),h=new URLSearchParams(location.hash.slice(1));
+ const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" alt="" width="44" height="44" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:26px;line-height:1">DepotMate</b><div style="font-size:14px;font-weight:700">'+t+'</div></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>'};
+ const caller=(P,extra)=>async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+P.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...extra(),...b})})).json()}catch(x){throw Error('No connection')}if(!r.ok){const x=Error(r.error||'Sheet error');x.server=true;throw x}return r};
+ const card=x=>'<div class="card">'+x+'</div>';
+
+ function bay(){
+  let P=rd('dmBay')||{};if(h.get('b')){const c=h.get('c')||'';if(P.id!==h.get('b')||P.cd!==cal())P={id:h.get('b'),q:P.id===h.get('b')?P.q:[]};P.code=c;P.cd=cal();history.replaceState(null,'',location.pathname)}
+  const save=()=>wr('dmBay',P);save();frame('Poultry loading bay','bm');const M=()=>$('bm');let msg='';
+  const E=engine({store:P,save,ready:()=>!!P.code,call:caller(P,()=>({action:'poulBay',code:P.code,who:P.r?'Salesman '+P.r:'Salesman'})),changed:()=>draw(),error:m=>{msg=m;if(/code/i.test(m)&&!P.q.length)P.code='';save();draw()}});
+  const draw=calm(M,()=>{const m=M(),day=P.cd,note=E.note();
+   const top=(note?'<p class="warn">'+note+'</p>':'');
+   if(!P.code){m.innerHTML=card('<h2 style="margin:0 0 10px">Loading bay</h2><p class="note">Scan today\'s code at the bay, or type it here.</p><label>Today\'s code<input id="bC" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="go" id="bG" style="margin-top:14px">Continue</button><div class="msg">'+esc(msg)+'</div>');
+    $('bG').onclick=()=>{const c=$('bC').value.trim();if(!/^\d{4}$/.test(c))return;document.activeElement.blur();P.code=c;P.cd=cal();msg='';save();E.pull(P.cd)};return}
+   if(!P.r){m.innerHTML=top+card('<h2 style="margin:0 0 4px">Tap your route</h2><p class="note">'+dmy(day)+'</p>'+(P.vans.length?'<div class="vg">'+P.vans.map(v=>{const s=state(E.get(day,'V:'+v.r));return'<button type="button" data-r="'+esc(v.r)+'" class="'+s+'"><b>'+esc(v.r)+'</b><small>'+({none:esc(v.name||'Not started'),load:'Loading…',ready:'Loaded ✓',out:'Out ✓',in:'Back ✓'})[s]+'</small></button>'}).join('')+'</div>':'<p>'+(E.state==='ok'?'No poultry routes in the list yet. Tell the stock controller.':'Loading…')+'</p>')+'<div class="msg">'+esc(msg)+'</div>');
+    m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{P.r=b.dataset.r;msg='';save();press=0;draw();scrollTo(0,0)});return}
+   const k='V:'+P.r,v=E.get(day,k)||{},r=P.vans.find(x=>x.r===P.r)||{},fl=v.fleet||r.fleet||'',nm=v.name||r.name||'',s=state(v),fields=temp('ts','tsb','Start temperature',v,'Salesman')+(v.ls?temp('tf','tfb','Finish temperature',v,'Salesman'):'');
+   const need=[v.ts==null?'start temperature':'',v.lf&&v.tf==null?'finish temperature':''].filter(Boolean);
+   m.innerHTML=top+card('<div class="vh"><h2>Route '+esc(P.r)+'</h2><button type="button" id="bB">Change route</button></div><p class="note" style="margin-bottom:12px">Van '+esc(fl||'–')+' · '+esc(nm||'no name')+' <button type="button" id="bE" class="lk">Not correct?</button></p><div id="bF" hidden><div class="row"><label>Van (fleet no.)<input id="bV" inputmode="numeric" maxlength="12" autocomplete="off" value="'+esc(fl)+'"></label><label>Salesman<input id="bN" maxlength="40" autocomplete="off" value="'+esc(nm)+'"></label></div><div class="btns"><button type="button" id="bS">Save</button></div></div>'+
+    (s==='none'?'<button type="button" class="bg gr" id="bStart">START LOADING</button><p class="note" style="text-align:center">Tap when the first basket goes in.</p>':
+     s==='load'?'<p class="note" style="text-align:center;margin:0">Loading since '+hm(v.ls)+'</p><div class="tm" id="bT"></div>'+fields+'<button type="button" class="bg rd" id="bFin">FINISH LOADING</button><div style="text-align:center"><button type="button" class="lk" id="bU1">I tapped Start by mistake</button></div>':
+     '<div style="text-align:center"><div class="ck">✓</div><h2 style="margin:0">'+(v.lf?'Loaded in '+dur(min(v.ls,v.lf)):'Van already out')+'</h2><p class="note" style="margin:4px 0 12px">Start '+(hm(v.ls)||'–')+' · Finish '+(hm(v.lf)||'–')+(v.out?' · Out '+hm(v.out):'')+'</p></div>'+(v.lf?'':'<p class="warn">Finish loading was not tapped. Tell the stock controller, he can add the time.</p>')+(need.length?'<p class="warn">Still missing: '+need.join(' and ')+'.</p>':'<p class="good">All done. Drive to the gate.</p>')+fields+(s==='ready'?'<div style="text-align:center"><button type="button" class="lk" id="bU2">Not finished yet? Go back</button></div>':''))+'<div class="msg" id="bM">'+esc(msg)+'</div>');
+   const say=x=>{msg=x;$('bM').textContent=x},on=(i,f)=>{if($(i))$(i).onclick=f};
+   on('bB',()=>{P.r='';msg='';save();press=0;draw()});on('bE',()=>$('bF').hidden=!$('bF').hidden);
+   on('bS',()=>{press=0;E.put(day,k,{fleet:$('bV').value.trim(),name:$('bN').value.trim()})});
+   on('bStart',()=>{press=0;msg='';if(P.cd!==cal()){P.code='';save();msg='A new day has started. Scan today\'s code.';draw();return}E.put(day,k,{fleet:fl,name:nm},['ls'])});
+   on('bFin',()=>{press=0;msg='';E.put(day,k,{},['lf'])});
+   on('bU1',()=>{if(confirm('Cancel the start of route '+P.r+'?')){press=0;E.put(day,k,{ls:null})}});on('bU2',()=>{if(confirm('Continue loading route '+P.r+'?')){press=0;E.put(day,k,{lf:null})}});
+   bindTemp(m,x=>E.put(day,k,x,null,true),say);tick()});
+  const tick=()=>{const t=$('bT');if(!t)return;const v=E.get(P.cd,'V:'+P.r)||{},s=Math.max(0,Math.floor((E.now()-v.ls)/1000));t.textContent=(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  setInterval(tick,1000);draw();E.pull(P.cd);setInterval(()=>{if(!document.hidden)E.pull(P.cd)},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)E.pull(P.cd)})}
+
+ function gate(){
+  let P=rd('dmGate')||{};if(h.get('g')){if(P.id!==h.get('g'))P={id:h.get('g')};P.key=h.get('k')||'';history.replaceState(null,'',location.pathname)}
+  const save=()=>wr('dmGate',P);save();frame('Poultry · Security gate','gm');const M=()=>$('gm');let msg='',tab='out',day=cal(),pick=false,open='';
+  const E=engine({store:P,save,ready:()=>!!P.key,call:caller(P,()=>({action:'poulGate',key:P.key,who:P.sec?'Security: '+P.sec:'Security'})),changed:()=>draw(),error:m=>{msg=m;draw()}});
+  const undo=t=>t&&E.now()-t<15*6e4;
+  const draw=calm(M,()=>{const m=M(),note=E.note(),R=E.get(day,'REEFER')||{},V=P.vans.map(v=>{const x=E.get(day,'V:'+v.r)||{};return{r:v.r,name:x.name||v.name||'',fleet:x.fleet||v.fleet||'',v:x,s:state(x)}});
+   if(!P.sec){m.innerHTML=card('<h2 style="margin:0 0 10px">Security on duty</h2><label>Your name<input id="gN" maxlength="30" autocomplete="off"></label><button class="go" id="gG" style="margin-top:14px">Start</button>');$('gG').onclick=()=>{const n=$('gN').value.trim();if(n.length<2)return;$('gN').blur();P.sec=n;save();press=0;draw()};return}
+   const T=cal(),n=s=>V.filter(x=>x.s===s).length,rank={ready:0,load:1,none:2};
+   let b='';
+   if(tab==='out'){const L=V.filter(x=>x.s in rank).sort((a,c)=>rank[a.s]-rank[c.s]);const done=V.filter(x=>x.s==='out'&&undo(x.v.out)).sort((a,c)=>c.v.out-a.v.out);
+    b=(done.length?done.map(x=>'<div class="vr ok"><div><b>'+esc(x.r)+'</b><span>Out '+hm(x.v.out)+' ✓</span></div><button type="button" class="lk" data-u="out" data-r="'+esc(x.r)+'">Undo</button></div>').join(''):'')+
+     (L.length?L.map(x=>'<div class="vr"><div data-o="'+esc(x.r)+'"><b>'+esc(x.r)+'</b><span>'+esc([x.name,x.fleet].filter(Boolean).join(' · '))+'</span><span class="s '+x.s+'">'+({ready:'Loaded '+hm(x.v.lf),load:'Loading since '+hm(x.v.ls),none:'Not started'})[x.s]+'</span></div><button type="button" class="bt'+(x.s==='ready'?' on':'')+'" data-t="out" data-r="'+esc(x.r)+'">OUT now</button></div>'+(open===x.r?'<div class="vt" data-r="'+esc(x.r)+'">'+temp('ts','tsb','Start temperature',x.v,'Security')+temp('tf','tfb','Finish temperature',x.v,'Security')+'</div>':'')).join('')+'<p class="note">Tap a route number to enter its temperatures.</p>':'<p class="good">All vans are out.</p>')}
+   if(tab==='in'){const L=V.filter(x=>x.s==='out').sort((a,c)=>a.v.out-c.v.out),done=V.filter(x=>x.s==='in').sort((a,c)=>c.v.in-a.v.in);
+    b=(L.length?L.map(x=>'<div class="vr"><div><b>'+esc(x.r)+'</b><span>'+esc([x.name,x.fleet].filter(Boolean).join(' · '))+'</span><span class="s">Out '+hm(x.v.out)+'</span></div><button type="button" class="bt on" data-t="in" data-r="'+esc(x.r)+'">IN now</button></div>').join(''):'<p class="note">No van is on the road.</p>')+done.map(x=>'<div class="vr ok"><div><b>'+esc(x.r)+'</b><span>Out '+hm(x.v.out)+' · In '+hm(x.v.in)+' ✓</span></div>'+(undo(x.v.in)?'<button type="button" class="lk" data-u="in" data-r="'+esc(x.r)+'">Undo</button>':'')+'</div>').join('')}
+   if(tab==='reefer'){const f=(k,l,x)=>'<label style="margin-top:12px">'+l+'<input data-k="'+k+'" autocomplete="off" maxlength="30" '+(x||'inputmode="numeric"')+' value="'+esc(R[k]||'')+'"></label>';
+    b=(hour()>=18&&day===T?'<p class="note">Is this reefer for tomorrow\'s sales? <button type="button" class="lk" id="gT">Change to tomorrow</button></p>':'')+
+     (R.arr?'<p class="good">Arrived '+hm(R.arr)+' ✓ '+(undo(R.arr)?'<button type="button" class="lk" data-u="arr">Undo</button>':'')+'</p>':'<button type="button" class="bg gr" data-t="arr">REEFER ARRIVED</button>')+
+     f('no','Reefer no.','autocapitalize="characters"')+'<div style="margin-top:12px">'+temp('temp','tempBy','Arrival temperature',R,'Security')+'</div>'+f('seal','Arrival seal')+f('xseal','Exit seal')+
+     (R.exit?'<p class="good" style="margin-top:16px">Reefer left '+hm(R.exit)+' ✓ '+(undo(R.exit)?'<button type="button" class="lk" data-u="exit">Undo</button>':'')+'</p>':'<button type="button" class="bg rd" data-t="exit" style="margin-top:16px"'+(R.arr?'':' disabled')+'>REEFER LEAVING</button>')}
+   m.innerHTML=(note?'<p class="warn">'+note+'</p>':'')+'<div class="vh"><p class="note" style="margin:0">Sales date <b>'+dmy(day)+'</b> <button type="button" class="lk" id="gD">Change</button></p><p class="note" style="margin:0">'+esc(P.sec)+' <button type="button" class="lk" id="gW">Change</button></p></div>'+(pick?'<div class="seg" style="margin-top:10px">'+[-1,0,1].map(i=>'<button type="button" data-d="'+shift(T,i)+'" aria-pressed="'+(shift(T,i)===day)+'">'+['Yesterday','Today','Tomorrow'][i+1]+'</button>').join('')+'</div>':'')+(day!==T?'<p class="warn" style="margin-top:10px">You are working on '+dmy(day)+', not today.</p>':'')+
+    '<div class="seg" style="margin-top:12px">'+[['out','Going out',n('ready')+' ready'],['in','Coming in',n('out')+' on the road'],['reefer','Reefer',R.exit?'Left':R.arr?'Here':'Not here']].map(x=>'<button type="button" data-tab="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>'+card(b+'<div class="msg" id="gM">'+esc(msg)+'</div>');
+   const say=x=>{msg=x;$('gM').textContent=x},go=()=>{press=0;msg='';draw()};
+   $('gD').onclick=()=>{pick=!pick;go()};$('gW').onclick=()=>{P.sec='';save();go()};if($('gT'))$('gT').onclick=()=>{day=shift(T,1);E.pull(day);go()};
+   m.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{day=x.dataset.d;pick=false;E.pull(day);go()});m.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{tab=x.dataset.tab;open='';go()});m.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{open=open===x.dataset.o?'':x.dataset.o;go()});
+   m.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{const r=x.dataset.r,y=r&&V.find(z=>z.r===r);if(x.dataset.t==='out'&&y.s!=='ready'&&!confirm('Route '+r+(y.s==='load'?' has not tapped Finish loading.':' has no loading record.')+' Is the van really leaving?'))return;
+    if(x.dataset.t==='exit'&&!R.of&&!confirm('Offloading is not finished in the app. Is the reefer really leaving?'))return;
+    press=0;msg='';E.put(day,r?'V:'+r:'REEFER',r?{}:{sec:P.sec},[x.dataset.t])});
+   m.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{press=0;msg='';E.put(day,x.dataset.r?'V:'+x.dataset.r:'REEFER',{[x.dataset.u]:null})});
+   m.querySelectorAll('[data-k]').forEach(x=>x.onchange=()=>{const v=x.value.trim(),o=x.dataset.k==='seal'?'xseal':x.dataset.k==='xseal'?'seal':'';if(o&&v&&v===((E.get(day,'REEFER')||{})[o]||'')){say('The two seal numbers are the same. Please check.')}else say('');E.put(day,'REEFER',{[x.dataset.k]:v,sec:P.sec},null,true)});
+   if(tab==='reefer')bindTemp(m,x=>E.put(day,'REEFER',{...x,sec:P.sec},null,true),say);else m.querySelectorAll('.vt').forEach(t=>bindTemp(t,x=>E.put(day,'V:'+t.dataset.r,x,null,true),say))});
+  let last=cal();setInterval(()=>{if(cal()!==last){last=cal();day=last;pick=false}if(!document.hidden)E.pull(day)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)E.pull(day)});draw();E.pull(day)}
+
+ const b0=rd('dmBay'),g0=rd('dmGate');
+ addEventListener('hashchange',()=>{if(/^#[bg]=/.test(location.hash))location.reload()});
+ if(h.get('b')){window.TALLYSALES=true;bay()}else if(h.get('g')){window.TALLYSALES=true;gate()}
+ else if(!team&&!h.get('s')&&g0&&g0.key){window.TALLYSALES=true;gate()}
+ else if(!team&&!h.get('s')&&b0&&b0.code&&b0.cd===cal()){window.TALLYSALES=true;bay()}
+ return{engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
+</script>
+<script>
 /* ================= SALES ENTRY =================
    A separate, very small screen for salesmen and assistants. It opens from the QR code that logistics shows on the ramp.
    It never loads the recon app. The team sheet checks the day's code on every request. */
 (()=>{
+ if(window.TALLYSALES)return;
  const K='tallySales',rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
  let st=rd(),main=null;try{main=JSON.parse(localStorage.getItem('crateRecon.app1')||'null')}catch(e){}
  const h=new URLSearchParams(location.hash.slice(1)),scan=h.get('s');
@@ -488,8 +620,8 @@ function oIssuePend(){const el=$('oIPend');if(!el)return;const d=$('iDate').valu
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('iRoute').value=b.dataset.r;$('iOpen').click()});}
 
 /* ---------- tabs ---------- */
-const tabs=['recon','issue','near','today','hist','outer','rep','setup'];
-function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
+const tabs=['recon','issue','near','poul','today','hist','outer','rep','setup'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='poul')showPoul();if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
 
 /* ---------- recon ---------- */
@@ -678,7 +810,7 @@ function drawOuterToday(box,only){
  box.innerHTML=AREAS().filter(a=>inArea(a).length&&(!only||a===only)).map((a,ai)=>{const rs=rows(a),all=inArea(a),p=all.filter(r=>!isDone(r.r));
   return'<div class="area"><div class="kente thin"></div><div class="in"><h2>Outer area · '+esc(a)+'<small>'+rs.length+' / '+all.length+' reconciled</small></h2>'+
   '<div class="scroll"><table>'+tblHTML(rs,'No '+esc(a)+' routes reconciled yet today.',true)+'</table></div>'+
-  '<div class="btns"><button data-oa="'+ai+'" data-k="x">Copy crate details</button><button data-oa="'+ai+'" data-k="c">Copy carry-over (Excel)</button><button data-oa="'+ai+'" data-k="w">Copy carry-over (WhatsApp)</button></div><div class="lbl">Send on WhatsApp (PDF)</div><div class="btns"><button class="wa" data-wa="'+ai+'" data-s="x">Crate details</button><button class="wa" data-wa="'+ai+'" data-s="c">Carry-over</button></div><div class="msg okm" id="oMsg'+ai+'"></div>'+
+  '<div class="btns"><button data-oa="'+ai+'" data-k="x">Copy crate details</button><button data-oa="'+ai+'" data-k="c">Copy carry-over (Excel)</button><button data-oa="'+ai+'" data-k="w">Copy carry-over (WhatsApp)</button></div><div class="lbl">Send on WhatsApp (photo or PDF)</div><div class="btns"><button class="wa" data-wa="'+ai+'" data-s="x">Crate details</button><button class="wa" data-wa="'+ai+'" data-s="c">Carry-over</button></div><div class="msg okm" id="oMsg'+ai+'"></div>'+
   '<div class="lbl">Still to reconcile</div><div class="pend">'+(p.length?p.map(r=>'<button class="out" data-r="'+esc(r.r)+'">'+esc(r.r)+'</button>').join(''):'<p class="note">All '+esc(a)+' routes done.</p>')+'</div></div></div>'}).join('');
  box.querySelectorAll('button[data-wa]').forEach(b=>b.onclick=()=>sendVia(box.querySelector('button[data-oa="'+b.dataset.wa+'"][data-k="'+b.dataset.s+'"]'),(b.dataset.s==='x'?'Crate details ':'Carry-over ')+AREAS().filter(a=>inArea(a).length&&(!only||a===only))[+b.dataset.wa]+' '+dmy(S.day)));
  box.querySelectorAll('button[data-oa]').forEach(b=>b.onclick=()=>{const a=AREAS().filter(a=>inArea(a).length&&(!only||a===only))[+b.dataset.oa],el='oMsg'+b.dataset.oa;
@@ -732,7 +864,7 @@ function drawSetup(){
  $('dayStart').onchange=e=>{S.setup.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+S.setup.dayStart+'.'};
  $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+S.setup.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
  $('crateTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.setup.crates[i.dataset.i][i.dataset.k]=i.value.trim();save();pushSetup()});
- drawStaff();drawNearSetup();
+ drawStaff();drawNearSetup();drawPoulSetup();
  $('routeTbl').innerHTML='<thead><tr><th>#</th><th>Route</th><th>Area</th><th style="text-align:center">100%<input type="checkbox" id="allF" aria-label="Tick or untick 100% for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>HOBO</th><th style="text-align:center">Carry-over<br>to issue<input type="checkbox" id="allC" aria-label="Tick or untick carry-over for all routes" style=\"width:24px;min-height:24px;height:24px;accent-color:#0b1f3a;display:block;margin:6px auto 0\"><small style="font-weight:600">All</small></th><th>Status</th><th></th></tr></thead><tbody>'+S.setup.routes.map((r,i)=>{const a=r.area||'',pa=i?(S.setup.routes[i-1].area||''):null,hd=a!==pa?'<tr><td colspan="9" class="lbl'+(a?'':' rhd')+'" style="text-align:left'+(a?';padding-top:14px':'')+'">'+(a?'Outer area · '+esc(a):'Depot routes')+' ('+S.setup.routes.filter(x=>(x.area||'')===a).length+')</td></tr>':'';return hd+'<tr><td>'+(i+1)+'.</td><td><input id="rr'+i+'" inputmode="numeric" data-i="'+i+'" value="'+esc(r.r)+'" style="width:90px'+(a?';border-color:var(--out)':'')+'"></td><td><select id="ra'+i+'" data-i="'+i+'" style="width:auto">'+[''].concat(AREAS()).map(x=>'<option value="'+esc(x)+'"'+(x===a?' selected':'')+'>'+(x?esc(x):'Depot')+'</option>').join('')+'</select></td><td style="text-align:center"><input type="checkbox" id="rf'+i+'" data-i="'+i+'" '+(r.full?'checked':'')+' style="width:24px;min-height:24px;accent-color:#111"></td><td><select id="rh'+i+'" data-i="'+i+'" style="width:auto"><option value="none">None</option><option value="issue"'+(r.hobo==='issue'?' selected':'')+'>Issue</option><option value="collect"'+(r.hobo==='collect'?' selected':'')+'>Collect</option></select></td><td style="text-align:center"><input type="checkbox" id="rc'+i+'" data-i="'+i+'" '+(r.carry===false?'':'checked')+' style="width:24px;min-height:24px;accent-color:#111"></td><td>'+(isDone(r.r)?'Done':'Open')+'</td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join('')+'</tbody>';
  $('routeTbl').querySelectorAll('input[id^=rr]').forEach(i=>i.onchange=()=>{const v=i.value.trim(),ix=+i.dataset.i;if(v&&S.setup.routes.some((r,j)=>j!==ix&&r.r===v)){$('setMsg').textContent='Route '+v+' is already in the list.';i.value=S.setup.routes[ix].r;return}S.setup.routes[ix].r=v;save();pushSetup()});
  {const pos={};S.setup.routes.forEach((r,i)=>{if(r.r)(pos[r.r]=pos[r.r]||[]).push(i)});
@@ -1318,31 +1450,41 @@ function pdfOf(cs){const te=new TextEncoder(),parts=[],at=[0];let len=0;const ad
   obj(n+2,()=>{add('<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+u.length+'>>stream\n');add(u);add('\nendstream')})});
  const x=len,N=at.length;add('xref\n0 '+N+'\n0000000000 65535 f \n'+at.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+N+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
 let READY=null;
-async function sendFile(name,cs,el){const say=x=>{if($(el))$(el).textContent=x},fn=name.replace(/[^\p{L}\d ._-]/gu,'').trim()+'.pdf';
- const f=READY&&READY.name===fn&&READY.size?READY:new File([pdfOf(await cs())],fn,{type:'application/pdf'});READY=null;
- if(navigator.canShare&&navigator.canShare({files:[f]})){
-  try{say('Choose WhatsApp, then the chat or group.');await navigator.share({files:[f],title:name});say('Handed over to the app you chose.');return}
-  catch(e){if(e.name==='AbortError'){say('Not sent.');return}if(e.name==='NotAllowedError'){READY=f;say('The PDF is ready. Tap the button once more to send it.');return}}}
- dl(fn,f);say('This device cannot pass the file to WhatsApp directly. The PDF is downloaded: attach it in WhatsApp.')}
+/* the person chooses a photo, seen directly in the chat, or a PDF */
+function askKind(wide){return new Promise(ok=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Send as</h2>'+(wide?'<button class="go" data-v="pdf">PDF<small>Best for this wide table</small></button><button data-v="pic">Photo<small>Small text: zoom in to read</small></button>':'<button class="go" data-v="pic">Photo<small>Seen directly in the chat</small></button><button data-v="pdf">PDF<small>Best for printing</small></button>')+'<button data-v="">Cancel</button>';
+ let v='';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v;d.close()});d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal()})}
+const jpg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('The picture could not be made.')),'image/jpeg',.93));
+async function sendFile(name,cs,el,wide){const say=x=>{if($(el))$(el).textContent=x},base=name.replace(/[^\p{L}\d ._-]/gu,'').trim();let k,fs;
+ if(READY&&READY.base===base&&Date.now()-READY.at<6e4){({k,fs}=READY);READY=null}
+ else{READY=null;k=await askKind(wide);if(!k){say('Not sent.');return}
+  const c=await cs(k==='pic');fs=k==='pic'?await Promise.all(c.map(async(p,i)=>new File([await jpg(p)],base+(c.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'}))):[new File([pdfOf(c)],base+'.pdf',{type:'application/pdf'})]}
+ const many=fs.length>1,what=k==='pic'?(many?fs.length+' photos':'photo'):'PDF';
+ if(navigator.canShare&&navigator.canShare({files:fs})){
+  try{say('Choose WhatsApp, then the chat or group.');await navigator.share(k==='pic'?{files:fs}:{files:fs,title:name});say('Handed over to the app you chose.');return}
+  catch(e){if(e.name==='AbortError'){say('Not sent.');return}if(e.name==='NotAllowedError'){READY={base,k,fs,at:Date.now()};say('The '+what+(many?' are':' is')+' ready. Tap the button once more to send.');return}}}
+ for(const f of fs){dl(f.name,f);if(many)await new Promise(r=>setTimeout(r,400))}say('This device cannot pass the file to WhatsApp directly. The '+what+(many?' are':' is')+' downloaded: attach '+(many?'them':'it')+' in WhatsApp.')}
+/* top band of a photo: navy, the gold line and the kente strip */
+function picTop(x,W,title,sub){x.fillStyle='#0b1f3a';x.fillRect(0,0,W,190);x.textAlign='left';x.fillStyle='#fff';let t=56;x.font=F(1,t);while(x.measureText(title).width>W-120&&t>24)x.font=F(1,--t);x.fillText(title,60,74);x.fillStyle='#e9c25a';x.font=F(1,36);x.fillText(sub,60,140);
+ const K=['#d9a92f','#1b7f4b','#111','#b3261e','#d9a92f','#111','#1b7f4b','#b3261e'];for(let X=0,i=0;X<W;X+=26,i++){x.fillStyle=K[i%8];x.fillRect(X,190,26,16)}}
 /* first line title, second line date, third line headings, then the rows */
-function tablePages(txt){
+function tablePages(txt,pic){
  const R=txt.split('\n').map(l=>l.split('\t')),one=R[2][0]==='Date'&&R[2][1]==='Route';if(one)R.slice(2).forEach(r=>r.shift()); /* the date is already in the heading */
  const title=R[0].filter(Boolean).join(' · '),sub=(R[1]||[]).filter(Boolean).join(': '),head=R[2],body=R.slice(3).filter(r=>r.some(c=>c!=='')),n=head.length;
  body.forEach(r=>{while(r.length<n)r.push('')});const[,m]=cv(1,1),num=s=>/^[+\-−]?\d[\d.]*$/.test(s),last=r=>/^(Total|Grand total|Average)/.test(r[0]);
- let W=1654,H=2339,fs=30,w=[],pad;const fit=()=>{pad=fs*.45;m.font=F(1,fs);w=head.map((h,i)=>Math.max(...String(h).split(' ').map(x=>m.measureText(x).width),...body.map(r=>last(r)&&!i?0:m.measureText(r[i]).width),fs)+pad*2);w[0]=Math.max(w[0],...body.filter(r=>last(r)&&r[1]!=='').map(r=>m.measureText(r[0]).width+pad*2));return w.reduce((a,b)=>a+b,0)<=W-160};
+ let W=1654,H=2339,fs=pic?44:30,w=[],pad;const side=pic?60:80;const fit=()=>{pad=fs*.45;m.font=F(1,fs);w=head.map((h,i)=>Math.max(...String(h).split(' ').map(x=>m.measureText(x).width),...body.map(r=>last(r)&&!i?0:m.measureText(r[i]).width),fs)+pad*2);w[0]=Math.max(w[0],...body.filter(r=>last(r)&&r[1]!=='').map(r=>m.measureText(r[0]).width+pad*2));return w.reduce((a,b)=>a+b,0)<=W-side*2};
  while(!fit()&&fs>22)fs--;if(!fit()){W=2339;H=1654;fs=30;while(!fit()&&fs>11)fs-=.5}
- const sum=w.reduce((a,b)=>a+b,0),avail=W-160;w=w.map(x=>x*Math.min(avail/sum,1.7));const tw=w.reduce((a,b)=>a+b,0),x0=(W-tw)/2,rh=fs*1.7;
+ const sum=w.reduce((a,b)=>a+b,0),avail=W-side*2;w=w.map(x=>x*Math.min(avail/sum,pic?9:1.7));const tw=w.reduce((a,b)=>a+b,0),x0=(W-tw)/2,rh=fs*1.7;
  m.font=F(1,fs);const hl=head.map((h,i)=>{const o=[];String(h).split(' ').forEach(s=>{const c=o.length?o[o.length-1]+' '+s:s;if(o.length&&m.measureText(c).width<=w[i]-pad*2)o[o.length-1]=c;else o.push(s)});return o}),hh=Math.max(...hl.map(a=>a.length))*fs*1.2+fs*.8;
- const per=Math.max(1,Math.floor((H-300-hh-70)/rh)),pages=[];for(let i=0;i<Math.max(1,body.length);i+=per)pages.push(body.slice(i,i+per));
+ let per=Math.max(1,Math.floor(((pic?W*1.3:H-300-70)-hh)/rh));const pages=[];if(pic){per=Math.max(1,Math.ceil(body.length/Math.max(1,Math.ceil(body.length/per))))}for(let i=0;i<Math.max(1,body.length);i+=per)pages.push(body.slice(i,i+per));
  const vi=head.map(h=>/Variance/.test(h)),now=new Date();body.forEach(r=>vi.forEach((v,i)=>{if(v&&/^[1-9]\d*$/.test(r[i]))r[i]='+'+r[i]}));
- return pages.map((rs,pi)=>{const[c,x]=cv(W,H);let y=95;x.fillStyle='#0b1f3a';x.font=F(1,44);let ts=44;while(x.measureText(title).width>W-160&&ts>20)x.font=F(1,--ts);x.fillText(title,80,y);x.font=F(0,30);x.fillStyle='#3a4a63';x.fillText(sub,80,y+=54);x.fillStyle='#d9a92f';x.fillRect(80,y+34,W-160,5);y+=66;
+ return pages.map((rs,pi)=>{if(pic)H=Math.ceil(236+hh+rs.length*rh+90);const[c,x]=cv(W,H);let y=95;if(pic){picTop(x,W,title,sub);y=236}else{x.fillStyle='#0b1f3a';x.font=F(1,44);let ts=44;while(x.measureText(title).width>W-160&&ts>20)x.font=F(1,--ts);x.fillText(title,80,y);x.font=F(0,30);x.fillStyle='#3a4a63';x.fillText(sub,80,y+=54);x.fillStyle='#d9a92f';x.fillRect(80,y+34,W-160,5);y+=66}
   x.fillStyle='#0b1f3a';x.fillRect(x0,y,tw,hh);let X=x0;x.font=F(1,fs);x.fillStyle='#fff';x.textAlign='center';hl.forEach((a,i)=>{a.forEach((s,k)=>x.fillText(s,X+w[i]/2,y+hh/2+(k-(a.length-1)/2)*fs*1.2));X+=w[i]});y+=hh;
   rs.forEach((r,ri)=>{const T=last(r);x.fillStyle=T?'#e8edf5':ri%2?'#f6f8fb':'#fff';x.fillRect(x0,y,tw,rh);X=x0;r.slice(0,n).forEach((v,i)=>{const N=num(v);x.font=F(T||!i,fs);x.fillStyle=vi[i]&&N&&parseFloat(v.replace('−','-'))?(/^[-−]/.test(v)?'#b3261e':'#1b7f4b'):'#111';x.textAlign=N&&i?'right':'left';x.fillText(v,N&&i?X+w[i]-pad:X+pad,y+rh/2+1);X+=w[i]});x.strokeStyle='#c9d1de';x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y+rh);x.lineTo(x0+tw,y+rh);x.stroke();y+=rh});
-  x.fillStyle='#5b6880';x.font=F(0,22);x.textAlign='left';x.fillText('DepotMate · Created by Alswell Kwesi Agodzo',80,H-50);x.textAlign='right';x.fillText(dmy(ymd(now))+' '+hm(now)+' · page '+(pi+1)+' of '+pages.length,W-80,H-50);return c})}
-function sendTSV(name,txt,el){return sendFile(name,()=>tablePages(txt),el)}
+  x.fillStyle='#5b6880';x.font=F(0,22);x.textAlign='left';x.fillText('DepotMate · Created by Alswell Kwesi Agodzo',side,H-(pic?40:50));x.textAlign='right';x.fillText(dmy(ymd(now))+' '+hm(now)+(pages.length>1||!pic?' · '+(pic?'photo ':'page ')+(pi+1)+' of '+pages.length:''),W-side,H-(pic?40:50));return c})}
+function sendTSV(name,txt,el){return sendFile(name,pic=>tablePages(txt,pic),el,(txt.split('\n')[2]||'').split('\t').length>14)}
 /* the docket, drawn like the printed one */
-const sendDocket=(day,el)=>sendFile('Near expiry docket '+dmy(day),()=>docketPages(day),el);
-async function docketPages(day){
+const sendDocket=(day,el)=>sendFile('Near expiry docket '+dmy(day),pic=>docketPages(day,pic),el);
+async function docketPages(day,pic){
  const[c,x]=cv(1654,2339),L=nLines(day),cr=nGet(day,'CRATES')||{},C=NC(),lg=nLogo(),x0=140,W=1374;let y=110;
  if(lg)try{const im=new Image();im.src=lg.src;await im.decode();const k=Math.min(420/im.width,170/im.height);x.drawImage(im,827-im.width*k/2,y,im.width*k,im.height*k);y+=im.height*k+36}catch(e){}
  const cell=(X,w,s,o={})=>{const h=o.h||52;x.fillStyle=o.k?'#000':'#fff';x.fillRect(X,y,w,h);x.strokeStyle='#000';x.lineWidth=2.5;x.strokeRect(X,y,w,h);x.fillStyle=o.k?'#fff':'#000';let z=28;x.font=F(o.b,z);while(x.measureText(s).width>w-24&&z>14)x.font=F(o.b,--z);x.textAlign=o.a||'left';x.fillText(s,o.a==='right'?X+w-14:o.a==='center'?X+w/2:X+14,y+h/2+1)};
@@ -1352,15 +1494,149 @@ async function docketPages(day){
  [['ISSUED',cr.issued],['RETURN',cr.returned]].forEach(([n,v])=>{cell(x0,200,C.crate);cell(x0+200,774,'PURPLE CRATE - '+n);cell(x0+974,400,String(v??''),{a:'center'});y+=52});
  row(['Total','',L.reduce((a,l)=>a+l.n,0),r2(L.reduce((a,l)=>a+l.lit,0)).toFixed(2)],{b:1});
  y+=50;x.fillStyle='#000';x.font=F(1,30);x.textAlign='center';x.fillText('Upon Issue',827,y);y+=40;cell(x0,824,'',{h:190});cell(x0+824,550,'',{h:190});y+=190;cell(x0,824,'Stock controller Sign',{b:1,a:'center'});cell(x0+824,550,'Receiver Sign',{b:1,a:'center'});
- return[c]}
+ if(pic){const[d,z]=cv(1514,y+52);z.drawImage(c,-70,-60);return[d]}return[c]}
 $('waQ').onclick=()=>sendVia($('copyQ'),'Queue timings '+dmy(S.day));$('waX').onclick=()=>sendVia($('copyX'),'Crate details '+dmy(S.day));$('waC').onclick=()=>sendVia($('copyC'),'Carry-over '+dmy(S.day));
 $('waHQ').onclick=()=>sendVia($('hCopyQ'),'Queue timings '+($('hDate').value?dmy($('hDate').value):''));$('waHX').onclick=()=>sendVia($('hCopy'),'Crate details '+($('hDate').value?dmy($('hDate').value):''));
+
+/* ================= POULTRY (staff tab) ================= */
+if(!S.poul)S.poul={};
+const PO={day:DM.cal(),man:false,ed:'',list:false,rf:null,msg:''},pOn=()=>S.setup.poul&&S.setup.poul.bk;
+const pId=()=>((S.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1];
+const PE=DM.engine({store:S.poul,save,ready:()=>!!S.syncUrl,error:m=>{PO.msg=m;drawPoul()},changed:()=>drawPoul(),
+ call:async b=>{let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:b.sub==='put'?'poulPut':'poulLoad',who:staffName(S.staffNo)||'Stock controller',...b})})).json()}catch(e){throw Error('No connection')}if(!j.ok){const x=Error(j.error||'Sheet error');x.server=true;throw x}return j}});
+const pV=r=>PE.get(PO.day,'V:'+r)||{},pR=()=>PE.get(PO.day,'REEFER')||{},pD=()=>PE.get(PO.day,'DAY')||{};
+/* the list, plus vans that worked that day and were removed from the list later */
+const pVans=()=>{const L=PE.s.vans.map(v=>({...v})),I=PE.items(PO.day);Object.keys(I).forEach(k=>{if(k.startsWith('V:')&&DM.state(I[k])!=='none'&&!L.some(x=>x.r===k.slice(2)))L.push({r:k.slice(2)})});return L.map(x=>{const v=pV(x.r);return{r:x.r,fleet:v.fleet||x.fleet||'',name:v.name||x.name||'',staff:x.staff||'',v,s:DM.state(v)}})};
+const pAln=()=>pD().aln||pV('Al Ain').out,pRws=()=>pD().rws||pR().exit;
+/* 'HH:MM' on the sales date. A reefer that came in the evening belongs to the day before, a van back after midnight to the day after */
+const pT=(f,t)=>{if(!t)return null;const hr=+t.slice(0,2),d=/^(arr|os|of)$/.test(f)&&hr>=18?-1:f==='in'&&hr<5?1:0;return Date.parse(DM.shift(PO.day,d)+'T'+t+':00+04:00')};
+const pBad=o=>{const c=[['ls','lf','Loading finish is before loading start.'],['lf','out','Out is before loading finish.'],['ls','out','Out is before loading start.'],['out','in','In is before out.'],['arr','os','Offloading started before the reefer arrived.'],['os','of','Offloading finished before it started.'],['of','exit','The reefer left before offloading finished.'],['ps','pf','Picking finished before it started.']];const x=c.find(([a,b])=>o[a]&&o[b]&&o[b]<o[a]-59e3);return x?x[2]:''};
+function pMiss(kind){const m=[],R=pR(),D=pD(),V=pVans(),list=(a,t)=>{if(a.length)m.push(t+': '+a.map(x=>x.r).join(', '))};
+ if(!R.arr)m.push('Reefer arrival time');if(!R.os||!R.of)m.push('Offloading start or finish');
+ if(kind==='van'){if(!R.exit)m.push('Reefer exit time');if(R.temp==null)m.push('Reefer arrival temperature');if(!R.no)m.push('Reefer number');if(!R.seal||!R.xseal)m.push('Reefer seal numbers');
+  list(V.filter(x=>x.s==='none'),'Not loaded');list(V.filter(x=>x.s!=='none'&&(!x.v.ls||!x.v.lf)),'Loading time missing');list(V.filter(x=>x.s!=='none'&&(x.v.ts==null||x.v.lf&&x.v.tf==null)),'Temperature missing');list(V.filter(x=>x.s!=='none'&&!x.v.out),'Not out yet')}
+ else{if(!D.ps||!D.pf)m.push('Picking start or finish');if(['b1','c1','b2','c2','b3','c3'].some(k=>D[k]==null))m.push('Baskets or cartons');if(D.staff==null)m.push('Number of staff')}
+ return m}
+const PDEP=[['Abu Dhabi','1'],['Ruwais','2'],['Al Ain','3']];
+const pIss=['Allocation received late from the sales side','Reefer arrived late','Short of staff','No issues'];
+const drawPoul=DM.calm(()=>$('v-poul').hidden?null:$('v-poul'),()=>{
+ const el=$('poBody'),note=!S.syncUrl?'Not connected to the team sheet. Entries stay on this device only.':PE.note();
+ $('poDay').value=PO.day;$('poWarn').innerHTML=note?'<p class="warn">'+note+'</p>':'';
+ if(!pOn()){el.innerHTML='<p class="note">Poultry is not turned on yet. An admin can do it in <b>Setup</b>, under Poultry. It takes one tap.</p>';return}
+ const V=pVans(),R=pR(),D=pD(),n=f=>V.filter(f).length,sum=k=>PDEP.reduce((a,x)=>a+(+D[k+x[1]]||0),0);
+ const tr=(l,k,f,v,auto)=>'<div class="tr"><span>'+l+(auto?'<small>'+auto+'</small>':'')+'</span>'+(v?'':'<button type="button" class="bt on" data-now="'+f+'" data-k="'+k+'">Now</button>')+'<input type="time" aria-label="'+l+'" data-time="'+f+'" data-k="'+k+'" value="'+DM.hm(v)+'"></div>';
+ const inp=(l,f,v,x)=>'<label>'+l+'<input data-rf="'+f+'" autocomplete="off" maxlength="30" '+(x||'inputmode="numeric"')+' value="'+esc(v??'')+'"></label>';
+ const lab={none:'Not started',load:'Loading',ready:'Loaded',out:'Out',in:'Back'};
+ el.innerHTML='<button class="go y" id="poQR">Show loading bay code</button><div class="kpis" style="margin-top:14px"><div><b>'+n(x=>x.v.lf||x.v.out)+' / '+V.length+'</b><span>Vans loaded</span></div><div><b>'+n(x=>x.s==='load')+'</b><span>Loading now</span></div><div><b>'+n(x=>x.s==='out')+'</b><span>On the road</span></div><div><b>'+sum('b')+'</b><span>Baskets received</span></div></div>'+
+ '<div class="msg" id="poMsg">'+esc(PO.msg)+'</div>'+
+ '<h2 class="s">Operation times</h2><div class="card">'+tr('Reefer arrival','REEFER','arr',R.arr,'from security')+tr('Offloading start','REEFER','os',R.os)+tr('Offloading finish','REEFER','of',R.of)+tr('Reefer exit','REEFER','exit',R.exit,'from security')+
+  tr('Dispatch Ruwais','DAY','rws',pRws(),D.rws?'':'same as reefer exit')+tr('Dispatch Al Ain','DAY','aln',pAln(),D.aln?'':'same as Al Ain van out')+tr('Picking start','DAY','ps',D.ps)+tr('Picking finish','DAY','pf',D.pf)+'</div>'+
+ '<h2 class="s">Received</h2><div class="card"><table class="rc"><thead><tr><th>Depot</th><th>Baskets</th><th>Cartons</th></tr></thead><tbody>'+PDEP.map(([d,i])=>'<tr><td>'+d+'</td>'+['b','c'].map(k=>'<td><input inputmode="numeric" maxlength="5" autocomplete="off" aria-label="'+d+(k==='b'?' baskets':' cartons')+'" data-n="'+k+i+'" value="'+esc(D[k+i]??'')+'"></td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td id="poTb">'+sum('b')+'</td><td id="poTc">'+sum('c')+'</td></tr></tfoot></table><label style="max-width:180px;margin-top:12px">Number of staff<input inputmode="numeric" maxlength="3" autocomplete="off" data-n="staff" value="'+esc(D.staff??'')+'"></label></div>'+
+ '<h2 class="s">Issues</h2><div class="card"><div class="wh">'+pIss.map(x=>'<button type="button" data-iss="'+esc(x)+'" aria-pressed="'+(D.iss===x)+'">'+esc(x)+'</button>').join('')+'</div><label style="margin-top:10px">Or write it<textarea id="poIss" rows="2" maxlength="300">'+esc(D.iss||'')+'</textarea></label></div>'+
+ '<h2 class="s">Reefer details</h2><div class="card"><p class="note">Security enters these at the gate. Correct them here if needed.</p><div class="row">'+inp('Reefer no.','no',R.no,' ')+inp('Security','sec',R.sec,' ')+'</div><div class="row" style="margin:10px 0">'+inp('Arrival seal','seal',R.seal)+inp('Exit seal','xseal',R.xseal)+'</div><div id="poRT">'+DM.temp('temp','tempBy','Arrival temperature',R,'Security')+'</div></div>'+
+ '<h2 class="s">Vans</h2><div class="card">'+(V.length?V.map(x=>'<div class="vr"><div><b>'+esc(x.r)+'</b><span>'+esc([x.name,x.fleet].filter(Boolean).join(' · ')||'No name or van yet')+'</span><span class="s '+x.s+'">'+lab[x.s]+(x.s==='load'?' since '+DM.hm(x.v.ls):x.s==='ready'?' '+DM.hm(x.v.lf):x.s==='out'?' '+DM.hm(x.v.out):x.s==='in'?' '+DM.hm(x.v.in):'')+(x.v.ls&&x.v.lf?' · '+DM.dur(DM.min(x.v.ls,x.v.lf)):'')+'</span></div><button type="button" class="bt" data-ed="'+esc(x.r)+'">'+(PO.ed===x.r?'Close':'Edit')+'</button></div>'+(PO.ed===x.r?pForm(x):'')).join(''):'<p class="note">No routes yet. Add them below.</p>')+
+  (PO.rf?pRoute():'<div class="btns" style="margin-bottom:0"><button type="button" id="poAdd">+ Add route</button><button type="button" id="poPaste">Paste a list</button></div>')+'</div>'+
+ '<h2 class="s">Reports</h2><div class="card"><b>Vehicle report</b><div class="btns"><button type="button" class="wa" data-send="van">Send (photo or PDF)</button></div><b>Daily report</b><div class="btns"><button type="button" class="wa" data-send="day">Send (photo or PDF)</button></div><div class="btns" style="margin-bottom:0"><button type="button" id="poXls">Download both (Excel)</button></div><div class="msg okm" id="poRM"></div></div>'+
+ '<div style="text-align:center"><button type="button" class="lk" id="poClr" style="color:var(--bad)">Delete this day\'s poultry entries</button></div>';
+ pBind(el)});
+/* the route list is for the admin only. The PIN is checked by the team sheet, first here and again when the change is saved */
+function askPin(why,run){if(!S.syncUrl){alert('Connect to the team sheet first.');return}if(pin){run(pin);return}
+ const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Admin PIN</h2><p class="note">'+esc(why)+'</p><label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="apP"></label><div class="msg" id="apM"></div><button type="button" class="go" id="apG">Continue</button><button type="button" id="apX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ $('apX').onclick=()=>d.close();$('apG').onclick=async()=>{const p=$('apP').value.trim();if(!p)return;$('apM').textContent='Checking…';try{await api({action:'checkPin',pin:p})}catch(e){if($('apM')){$('apM').textContent=/PIN/i.test(e.message)?'Wrong PIN.':'No connection. Try again.';$('apP').value=''}return}d.close();run(p)}}
+function pForm(x){const v=x.v,t=(l,f)=>'<label>'+l+'<input type="time" data-time="'+f+'" data-k="V:'+esc(x.r)+'" value="'+DM.hm(v[f])+'"></label>',i=(l,f,y)=>'<label>'+l+'<input data-vt="'+f+'" autocomplete="off" maxlength="40" value="'+esc(y)+'"></label>';
+ return'<div class="vt" data-r="'+esc(x.r)+'"><p class="note">Changes save on their own, for '+dmy(PO.day)+' only.</p><div class="row">'+i('Van (fleet no.)','fleet',x.fleet)+i('Salesman','name',x.name)+'</div><div class="row" style="margin:10px 0">'+t('Loading start','ls')+t('Loading finish','lf')+'</div><div class="row" style="margin:10px 0">'+t('Out','out')+t('In','in')+'</div>'+DM.temp('ts','tsb','Start temperature',v,'Stock controller')+DM.temp('tf','tfb','Finish temperature',v,'Stock controller')+
+ '<div class="btns"><button type="button" data-re="'+esc(x.r)+'">Change route details</button><button type="button" class="rm" data-rd="'+esc(x.r)+'" style="color:var(--bad);border-color:var(--bad)">Delete route</button></div></div>'}
+function pRoute(){const o=PO.rf;if(o.paste)return'<div class="vt"><b>Paste a list</b><p class="note">One van on each line: route, fleet no., salesman, staff no. You can also copy the columns from Excel.</p><textarea id="prL" rows="6" placeholder="629, 9536, Name, 123456"></textarea><button type="button" class="go" id="prS" style="margin-top:12px">Save list</button><div class="btns" style="margin-bottom:0"><button type="button" id="prX">Cancel</button></div><div class="msg" id="prM"></div></div>';
+ const i=(id,l,v,x)=>'<label>'+l+'<input id="'+id+'" autocomplete="off" maxlength="40" '+(x||'')+' value="'+esc(v||'')+'"></label>';
+ return'<div class="vt"><b>'+(o.old?'Change route '+esc(o.old):'New route')+'</b><div class="row" style="margin:10px 0">'+i('pr0','Route',o.r)+i('pr1','Fleet no.',o.fleet,'inputmode="numeric"')+'</div><div class="row">'+i('pr2','Salesman',o.name)+i('pr3','Staff no.',o.staff,'inputmode="numeric"')+'</div><button type="button" class="go" id="prS" style="margin-top:14px">Save route</button><div class="btns" style="margin-bottom:0"><button type="button" id="prX">Cancel</button></div><div class="msg" id="prM"></div></div>'}
+function pBind(el){const say=x=>{PO.msg=x;$('poMsg').textContent=x},A=(s,f)=>el.querySelectorAll(s).forEach(f),re=()=>{DM.quiet();drawPoul()},rec=k=>PE.get(PO.day,k)||{};
+ $('poQR').onclick=showBay;
+ A('[data-now]',b=>b.onclick=()=>{if(PO.day!==DM.cal()&&!confirm('This page shows '+dmy(PO.day)+', not today. Record the time now anyway?'))return;DM.quiet();PO.msg='';PE.put(PO.day,b.dataset.k,{},[b.dataset.now])});
+ A('[data-time]',i=>i.onchange=()=>{const f=i.dataset.time,k=i.dataset.k,t=pT(f,i.value),bad=t?pBad({...rec(k),[f]:t}):'';if(bad){alert(bad+' Please check the time.');i.value=DM.hm(rec(k)[f]);return}say('');PE.put(PO.day,k,{[f]:t},null,true);i.blur();if(!i.closest('.vt'))re()});
+ A('[data-n]',i=>i.onchange=()=>{const v=i.value.trim();if(v&&!/^\d+$/.test(v)){say('Whole numbers only.');i.value=pD()[i.dataset.n]??'';return}say('');PE.put(PO.day,'DAY',{[i.dataset.n]:v===''?null:+v},null,true);$('poTb').textContent=PDEP.reduce((a,x)=>a+(+pD()['b'+x[1]]||0),0);$('poTc').textContent=PDEP.reduce((a,x)=>a+(+pD()['c'+x[1]]||0),0)});
+ A('[data-iss]',b=>b.onclick=()=>{DM.quiet();PE.put(PO.day,'DAY',{iss:pD().iss===b.dataset.iss?null:b.dataset.iss})});$('poIss').onchange=e=>PE.put(PO.day,'DAY',{iss:e.target.value.trim()},null,true);
+ A('[data-rf]',i=>i.onchange=()=>{const v=i.value.trim(),o={seal:'xseal',xseal:'seal'}[i.dataset.rf];say(o&&v&&v===pR()[o]?'The two seal numbers are the same. Please check.':'');PE.put(PO.day,'REEFER',{[i.dataset.rf]:v},null,true)});
+ DM.bindTemp($('poRT'),x=>PE.put(PO.day,'REEFER',x,null,true),say);
+ A('[data-ed]',b=>b.onclick=()=>{PO.ed=PO.ed===b.dataset.ed?'':b.dataset.ed;PO.rf=null;re()});
+ A('.vt[data-r]',t=>{DM.bindTemp(t,x=>PE.put(PO.day,'V:'+t.dataset.r,x,null,true),say);t.querySelectorAll('[data-vt]').forEach(i=>i.onchange=()=>PE.put(PO.day,'V:'+t.dataset.r,{[i.dataset.vt]:i.value.trim()},null,true))});
+ const send=async(b,ok)=>{if(!S.syncUrl){say('Connect to the team sheet first.');return}$('prM')&&($('prM').textContent='Saving…');try{await PE.call({action:'poulRoute',day:PO.day,pin:PO.pin,...b});PO.rf=null;PO.pin='';PO.ed='';re();setTimeout(()=>{if($('poMsg'))say('')},4000);say(ok)}catch(e){const m=e.server?(/unknown action/i.test(e.message)?'The Google Sheet needs the Poultry update first.':e.message):'No connection. The list was not changed. Try again.';if($('prM'))$('prM').textContent=m;else alert(m)}};
+ if($('poAdd')){$('poAdd').onclick=()=>askPin('Needed to add a poultry route.',p=>{PO.pin=p;PO.rf={};PO.ed='';re();setTimeout(()=>$('pr0')&&$('pr0').focus(),30)});$('poPaste').onclick=()=>askPin('Needed to change the poultry route list.',p=>{PO.pin=p;PO.rf={paste:1};PO.ed='';re()})}
+ A('[data-re]',b=>b.onclick=()=>askPin('Needed to change route '+b.dataset.re+'.',p=>{PO.pin=p;const x=PE.s.vans.find(y=>y.r===b.dataset.re)||{r:b.dataset.re};PO.rf={...x,old:x.r};PO.ed='';re();setTimeout(()=>$('pr0')&&$('pr0').scrollIntoView({block:'center'}),30)}));
+ A('[data-rd]',b=>b.onclick=()=>askPin('Needed to delete route '+b.dataset.rd+'.',p=>{PO.pin=p;if(confirm('Delete route '+b.dataset.rd+' from the poultry list?\n\nIt leaves the loading and gate pages. Records already saved are kept.'))send({del:1,old:b.dataset.rd},'Route '+b.dataset.rd+' deleted.')}));
+ if($('prX')){$('prX').onclick=()=>{PO.rf=null;PO.pin='';re()};$('prS').onclick=()=>{const bad=m=>{$('prM').textContent=m};let L;
+  if(PO.rf.paste)L=$('prL').value.split('\n').map(l=>l.split(/\t|,|;/).map(x=>x.trim())).filter(l=>l[0]);else L=[['pr0','pr1','pr2','pr3'].map(i=>$(i).value.trim())];
+  if(!L.length||!L[0][0])return bad('Write the route.');const no=L.find(l=>!/^[\w .-]{1,20}$/.test(l[0]));if(no)return bad('Check this route: '+no[0]);const du=L.find((l,i)=>L.findIndex(m=>m[0]===l[0])!==i);if(du)return bad('Route '+du[0]+' is there twice.');
+  if(!PO.rf.paste&&!PO.rf.old&&PE.s.vans.some(x=>x.r===L[0][0]))return bad('Route '+L[0][0]+' is already in the list.');document.activeElement.blur();
+  send({old:PO.rf.old||'',list:L.map(l=>({r:l[0],fleet:l[1]||'',name:l[2]||'',staff:l[3]||''}))},L.length>1?L.length+' routes saved.':'Route '+L[0][0]+' saved.')}}
+ const rs=x=>$('poRM').textContent=x;
+ A('[data-send]',b=>b.onclick=()=>{const k=b.dataset.send,m=pMiss(k);if((m.length||PE.s.q.length||PE.state==='off')&&!confirm((PE.state==='off'?'There is no connection, so entries from other phones may be missing.\n\n':'')+(m.length?'Still missing:\n• '+m.join('\n• ')+'\n\n':'')+'Send the report anyway?'))return;
+  sendFile((k==='van'?'Poultry vehicle report ':'Poultry daily report ')+dmy(PO.day),async pic=>{const c=await(k==='van'?pVanPage():pDayPage());return[pic?c:pA4(c)]},'poRM')});
+ $('poXls').onclick=()=>{dl('Poultry '+dmy(PO.day)+'.xlsx',pBook());const m=[...new Set(pMiss('van').concat(pMiss('day')))];rs('Excel downloaded.'+(m.length?' Some entries are still missing.':''))};
+ $('poClr').onclick=()=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Delete '+dmy(PO.day)+'?</h2><p class="note">All poultry entries of this day are deleted for everyone. It cannot be undone. The route list stays.</p><label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pcP"></label><div class="msg" id="pcM"></div><button type="button" class="go" id="pcG">Delete</button><button type="button" id="pcX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+  $('pcX').onclick=()=>d.close();$('pcG').onclick=async()=>{const day=PO.day;if(!$('pcP').value.trim())return;if(PE.busy||PE.s.q.length){$('pcM').textContent='Some entries are still being sent. Try again in a moment.';return}$('pcM').textContent='Deleting…';let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'poulClear',day,pin:$('pcP').value.trim()})})).json()}catch(e){$('pcM').textContent='No connection. Nothing was deleted.';return}
+   if(!j.ok||j.near!==1){$('pcM').textContent=/PIN/.test(j.error||'')?'Wrong PIN. Nothing was deleted.':'Nothing was deleted. '+(j.error||'');return}delete PE.s.d[day];save();d.close();PO.msg='All poultry entries of '+dmy(day)+' were deleted.';re();PE.pull(PO.day)}}}
+function showPoul(){if(!PO.man)PO.day=DM.cal();DM.quiet();drawPoul();PE.pull(PO.day)}
+$('poDay').onchange=e=>{PO.day=e.target.value||DM.cal();PO.man=PO.day!==DM.cal();PO.ed='';PO.rf=null;PO.msg='';e.target.blur();DM.quiet();drawPoul();PE.pull(PO.day)};
+setInterval(()=>{if(!document.hidden&&!$('v-poul').hidden&&!PO.rf)showPoul()},30000);
+/* full-screen QR boxes */
+function pBox(h){let b=$('poBox');if(!b){b=document.createElement('div');b.id='poBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center">'+h+'<button class="go" id="poBX" style="margin-top:12px">Close</button></div>';b.hidden=false;b.scrollTop=0;$('poBX').onclick=()=>b.hidden=true}
+function showBay(){if(!signedIn()){checkLock();return}const p=S.setup.poul,id=pId(),d=DM.cal();if(!id){PO.msg='Connect to the team sheet first.';drawPoul();return}const c=salesCode(p.bk+'|bay',d);
+ pBox('<h2 style="margin:0;font-size:24px">Loading bay code for '+dmy(d)+'</h2><p class="note">Salesmen scan this at the bay with the phone camera.</p>'+qrSVG(location.origin+location.pathname+'#b='+id+'&c='+c,'QR code for the loading bay')+'<p class="note" style="margin:14px 0 0">Code of the day:</p><div style="font-size:64px;font-weight:800;letter-spacing:10px;line-height:1.2">'+c+'</div><p class="note">It changes every day at midnight. Show it only at the loading bay.</p>')}
+function showGate(){const p=S.setup.poul,id=pId();if(!id){$('pgMsg').textContent='Connect to the team sheet first.';return}const u=location.origin+location.pathname+'#g='+id+'&k='+p.gk;
+ pBox('<h2 style="margin:0;font-size:24px">Gate page for security</h2><p class="note">Scan this once with the gate phone or tablet, then add the page to its home screen. It opens only the gate page.</p>'+qrSVG(u,'QR code for the gate page')+'<p class="note" style="margin:14px 0">For security only. If the gate phone is lost, make a new gate link in Setup.</p><button class="go y" id="pgCp">Copy link</button><div class="msg okm" id="pgCm"></div>');$('pgCp').onclick=()=>copy(u,'Link copied.','pgCm')}
+function drawPoulSetup(){const p=S.setup.poul,on=pOn(),key=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(36).padStart(2,'0')).join(''),sv=m=>{save();pushSetup();drawPoulSetup();$('pgMsg').textContent=m};
+ $('pgTxt').textContent=on?'It is on. The loading bay code is in the Poultry tab. Routes are added and deleted there too, with the admin PIN.':'It is off. Turn it on to use the Poultry tab, the loading bay page and the gate page.';$('pgOn').hidden=on;$('pgRow').hidden=!on;
+ $('pgOn').onclick=()=>{S.setup.poul={bk:key(),gk:key()};sv('Poultry is on. Now show the gate link to security.')};$('pgShow').onclick=showGate;
+ $('pgNew').onclick=()=>{if(confirm('Make a new gate link? The gate phone in use must scan it again.')){p.gk=key();sv('New gate link ready.')}};$('pgOff').onclick=()=>{if(confirm('Turn off Poultry? The loading bay and gate pages stop working. Records are kept.')){delete S.setup.poul;sv('Poultry is off.')}}}
+
+/* ---------- the two reports as pictures ---------- */
+const PW=1620,rr=(x,X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
+const tx=(x,s,X,Y,z,b,c,a)=>{x.font=F(b,z);x.fillStyle=c||'#0b1f3a';x.textAlign=a||'left';x.fillText(s,X,Y)};
+const fit=(x,s,w,z,b)=>{s=String(s);x.font=F(b,z);if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
+async function pStart(H,t,s){const[c,x]=cv(PW,H);x.fillStyle='#f3f5f9';x.fillRect(0,0,PW,H);x.fillStyle='#0b1f3a';x.fillRect(0,0,PW,250);let X=72;
+ try{const im=new Image();im.src='depotmate-512.png';await im.decode();rr(x,72,52,146,146,34,'#d9a92f');x.save();x.beginPath();x.roundRect(77,57,136,136,30);x.clip();x.drawImage(im,77,57,136,136);x.restore();X=258}catch(e){}
+ tx(x,t,X,98,68,1,'#fff');tx(x,fit(x,s,PW-X-60,42,1),X,170,42,1,'#e9c25a');const K=['#d9a92f','#1b7f4b','#111','#b3261e'];for(let i=0,k=0;i<PW;i+=39,k++){x.fillStyle=K[k%4];x.fillRect(i,250,39,21)}return[c,x]}
+function pTiles(x,y,L){const w=(PW-144-81)/4;L.forEach(([v,l],i)=>{const X=72+i*(w+27);rr(x,X,y,w,180,27,'#d9a92f');rr(x,X,y+9,w,171,24,'#fff');let z=64;x.font=F(1,z);while(x.measureText(v).width>w-56&&z>30)x.font=F(1,--z);tx(x,v,X+30,y+72,z,1);tx(x,l,X+30,y+134,31,0,'#465672')})}
+const pFoot=(x,H)=>{tx(x,'DepotMate · Created by Alswell Kwesi Agodzo',72,H-42,28,0,'#56657f');tx(x,'Sent '+dmy(DM.cal())+' '+DM.hm(Date.now()),PW-72,H-42,28,0,'#56657f','right')};
+async function pVanPage(){const R=pR(),V=pVans().filter(x=>x.s!=='none'),all=pVans(),d='–',rh=62,H=310+180+45+330+45+130+Math.max(1,V.length)*rh+110;
+ const[c,x]=await pStart(H,'Poultry vehicle report',(S.setup.near&&S.setup.near.site?'Abu Dhabi · ':'')+dmy(PO.day)+(R.sec?' · Security: '+R.sec:''));let y=310;
+ const O=V.map(v=>v.v.out).filter(Boolean),A=V.filter(v=>/^\d/.test(v.r)&&v.v.ls&&v.v.lf).map(v=>DM.min(v.v.ls,v.v.lf));
+ pTiles(x,y,[[V.length+' / '+all.length,'Vans loaded'],[O.length?DM.hm(Math.min(...O)):d,'First van out'],[O.length?DM.hm(Math.max(...O)):d,'Last van out'],[A.length?Math.round(A.reduce((a,b)=>a+b,0)/A.length)+' min':d,'Average loading']]);y+=225;
+ rr(x,72,y,PW-144,330,27,'#fff');tx(x,'Reefer '+(R.no||''),114,y+56,45,1);const g=[['Arrival',DM.hm(R.arr)],['Offload start',DM.hm(R.os)],['Offload finish',DM.hm(R.of)],['Exit',DM.hm(R.exit)],['Arrival temp',R.temp==null?'':DM.signed(R.temp)+' °C'],['Offload took',DM.dur(DM.min(R.os,R.of))],['Arrival seal',R.seal],['Exit seal',R.xseal]];
+ g.forEach(([l,v],i)=>{const X=114+(i%4)*345,Y=y+118+Math.floor(i/4)*106;tx(x,l,X,Y,30,0,'#465672');tx(x,fit(x,v||d,330,42,1),X,Y+44,42,1)});y+=375;
+ const W=[150,150,346,130,130,105,130,130,110,95],XX=W.reduce((a,w)=>(a.push(a[a.length-1]+w),a),[72]),hd='#0b1f3a';
+ rr(x,72,y,PW-144,130+Math.max(1,V.length)*rh,27,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(72,y,PW-144,130+Math.max(1,V.length)*rh,27):x.rect(72,y,PW-144,130+Math.max(1,V.length)*rh);x.clip();x.fillStyle=hd;x.fillRect(72,y,PW-144,130);
+ ['Route','Fleet','Salesman'].forEach((t,i)=>tx(x,t,XX[i]+18,y+66,30,1,'#fff'));[['Loading',3,3],['Temp °C',6,2],['Gate',8,2]].forEach(([t,i,n])=>{tx(x,t,(XX[i]+XX[i+n])/2,y+36,30,1,'#fff','center');x.fillStyle='#51617d';x.fillRect(XX[i]+12,y+64,XX[i+n]-XX[i]-24,2)});
+ ['Start','Finish','Min','Start','Finish','Out','In'].forEach((t,i)=>tx(x,t,(XX[i+3]+XX[i+4])/2,y+98,29,1,'#fff','center'));y+=130;
+ if(!V.length)tx(x,'No vans recorded yet',PW/2,y+rh/2,34,0,'#465672','center');
+ V.forEach((o,i)=>{const v=o.v,Y=y+i*rh;x.fillStyle=i%2?'#f6f8fb':'#fff';x.fillRect(72,Y,PW-144,rh);x.fillStyle='#dde3ec';x.fillRect(72,Y+rh-2,PW-144,2);const m=Y+rh/2;tx(x,fit(x,o.r,130,37,1),XX[0]+18,m,37,1);tx(x,fit(x,o.fleet||d,130,36,0),XX[1]+18,m,36,0);tx(x,fit(x,o.name||d,322,36,0),XX[2]+18,m,36,0);
+  [DM.hm(v.ls),DM.hm(v.lf),DM.min(v.ls,v.lf),DM.signed(v.ts),DM.signed(v.tf),DM.hm(v.out),DM.hm(v.in)].forEach((s,k)=>tx(x,s===''?d:String(s),(XX[k+3]+XX[k+4])/2,m,36,k===2,null,'center'))});x.restore();pFoot(x,H);return c}
+function pLines(x,s,w,z){x.font=F(0,z);const o=[];String(s).split(/\s+/).forEach(t=>{const c=o.length?o[o.length-1]+' '+t:t;if(o.length&&x.measureText(c).width<=w)o[o.length-1]=c;else o.push(t)});return o}
+async function pDayPage(){const R=pR(),D=pD(),d='–',s=k=>PDEP.reduce((a,p)=>a+(+D[k+p[1]]||0),0);
+ const T=[['Reefer arrival',R.arr],['Offloading started',R.os],['Offloading finished',R.of],['Dispatch Ruwais (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking started',D.ps],['Picking finished',D.pf]],I=T.filter(t=>t[1]).sort((a,b)=>a[1]-b[1]),no=T.filter(t=>!t[1]);
+ const is=pLines(cv(1,1)[1],D.iss||'No issues reported.',PW-260,41),h1=130+T.length*88,h2=110+5*78+30,h3=110+is.length*56,H=310+180+45+h1+45+h2+45+h3+110;
+ const[c,x]=await pStart(H,'Poultry daily report','Abu Dhabi · Sales date '+dmy(PO.day));let y=310;const N=n=>n.toLocaleString('en-US');
+ pTiles(x,y,[[N(s('b')),'Baskets received'],[N(s('c')),'Cartons received'],[R.arr&&D.pf?DM.dur(DM.min(R.arr,D.pf)):d,'Arrival to picking done'],[D.staff==null?d:String(D.staff),'Staff on duty']]);y+=225;
+ rr(x,72,y,PW-144,h1,27,'#fff');tx(x,'Operation times',114,y+58,45,1);let Y=y+140;if(I.length>1){x.fillStyle='#cdd6e4';x.fillRect(307,Y,8,(I.length-1)*88)}
+ I.concat(no).forEach(([l,t],i)=>{tx(x,t?DM.hm(t):d,114,Y,45,1);x.beginPath();x.arc(311,Y,15,0,7);x.fillStyle=t?'#0b1f3a':'#cdd6e4';x.fill();tx(x,l,352,Y,41,0,t?null:'#7b879c');if(t&&i)tx(x,'+ '+DM.dur(DM.min(I[i-1][1],t)),PW-114,Y,35,0,'#465672','right');Y+=88});y+=h1+45;
+ rr(x,72,y,PW-144,h2,27,'#fff');tx(x,'Received by depot',114,y+58,45,1);Y=y+100;const row=(a,bg,fc,b)=>{x.fillStyle=bg;x.fillRect(114,Y,PW-228,78);tx(x,a[0],140,Y+40,38,b,fc);tx(x,a[1],1060,Y+40,38,b,fc,'right');tx(x,a[2],PW-140,Y+40,38,b,fc,'right');Y+=78};
+ row(['Depot','Baskets','Cartons'],'#0b1f3a','#fff',1);const q=k=>D[k]==null?d:N(+D[k]);PDEP.forEach((p,i)=>row([p[0],q('b'+p[1]),q('c'+p[1])],i%2?'#fff':'#f6f8fb',null,0));row(['Total',N(s('b')),N(s('c'))],'#e3f1e8',null,1);y+=h2+45;
+ const ok=!D.iss||D.iss==='No issues';rr(x,72,y,PW-144,h3,22,ok?'#1b7f4b':'#d9a92f');rr(x,87,y,PW-159,h3,18,ok?'#e6f2ea':'#fff4dc');tx(x,ok?'Issues':'Issue reported',128,y+52,41,1);is.forEach((l,i)=>tx(x,l,128,y+110+i*56,41,0));pFoot(x,H);return c}
+/* the same picture on one A4 page */
+function pA4(p){const[c,x]=cv(1654,2339),k=Math.min(1534/p.width,2219/p.height);x.imageSmoothingQuality='high';x.drawImage(p,(1654-p.width*k)/2,60,p.width*k,p.height*k);return c}
+function pBook(){const B={b:1,x:1,a:'center',g:1},G={g:1},C={g:1,a:'center'},R=pR(),D=pD(),T=t=>DM.hm(t),n=v=>v==null?'':v,V=pVans().filter(x=>x.s!=='none'),ti={b:1,s:14},l=(a,v)=>[[a,{g:1,b:1}],[n(v),G]];
+ const van=[[['Poultry vehicle report',ti]],[['Abu Dhabi · '+dmy(PO.day),{b:1}]],[],l('Reefer no.',R.no).concat(l('Arrival',T(R.arr)),l('Offload start',T(R.os)),l('Offload finish',T(R.of)),l('Exit',T(R.exit))),l('Arrival temp',R.temp).concat(l('Read by',R.tempBy),l('Arrival seal',R.seal),l('Exit seal',R.xseal),l('Security',R.sec)),[],
+  ['Route','Fleet no.','Salesman','Staff no.','Loading start','Loading finish','Minutes','Start temp','Read by','Finish temp','Read by','Out','In'].map(h=>[h,B])].concat(V.map(o=>{const v=o.v;return[o.r,o.fleet,o.name,o.staff,T(v.ls),T(v.lf),DM.min(v.ls,v.lf),n(v.ts),n(v.tsb),n(v.tf),n(v.tfb),T(v.out),T(v.in)].map((z,i)=>[z,i===2?G:C])}));
+ const e=8+PDEP.length-1,day=[[['Poultry daily report',ti]],[['Abu Dhabi · Sales date '+dmy(PO.day),{b:1}]],[],[['Operation',B],['Time',B]]];
+ const ops=[['Reefer arrival',R.arr],['Offloading start',R.os],['Offloading finish',R.of],['Dispatch Ruwais (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking start',D.ps],['Picking finish',D.pf]];ops.forEach(o=>day.push([[o[0],G],[T(o[1]),C]]));day.push([],[['Depot',B],['Baskets received',B],['Cartons received',B]]);
+ const a=day.length+1;PDEP.forEach(p=>day.push([[p[0],G],[n(D['b'+p[1]]),C],[n(D['c'+p[1]]),C]]));const z=day.length,s=k=>PDEP.reduce((q,p)=>q+(+D[k+p[1]]||0),0);day.push([['Total',{g:1,b:1}],[{f:'SUM(B'+a+':B'+z+')',v:s('b')},{g:1,b:1,a:'center'}],[{f:'SUM(C'+a+':C'+z+')',v:s('c')},{g:1,b:1,a:'center'}]],[],[['Number of staff',{b:1}],[n(D.staff),{a:'center'}]],[['Issues',{b:1}],[D.iss||'No issues reported',{}]]);
+ return xlsx([{name:'Vehicle report',cols:[13,12,20,14,14,14,14,12,16,14,16,9,9],rows:van,grid:1,land:1},{name:'Daily report',cols:[30,18,18],rows:day,grid:1}])}
 
 /* start-up: connection and lock first, so a problem in one screen can never stop the app */
 checkLock();status();
 $('salesBtn').hidden=!NC().sk;
 try{drawCur()}catch(e){console.error(e);$('routeArea').innerHTML='<p class="warn">The unfinished route could not be opened. Type its number above to start it again.</p>'}
-pull();nFlush();
+pull();nFlush();PE.flush();
 }
 </script>
 </body>
