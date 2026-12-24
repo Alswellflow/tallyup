@@ -1,7 +1,8 @@
 /* DepotMate offline support: keeps the app files on the phone so it opens without a network.
    Records are saved by the app itself and sent to the sheet when the network returns. */
-const CACHE = 'depotmate-v1';
-const FILES = ['./', './index.html', './manifest.json', './depotmate-192.png', './depotmate-512.png'];
+const CACHE = 'depotmate-v3';
+const FILES = ['./', './index.html', './manifest.json', './depotmate-192.png', './depotmate-512.png',
+  './sector-sales-192.png', './sector-security-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -21,9 +22,12 @@ self.addEventListener('fetch', e => {
 
   if (req.mode === 'navigate' || url.origin === location.origin) {
     // App files: try the network first (so updates arrive), fall back to the saved copy offline
+    // Every page (Logistics, Sales, Security) is the same file, so one saved copy serves them all
+    const page = req.mode === 'navigate', key = page ? './index.html' : req;
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+      return res;
+    }).catch(() => caches.match(key)));
     return;
   }
   if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {

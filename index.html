@@ -9,6 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DepotMate">
 <link rel="manifest" href="manifest.json">
+<script>
+/* one app: the main screen first, then a department. A scanned code or team link goes straight to its own place */
+window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics)$/.test(a)?a:'main'})();
+</script>
 <link rel="icon" href="depotmate-192.png">
 <link rel="apple-touch-icon" href="depotmate-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +37,6 @@ header p{margin:2px 0 10px;font-size:14px}
 .sync[data-s=wait]{background:var(--y);color:var(--yk)}
 nav{display:flex;gap:4px}
 nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--hk);flex:1;font-size:14px;padding:0 2px;min-width:0}
-#t-outer{color:light-dark(#a8e0b9,#a8e0b9)}#t-outer[aria-selected=true]{color:light-dark(var(--out),#9fd3ae)}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:760px;margin:auto;padding:16px}
 .note{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 12px}
@@ -143,6 +146,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .vr{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--con)}.vr>div{flex:1;cursor:default}.vr b{font-size:21px;line-height:1.1;display:block}.vr span{display:block;font-size:14px;color:var(--mut)}.vr .s{font-weight:700}.vr .ready,.vr .in{color:var(--ok)}.vr .load{color:light-dark(#8a5a00,#f0c65a)}.vr.ok b{color:var(--ok)}
 .bt{min-height:48px;flex:none}.bt.on{background:light-dark(#0b1f3a,#e3b23c);color:light-dark(#fff,#0b1f3a)}.vt{background:light-dark(#f3f5f9,#121417);border-radius:12px;padding:12px;margin:10px 0}
 .tr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1.5px solid var(--con)}.tr:last-child{border:0}.tr span{flex:1;font-weight:700}.tr small{display:block;font-weight:500;font-size:12.5px;color:var(--mut)}.tr input{width:136px;flex:none;padding:0 8px}.rc td input{text-align:right;width:100%;max-width:120px;margin-left:auto}.rc td{padding:6px 4px;font-size:16px}
+/* ---------- home screens ---------- */
+.homeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:0 0 22px}
+.tile{border:0;background:none;box-shadow:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:15px;font-weight:700;line-height:1.2;text-align:center;border-radius:20px}
+.tile .ic{width:74px;height:74px;border-radius:21px;display:grid;place-items:center;background:var(--tc,#0b1f3a);color:#fff;box-shadow:0 2px 6px #0b1f3a33;position:relative}
+.tile .ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile .bd{position:absolute;top:-7px;right:-7px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#b3261e;color:#fff;font-size:14px;line-height:26px;font-weight:800;box-shadow:0 0 0 2px var(--page)}
+.tile small{font-size:12.5px;font-weight:600;color:var(--mut);display:block;margin-top:1px}
+.tile:active .ic{transform:scale(.95)}
+.sec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin-bottom:10px;border-color:var(--con)}.sec img{width:52px;height:52px;border-radius:14px}.sec b{display:block;font-size:17px;line-height:1.2}.sec span{font-size:13.5px;color:var(--mut);font-weight:500}
+#bar{display:flex;align-items:center;gap:12px;padding:0 0 12px}#bar[hidden]{display:none}#bar b{font-size:19px}
+.hb{min-height:44px;border:1.5px solid #ffffff66;background:#ffffff1f;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 10px;flex:none}.hb[hidden]{display:none}.hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.depts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.dept{position:relative;min-height:190px;padding:20px 8px 14px;border-radius:20px;border-color:var(--con);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 2px 8px #0b1f3a14}.dept img{width:92px;height:92px;border-radius:24px}.dept b{font-size:20px;line-height:1.1}.dept span{font-size:13px;font-weight:600;color:var(--mut);line-height:1.3}.dept span svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dept .bd{position:absolute;top:10px;right:10px;padding:0 9px;height:26px;line-height:26px;border-radius:13px;background:#b3261e;color:#fff;font-size:13px;font-weight:800}
+.dept:active{transform:scale(.98)}#mainS{position:fixed;inset:0;z-index:55;background:var(--page);overflow:auto}#mainS[hidden]{display:none}
 #printBox{display:none}
 .row[hidden],.btns[hidden],.card[hidden]{display:none!important}
 #nModes{gap:6px}#nModes button{padding:0 2px;font-size:15px;min-width:0}
@@ -153,24 +171,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <header><div class="in">
-<div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="36" height="36" style="border-radius:9px;border:2px solid var(--y)">DepotMate</h1><span class="sync" id="sync" data-s="off">Not connected</span></div>
+<div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="depotmate-192.png" alt="" width="36" height="36" style="border-radius:9px;border:2px solid var(--y)">DepotMate</h1><span class="sync" id="sync" data-s="off">Not connected</span></div>
 <p style="margin:2px 0 0;font-size:13px;font-weight:700">by Alswell</p>
-<p id="sub">Crate and pallet reconciliation</p>
-<nav role="tablist">
-<button role="tab" id="t-recon" aria-selected="true">Recon</button>
-<button role="tab" id="t-issue" aria-selected="false">Issue</button>
-<button role="tab" id="t-near" aria-selected="false" style="line-height:1.1">Near<br>expiry</button>
-<button role="tab" id="t-poul" aria-selected="false">Poultry</button>
-<button role="tab" id="t-today" aria-selected="false">Today</button>
-<button role="tab" id="t-hist" aria-selected="false">History</button>
-<button role="tab" id="t-outer" aria-selected="false" style="line-height:1.1">Outer<br>area</button>
-<button role="tab" id="t-rep" aria-selected="false">Reports</button>
-<button role="tab" id="t-setup" aria-selected="false">Setup</button>
-</nav></div><div class="kente"></div></header>
+<p id="sub">Logistics</p>
+<div id="bar"><button type="button" class="hb" id="goMain"></button><button type="button" class="hb" id="goHome"></button><b id="barT"></b></div></div><div class="kente"></div></header>
+<div id="mainS" hidden><div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px;padding-top:max(22px,env(safe-area-inset-top))"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" alt="" width="52" height="52" style="border-radius:13px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">DepotMate</b><div style="font-size:14px;font-weight:700">Main screen</div></div></div></div><div class="kente"></div><div id="mainB" style="max-width:760px;margin:auto;padding:16px"></div></div>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto">
-<div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">DepotMate</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div><div class="kente"></div>
+<div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">DepotMate</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div><div class="kente"></div>
 <div style="max-width:420px;margin:auto;padding:20px 16px">
-<h2 style="margin:0 0 4px;font-size:24px">Sign in</h2>
+<button type="button" id="lkMain" style="margin-bottom:16px">Main screen</button><h2 style="margin:0 0 4px;font-size:24px">Logistics sign in</h2>
 <p class="note" id="lkNote">Enter your staff number and your personal PIN.</p>
 <label>Staff number<input id="lkNo" inputmode="numeric" autocomplete="off"></label>
 <label style="margin-top:10px">Personal PIN<input id="lkPin" type="password" inputmode="numeric" autocomplete="off"></label>
@@ -186,11 +195,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="msg" id="cpMsg"></div>
 </div>
 <p class="note">For your security the app locks after 30 minutes without use.</p>
-<div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">Not connected to the team sheet yet. Open the team link from WhatsApp, or paste the Google Sheet link here.</p>
+<div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">This phone is not approved for Logistics yet. Ask the admin for the team link. An admin can also paste the Google Sheet link here.</p>
 <label>Google Sheet link<input id="lkUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
 <div class="btns"><button id="lkConnect">Connect</button></div></div>
 </div></div>
 <main>
+<section id="v-home" hidden>
+<h2 class="s" style="margin-top:0">Daily work</h2>
+<div class="homeg"><button type="button" class="tile" id="t-recon" data-c="#1c4e80">Recon</button><button type="button" class="tile" id="t-issue" data-c="#b4530f">Issue</button><button type="button" class="tile" id="t-near" data-c="#0f6e7a">Near expiry</button><button type="button" class="tile" id="t-poul" data-c="#a3214f">Poultry</button><button type="button" class="tile" id="t-outer" data-c="#1e6b3a">Outer area</button></div>
+<h2 class="s">Reports and records</h2>
+<div class="homeg"><button type="button" class="tile" id="t-today" data-c="#5b2a86">Today</button><button type="button" class="tile" id="t-rep" data-c="#7a5230">Reports</button><button type="button" class="tile" id="t-hist" data-c="#3d5a80">History</button></div>
+<h2 class="s">Admin</h2>
+<div class="homeg"><button type="button" class="tile" id="t-setup" data-c="#465672">Setup</button></div>
+<h2 class="s">Codes to give out</h2>
+<button type="button" class="sec" id="hSales"><img src="sector-sales-192.png" alt=""><div><b>Sales codes</b><span>Near-expiry count and poultry loading</span></div></button>
+<button type="button" class="sec" id="hSec"><img src="sector-security-192.png" alt=""><div><b>Approve a Security phone</b><span>Admin PIN needed</span></div></button>
+</section>
 <section id="v-recon">
 <div class="card">
 <div class="row">
@@ -316,7 +336,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Poultry</h2>
 <p class="note" id="pgTxt"></p>
 <div class="btns"><button type="button" id="pgOn">Turn on Poultry</button></div>
-<div class="btns" id="pgRow"><button type="button" id="pgShow">Show gate link (QR)</button><button type="button" id="pgNew">New gate link</button><button type="button" id="pgOff">Turn off</button></div>
+<div class="btns" id="pgRow"><button type="button" id="pgShow">Show Security link (QR)</button><button type="button" id="pgNew">New gate link</button><button type="button" id="pgOff">Turn off</button></div>
 <div class="msg okm" id="pgMsg"></div>
 <h2 class="s">Staff</h2>
 <label>Choose a staff member<select id="staffSel"></select></label>
@@ -337,6 +357,103 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </main>
 <footer style="max-width:760px;margin:auto;text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px"><div class="kente thin" style="max-width:220px;margin:6px auto 10px;border-radius:2px"></div>DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>
 
+<script>
+/* ================= SHARED TOOLS: icons, Excel, pictures, PDF, sending ================= */
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),dmy=d=>DM.dmy(d);
+/* ---------- icons ---------- */
+const ICO={lock:'<path d="M5 11h14v10H5zM8 11V7.500a4 4 0 0 1 8 0V11"/>',main:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',home:'<path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5"/>',recon:'<path d="M3 8h18v12H3zM3 12h18M8 8v12M16 8v12"/><path d="m8.5 4 2 2 4-4"/>',issue:'<path d="M2 7h12v10H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>',near:'<path d="M9 2h6v3l2 4v12H7V9l2-4zM7 12h10"/><path d="M12 14.500v2.500l1.500 1"/>',poul:'<path d="M15.500 5.500a3 3 0 0 1 4 2.500l2 1-2 1c0 6-2.500 9-7.500 9S3 16 3 10c2 2 4 2.500 6.500 2 3.500-.7 3.500-5 6-6.500zM10 19v3M14 19v3"/><path d="M17 8.200v.1"/>',outer:'<path d="M12 21s-7-6-7-11.500a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',today:'<path d="M4 5h16v16H4zM4 10h16M8 2.500V7M16 2.500V7"/><path d="m9 15.500 2 2 4-4"/>',rep:'<path d="M4 20V4M4 20h16M8.500 16v-4M13 16V8M17.500 16v-6"/>',hist:'<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/>',setup:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',out:'<path d="M2 8h10v9H2zM12 11h3l3 3v3h-6z"/><circle cx="6" cy="18" r="1.800"/><circle cx="14.500" cy="18" r="1.800"/><path d="M15 5h6M18.500 2.500 21 5l-2.500 2.500"/>',in:'<path d="M2 8h10v9H2zM12 11h3l3 3v3h-6z"/><circle cx="6" cy="18" r="1.800"/><circle cx="14.500" cy="18" r="1.800"/><path d="M21 5h-6M17.500 2.500 15 5l2.500 2.500"/>',reefer:'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>',doc:'<path d="M6 2.500h9l4 4V21.500H6zM15 2.500v4h4M9.500 12h6M9.500 16h6"/>',load:'<path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9 13v3.500M12 13v3.500M15 13v3.500"/>'};
+const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>';
+/* the departments on the main screen. A new department is one more line here */
+const DEPTS=[['logistics','depotmate-192.png','Logistics','Staff number and PIN'],['sales','sector-sales-192.png','Sales','Code of the day'],['security','sector-security-192.png','Security','Approved phone only']];
+const deptGrid=(bd,sub)=>'<h2 class="s" style="margin:4px 0 4px;font-size:24px">Choose your department</h2><p class="note" style="margin-bottom:16px">Each department opens only with its own key.</p><div class="depts">'+DEPTS.map(([k,i,n,l])=>'<button type="button" class="dept" data-dept="'+k+'"><img src="'+i+'" alt=""><b>'+n+'</b><span>'+((sub||{})[k]||ico('lock')+l)+'</span>'+((bd||{})[k]?'<i class="bd" style="font-style:normal">'+bd[k]+'</i>':'')+'</button>').join('')+'</div><div class="msg" id="mainMsg"></div>';
+const tileIn=(n,c,t,sub,bd)=>'<span class="ic" style="--tc:'+c+'">'+ico(n)+(bd?'<span class="bd">'+bd+'</span>':'')+'</span><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span>';
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zip(files){const te=new TextEncoder(),out=[],cd=[];let off=0;const u=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push((n>>>(8*i))&255);return a};
+ files.forEach(([name,txt])=>{const nb=te.encode(name),d=typeof txt==='string'?te.encode(txt):txt;let c=0xFFFFFFFF;for(const x of d)c=CRCT[(c^x)&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+  const h=[...u(20,2),...u(0x800,2),...u(0,2),...u(0,2),...u(0x21,2),...u(c,4),...u(d.length,4),...u(d.length,4),...u(nb.length,2),...u(0,2)];
+  out.push(new Uint8Array([0x50,0x4B,3,4,...h]),nb,d);cd.push(new Uint8Array([0x50,0x4B,1,2,...u(20,2),...h,...u(0,2),...u(0,2),...u(0,2),...u(0,4),...u(off,4)]),nb);off+=30+nb.length+d.length});
+ const cs=cd.reduce((a,x)=>a+x.length,0);return new Blob([...out,...cd,new Uint8Array([0x50,0x4B,5,6,0,0,0,0,...u(files.length,2),...u(files.length,2),...u(cs,4),...u(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const colL=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
+const xlDate=d=>Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(1899,11,30))/864e5);
+/* a cell is [value, style] or [{f:'SUM(..)',v:cached}, style]; style: b bold, x black fill, g border, a align, n number format, s size */
+function xlsx(sheets){
+ const X=s=>esc(String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')),st=['{}'],id=s=>{const k=JSON.stringify(s||{});let i=st.indexOf(k);if(i<0)i=st.push(k)-1;return i};
+ const ws=sheets.map(sh=>{const rows=sh.rows.map((r,ri)=>'<row r="'+(ri+1)+'"'+((sh.h||{})[ri]?' ht="'+sh.h[ri]+'" customHeight="1"':'')+'>'+r.map((c,ci)=>{if(!c)return'';const[v,s]=c,a=' r="'+colL(ci)+(ri+1)+'" s="'+id(s)+'"';
+   if(v===''||v==null)return'<c'+a+'/>';if(typeof v==='object')return'<c'+a+'><f>'+X(v.f)+'</f><v>'+v.v+'</v></c>';if(typeof v==='number')return'<c'+a+'><v>'+v+'</v></c>';return'<c'+a+' t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'}).join('')+'</row>').join('');
+  return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"'+(sh.grid?'':' showGridLines="0"')+'>'+(sh.freeze?'<pane xSplit="1" ySplit="'+sh.freeze+'" topLeftCell="B'+(sh.freeze+1)+'" activePane="bottomRight" state="frozen"/>':'')+'</sheetView></sheetViews><cols>'+sh.cols.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows+'</sheetData>'+(sh.merge&&sh.merge.length?'<mergeCells count="'+sh.merge.length+'">'+sh.merge.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+'<printOptions horizontalCentered="1"/><pageMargins left="0.6" right="0.6" top="0.7" bottom="0.7" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="'+(sh.land?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="'+(sh.tall?0:1)+'"/>'+(sh.img?'<drawing r:id="rId1"/>':'')+'</worksheet>'});
+ const S0=st.map(k=>JSON.parse(k)),nf=['','0.00','d-mmm-yy','d-mmm'];
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="d\\-mmm\\-yy"/><numFmt numFmtId="167" formatCode="d\\-mmm"/></numFmts><fonts count="'+S0.length+'">'+S0.map(s=>'<font>'+(s.b?'<b/>':'')+'<sz val="'+(s.s||11)+'"/><color rgb="'+(s.x?'FFFFFFFF':'FF000000')+'"/><name val="Calibri"/></font>').join('')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF000000"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+S0.length+'">'+S0.map((s,i)=>'<xf numFmtId="'+(s.n?164+nf.indexOf(s.n):0)+'" fontId="'+i+'" fillId="'+(s.x?2:0)+'" borderId="'+(s.g?1:0)+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+(s.a||'left')+'" vertical="center"/></xf>').join('')+'</cellXfs></styleSheet>';
+ const px=sheets.findIndex(s=>s.img),pic=px<0?null:sheets[px].img;
+ const T='http://schemas.openxmlformats.org/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ return zip([['[Content_Types].xml',H+'<Types xmlns="'+T+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'+(pic?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'')+'<Override PartName="/xl/workbook.xml" ContentType="'+ct+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+ct+'styles+xml"/>'+ws.map((w,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+ct+'worksheet+xml"/>').join('')+'</Types>'],
+  ['_rels/.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml',H+'<workbook xmlns="'+T+'spreadsheetml/2006/main" xmlns:r="'+T+'officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+X(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
+  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships">'+ws.map((w,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+T+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(ws.length+1)+'" Type="'+T+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml',styles]].concat(ws.map((w,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',w]),pic?[
+  ['xl/worksheets/_rels/sheet'+(px+1)+'.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>'],
+  ['xl/drawings/_rels/drawing1.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>'],
+  ['xl/drawings/drawing1.xml',H+'<xdr:wsDr xmlns:xdr="'+T+'drawingml/2006/spreadsheetDrawing" xmlns:a="'+T+'drawingml/2006/main"><xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>'+Math.round(Math.max(0,(586-pic.w)/2-96)*9525)+'</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>'+Math.round((80-pic.h)/2*9525)+'</xdr:rowOff></xdr:from><xdr:ext cx="'+pic.w*9525+'" cy="'+pic.h*9525+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="'+T+'officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+pic.w*9525+'" cy="'+pic.h*9525+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>'],
+  ['xl/media/image1.png',Uint8Array.from(atob(pic.src.split(',')[1]),c=>c.charCodeAt(0))]]:[]))}
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const F=(b,s)=>(b?'bold ':'')+s+'px Arial,Helvetica,sans-serif';
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.textBaseline='middle';return[c,x]};
+/* small PDF writer: one JPEG picture on each A4 page */
+function pdfOf(cs){const te=new TextEncoder(),parts=[],at=[0];let len=0;const add=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length},obj=(n,f)=>{at[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
+ add('%PDF-1.4\n');obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add('<</Type/Pages/Count '+cs.length+'/Kids['+cs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+ cs.forEach((c,i)=>{const n=3+i*3,L=c.width>c.height,W=L?842:595,H=L?595:842,b=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);const s='q '+W+' 0 0 '+H+' 0 0 cm /P Do Q';
+  obj(n,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</P '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>'));obj(n+1,()=>add('<</Length '+s.length+'>>stream\n'+s+'\nendstream'));
+  obj(n+2,()=>{add('<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+u.length+'>>stream\n');add(u);add('\nendstream')})});
+ const x=len,N=at.length;add('xref\n0 '+N+'\n0000000000 65535 f \n'+at.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+N+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+let READY=null;
+/* the person chooses a photo, seen directly in the chat, or a PDF */
+function askKind(wide){return new Promise(ok=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Send as</h2>'+(wide?'<button class="go" data-v="pdf">PDF<small>Best for this wide table</small></button><button data-v="pic">Photo<small>Small text: zoom in to read</small></button>':'<button class="go" data-v="pic">Photo<small>Seen directly in the chat</small></button><button data-v="pdf">PDF<small>Best for printing</small></button>')+'<button data-v="">Cancel</button>';
+ let v='';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v;d.close()});d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal()})}
+const jpg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('The picture could not be made.')),'image/jpeg',.93));
+async function sendFile(name,cs,el,wide){const say=x=>{if($(el))$(el).textContent=x},base=name.replace(/[^\p{L}\d ._-]/gu,'').trim();let k,fs;
+ if(READY&&READY.base===base&&Date.now()-READY.at<6e4){({k,fs}=READY);READY=null}
+ else{READY=null;k=await askKind(wide);if(!k){say('Not sent.');return}
+  const c=await cs(k==='pic');fs=k==='pic'?await Promise.all(c.map(async(p,i)=>new File([await jpg(p)],base+(c.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'}))):[new File([pdfOf(c)],base+'.pdf',{type:'application/pdf'})]}
+ const many=fs.length>1,what=k==='pic'?(many?fs.length+' photos':'photo'):'PDF';
+ if(navigator.canShare&&navigator.canShare({files:fs})){
+  try{say('Choose WhatsApp, then the chat or group.');await navigator.share(k==='pic'?{files:fs}:{files:fs,title:name});say('Handed over to the app you chose.');return}
+  catch(e){if(e.name==='AbortError'){say('Not sent.');return}if(e.name==='NotAllowedError'){READY={base,k,fs,at:Date.now()};say('The '+what+(many?' are':' is')+' ready. Tap the button once more to send.');return}}}
+ for(const f of fs){dl(f.name,f);if(many)await new Promise(r=>setTimeout(r,400))}say('This device cannot pass the file to WhatsApp directly. The '+what+(many?' are':' is')+' downloaded: attach '+(many?'them':'it')+' in WhatsApp.')}
+const PW=1620,rr=(x,X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
+const tx=(x,s,X,Y,z,b,c,a)=>{x.font=F(b,z);x.fillStyle=c||'#0b1f3a';x.textAlign=a||'left';x.fillText(s,X,Y)};
+const fit=(x,s,w,z,b)=>{s=String(s);x.font=F(b,z);if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
+async function pStart(H,t,s){const[c,x]=cv(PW,H);x.fillStyle='#f3f5f9';x.fillRect(0,0,PW,H);x.fillStyle='#0b1f3a';x.fillRect(0,0,PW,250);let X=72;
+ try{const im=new Image();im.src='depotmate-512.png';await im.decode();rr(x,72,52,146,146,34,'#d9a92f');x.save();x.beginPath();x.roundRect(77,57,136,136,30);x.clip();x.drawImage(im,77,57,136,136);x.restore();X=258}catch(e){}
+ tx(x,t,X,98,68,1,'#fff');tx(x,fit(x,s,PW-X-60,42,1),X,170,42,1,'#e9c25a');const K=['#d9a92f','#1b7f4b','#111','#b3261e'];for(let i=0,k=0;i<PW;i+=39,k++){x.fillStyle=K[k%4];x.fillRect(i,250,39,21)}return[c,x]}
+function pTiles(x,y,L){const w=(PW-144-81)/4;L.forEach(([v,l],i)=>{const X=72+i*(w+27);rr(x,X,y,w,180,27,'#d9a92f');rr(x,X,y+9,w,171,24,'#fff');let z=64;x.font=F(1,z);while(x.measureText(v).width>w-56&&z>30)x.font=F(1,--z);tx(x,v,X+30,y+72,z,1);let q=31;x.font=F(0,q);while(x.measureText(l).width>w-50&&q>20)x.font=F(0,--q);tx(x,l,X+30,y+134,q,0,'#465672')})}
+const pFoot=(x,H)=>{tx(x,'DepotMate · Created by Alswell Kwesi Agodzo',72,H-42,28,0,'#56657f');tx(x,'Sent '+dmy(DM.cal())+' '+DM.hm(Date.now()),PW-72,H-42,28,0,'#56657f','right')};
+async function pVanPage(o){const R=o.R,all=o.V,V=all.filter(x=>x.s!=='none'),d='–',rh=62,H=310+180+45+330+45+130+Math.max(1,V.length)*rh+110;
+ const[c,x]=await pStart(H,'Poultry vehicle report','Abu Dhabi · '+dmy(o.day)+(R.sec?' · Security: '+R.sec:''));let y=310;
+ const O=V.map(v=>v.v.out).filter(Boolean),A=V.filter(v=>/^\d/.test(v.r)&&v.v.ls&&v.v.lf).map(v=>DM.min(v.v.ls,v.v.lf));
+ pTiles(x,y,[[V.length+' / '+all.length,'Vans loaded'],[O.length?DM.hm(Math.min(...O)):d,'First van out'],[O.length?DM.hm(Math.max(...O)):d,'Last van out'],[A.length?Math.round(A.reduce((a,b)=>a+b,0)/A.length)+' min':d,'Average loading']]);y+=225;
+ rr(x,72,y,PW-144,330,27,'#fff');tx(x,'Reefer '+(R.no||''),114,y+56,45,1);const g=[['Arrival',DM.hm(R.arr)],['Offload start',DM.hm(R.os)],['Offload finish',DM.hm(R.of)],['Exit',DM.hm(R.exit)],['Arrival temp',R.temp==null?'':DM.signed(R.temp)+' °C'],['Offload took',DM.dur(DM.min(R.os,R.of))],['Arrival seal',R.seal],['Exit seal',R.xseal]];
+ g.forEach(([l,v],i)=>{const X=114+(i%4)*345,Y=y+118+Math.floor(i/4)*106;tx(x,l,X,Y,30,0,'#465672');tx(x,fit(x,v||d,330,42,1),X,Y+44,42,1)});y+=375;
+ const W=[150,150,346,130,130,105,130,130,110,95],XX=W.reduce((a,w)=>(a.push(a[a.length-1]+w),a),[72]),hd='#0b1f3a';
+ rr(x,72,y,PW-144,130+Math.max(1,V.length)*rh,27,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(72,y,PW-144,130+Math.max(1,V.length)*rh,27):x.rect(72,y,PW-144,130+Math.max(1,V.length)*rh);x.clip();x.fillStyle=hd;x.fillRect(72,y,PW-144,130);
+ ['Route','Fleet','Salesman'].forEach((t,i)=>tx(x,t,XX[i]+18,y+66,30,1,'#fff'));[['Loading',3,3],['Temp °C',6,2],['Gate',8,2]].forEach(([t,i,n])=>{tx(x,t,(XX[i]+XX[i+n])/2,y+36,30,1,'#fff','center');x.fillStyle='#51617d';x.fillRect(XX[i]+12,y+64,XX[i+n]-XX[i]-24,2)});
+ ['Start','Finish','Min','Start','Finish','Out','In'].forEach((t,i)=>tx(x,t,(XX[i+3]+XX[i+4])/2,y+98,29,1,'#fff','center'));y+=130;
+ if(!V.length)tx(x,'No vans recorded yet',PW/2,y+rh/2,34,0,'#465672','center');
+ V.forEach((o,i)=>{const v=o.v,Y=y+i*rh;x.fillStyle=i%2?'#f6f8fb':'#fff';x.fillRect(72,Y,PW-144,rh);x.fillStyle='#dde3ec';x.fillRect(72,Y+rh-2,PW-144,2);const m=Y+rh/2;tx(x,fit(x,o.r,130,37,1),XX[0]+18,m,37,1);tx(x,fit(x,o.fleet||d,130,36,0),XX[1]+18,m,36,0);tx(x,fit(x,o.name||d,322,36,0),XX[2]+18,m,36,0);
+  [DM.hm(v.ls),DM.hm(v.lf),DM.min(v.ls,v.lf),DM.signed(v.ts),DM.signed(v.tf),DM.hm(v.out),DM.hm(v.in)].forEach((s,k)=>tx(x,s===''?d:String(s),(XX[k+3]+XX[k+4])/2,m,36,k===2,null,'center'))});x.restore();pFoot(x,H);return c}
+/* the same picture on one A4 page */
+function pA4(p){const[c,x]=cv(1654,2339),k=Math.min(1534/p.width,2219/p.height);x.imageSmoothingQuality='high';x.drawImage(p,(1654-p.width*k)/2,60,p.width*k,p.height*k);return c}
+/* vehicle report as an Excel sheet */
+function pVanSheet(q){const B={b:1,x:1,a:'center',g:1},G={g:1},C={g:1,a:'center'},R=q.R,V=q.V.filter(x=>x.s!=='none'),T=t=>DM.hm(t),n=v=>v==null?'':v,ti={b:1,s:14},l=(a,v)=>[[a,{g:1,b:1}],[n(v),G]];
+ const van=[[['Poultry vehicle report',ti]],[['Abu Dhabi · '+dmy(q.day),{b:1}]],[],l('Reefer no.',R.no).concat(l('Arrival',T(R.arr)),l('Offload start',T(R.os)),l('Offload finish',T(R.of)),l('Exit',T(R.exit))),l('Arrival temp',R.temp).concat(l('Read by',R.tempBy),l('Arrival seal',R.seal),l('Exit seal',R.xseal),l('Security',R.sec)),[],
+  ['Route','Fleet no.','Salesman','Staff no.','Loading start','Loading finish','Minutes','Start temp','Read by','Finish temp','Read by','Out','In'].map(h=>[h,B])].concat(V.map(o=>{const v=o.v;return[o.r,o.fleet,o.name,o.staff,T(v.ls),T(v.lf),DM.min(v.ls,v.lf),n(v.ts),n(v.tsb),n(v.tf),n(v.tfb),T(v.out),T(v.in)].map((z,i)=>[z,i===2?G:C])}));
+ return{name:'Vehicle report',cols:[13,12,20,14,14,14,14,12,16,14,16,9,9],rows:van,grid:1,land:1}}
+/* what is still missing in the vehicle report */
+function pVanMiss(R,V){const m=[],list=(a,t)=>{if(a.length)m.push(t+': '+a.map(x=>x.r).join(', '))};
+ if(!R.arr)m.push('Reefer arrival time');if(!R.os||!R.of)m.push('Offloading start or finish');if(!R.exit)m.push('Reefer exit time');if(R.temp==null)m.push('Reefer arrival temperature');if(!R.no)m.push('Reefer number');if(!R.seal||!R.xseal)m.push('Reefer seal numbers');
+ list(V.filter(x=>x.s==='none'),'Not loaded');list(V.filter(x=>x.s!=='none'&&(!x.v.ls||!x.v.lf)),'Loading time missing');list(V.filter(x=>x.s!=='none'&&(x.v.ts==null||x.v.lf&&x.v.tf==null)),'Temperature missing');list(V.filter(x=>x.s!=='none'&&!x.v.out),'Not out yet');return m}
+
+/* offline support for every home screen */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
 <script>
 /* ================= POULTRY: shared part, loading bay page and gate page =================
    Buttons send "this was tapped now". The team sheet's own clock sets the time, so a wrong phone clock or a late signal cannot spoil it. */
@@ -377,13 +494,25 @@ const DM=(()=>{
  /* ---------- the two outside pages ---------- */
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
  const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync'),h=new URLSearchParams(location.hash.slice(1));
- const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" alt="" width="44" height="44" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:26px;line-height:1">DepotMate</b><div style="font-size:14px;font-weight:700">'+t+'</div></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>'};
+ const APP=window.DMAPP,LOGO=APP==='main'?'depotmate-192.png':'sector-'+APP+'-192.png',toMain=()=>location.href='./';
+ const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px 16px 12px;padding-top:max(16px,env(safe-area-inset-top))"><div style="max-width:760px;margin:auto"><div style="display:flex;align-items:center;gap:12px"><img src="'+LOGO+'" alt="" width="46" height="46" style="border-radius:12px;border:2px solid var(--y)"><div><b style="font-size:26px;line-height:1">DepotMate</b><div style="font-size:15px;font-weight:700">'+t+'</div></div></div><div id="bar" style="margin-top:12px;padding:0"><button type="button" class="hb" id="xMain">'+ico('main')+'Main screen</button><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b id="barT"></b></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">'+'DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';bar('');$('xMain').onclick=toMain};
+ const bar=t=>{$('bar').hidden=APP==='main';$('xMain').hidden=!!t;$('xHome').hidden=!t;$('barT').textContent=t||''};
+ /* the loading a salesman has open now */
+ const openLoad=()=>{const b=rd('dmBay')||{},v=b.cd===cal()&&b.r?((b.d||{})[b.cd]||{})['V:'+b.r]:null;return state(v)==='load'?'Loading '+esc(b.r):''};
+ function mainPage(){frame('Main screen','mm');$('mm').innerHTML=deptGrid({sales:openLoad()});$('mm').querySelectorAll('[data-dept]').forEach(x=>x.onclick=()=>location.href='?app='+x.dataset.dept)}
+ const need=(t,p)=>card('<div style="text-align:center"><img src="'+LOGO+'" alt="" width="84" height="84" style="border-radius:22px"></div><h2 style="margin:12px 0 8px">'+t+'</h2><p class="note" style="margin:0">'+p+'</p>');
  const caller=(P,extra)=>async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+P.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...extra(),...b})})).json()}catch(x){throw Error('No connection')}if(!r.ok){const x=Error(r.error||'Sheet error');x.server=true;throw x}return r};
  const card=x=>'<div class="card">'+x+'</div>';
 
+ /* the team sheet's address, whichever code this phone scanned first */
+ const scriptId=()=>(rd('tallySales')||{}).id||(rd('dmBay')||{}).id||((main&&main.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1]||'';
+ function salesHome(){frame('Sales','hm');const b=rd('dmBay')||{},n=rd('tallySales')||{},v=b.cd===cal()&&b.r?((b.d||{})[b.cd]||{})['V:'+b.r]:null,st=state(v),t=(id,i,c,l,s,x)=>'<button type="button" class="tile" id="'+id+'">'+tileIn(i,c,l,s,x)+'</button>';
+  $('hm').innerHTML='<h2 class="s" style="margin-top:0">What do you want to do?</h2><div class="homeg" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+t('sN','near','#0f6e7a','Near-expiry count','After reconciliation')+t('sB','load','#a3214f','Poultry loading',st==='load'?'Route '+esc(b.r)+' since '+hm(v.ls):st==='ready'||st==='out'?'Route '+esc(b.r)+' loaded':'At the loading bay',st==='load'?'!':'')+'</div><p class="note">Scan the code that the stock controller shows you, or tap a picture and type it.</p>';
+  $('sN').onclick=()=>location.href='?go=near';$('sB').onclick=()=>location.href='?go=bay'}
  function bay(){
-  let P=rd('dmBay')||{};if(h.get('b')){const c=h.get('c')||'';if(P.id!==h.get('b')||P.cd!==cal())P={id:h.get('b'),q:P.id===h.get('b')?P.q:[]};P.code=c;P.cd=cal();history.replaceState(null,'',location.pathname)}
-  const save=()=>wr('dmBay',P);save();frame('Poultry loading bay','bm');const M=()=>$('bm');let msg='';
+  let P=rd('dmBay')||{};if(h.get('b')){const c=h.get('c')||'';if(P.id!==h.get('b')||P.cd!==cal())P={id:h.get('b'),q:P.id===h.get('b')?P.q:[]};P.code=c;P.cd=cal();history.replaceState(null,'','?go=bay')}
+  if(!P.id)P.id=scriptId();if(P.cd!==cal())P.code='';
+  const save=()=>wr('dmBay',P);save();frame('Sales','bm');bar('Poultry loading');$('xHome').onclick=()=>location.href='?app=sales';const M=()=>$('bm');let msg='';
   const E=engine({store:P,save,ready:()=>!!P.code,call:caller(P,()=>({action:'poulBay',code:P.code,who:P.r?'Salesman '+P.r:'Salesman'})),changed:()=>draw(),error:m=>{msg=m;if(/code/i.test(m)&&!P.q.length)P.code='';save();draw()}});
   const draw=calm(M,()=>{const m=M(),day=P.cd,note=E.note();
    const top=(note?'<p class="warn">'+note+'</p>':'');
@@ -408,14 +537,20 @@ const DM=(()=>{
   setInterval(tick,1000);draw();E.pull(P.cd);setInterval(()=>{if(!document.hidden)E.pull(P.cd)},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)E.pull(P.cd)})}
 
  function gate(){
-  let P=rd('dmGate')||{};if(h.get('g')){if(P.id!==h.get('g'))P={id:h.get('g')};P.key=h.get('k')||'';history.replaceState(null,'',location.pathname)}
-  const save=()=>wr('dmGate',P);save();frame('Poultry · Security gate','gm');const M=()=>$('gm');let msg='',tab='out',day=cal(),pick=false,open='';
+  let P=rd('dmGate')||{};if(h.get('g')){if(P.id!==h.get('g'))P={id:h.get('g'),sec:P.sec};P.key=h.get('k')||'';history.replaceState(null,'','?app=security')}
+  const save=()=>{if(!team)wr('dmGate',P)};if(team)try{localStorage.removeItem('dmGate')}catch(e){}save();frame('Security','gm');const M=()=>$('gm');let msg='',tab='home',pushed=false,day=cal(),pick=false,open='';
   const E=engine({store:P,save,ready:()=>!!P.key,call:caller(P,()=>({action:'poulGate',key:P.key,who:P.sec?'Security: '+P.sec:'Security'})),changed:()=>draw(),error:m=>{msg=m;draw()}});
-  const undo=t=>t&&E.now()-t<15*6e4;
+  const undo=t=>t&&E.now()-t<15*6e4,NM={out:'Vans going out',in:'Vans coming in',reefer:'Reefer',rep:'Vehicle report'};
+  const open_=t=>{if(t!=='home'&&tab==='home'&&!pushed){history.pushState({dm:1},'');pushed=true}tab=t;open='';msg='';press=0;draw();scrollTo(0,0)};
+  addEventListener('popstate',()=>{if(pushed){pushed=false;open_('home')}});$('xHome').onclick=()=>{if(pushed)history.back();else open_('home')};
   const draw=calm(M,()=>{const m=M(),note=E.note(),R=E.get(day,'REEFER')||{},V=P.vans.map(v=>{const x=E.get(day,'V:'+v.r)||{};return{r:v.r,name:x.name||v.name||'',fleet:x.fleet||v.fleet||'',v:x,s:state(x)}});
+   bar(P.sec?NM[tab]:'');
    if(!P.sec){m.innerHTML=card('<h2 style="margin:0 0 10px">Security on duty</h2><label>Your name<input id="gN" maxlength="30" autocomplete="off"></label><button class="go" id="gG" style="margin-top:14px">Start</button>');$('gG').onclick=()=>{const n=$('gN').value.trim();if(n.length<2)return;$('gN').blur();P.sec=n;save();press=0;draw()};return}
    const T=cal(),n=s=>V.filter(x=>x.s===s).length,rank={ready:0,load:1,none:2};
    let b='';
+   if(tab==='home'){const t=(id,i,c,l,s,x)=>'<button type="button" class="tile" data-tab="'+id+'">'+tileIn(i,c,l,s,x)+'</button>';
+    b='<div class="homeg" style="margin:6px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))">'+t('reefer','reefer','#1c4e80','Reefer',R.exit?'Left '+hm(R.exit):R.arr?'Here since '+hm(R.arr):'Not here yet')+t('out','out','#b4530f','Vans going out',n('ready')+' ready',n('ready')||'')+t('in','in','#1e6b3a','Vans coming in',n('out')+' on the road')+t('rep','doc','#a3214f','Vehicle report','Send or download')+'</div>'}
+   if(tab==='rep'){const ms=pVanMiss(R,V);b='<p class="note">Poultry vehicles for '+dmy(day)+': reefer, loading, temperatures and gate times.</p>'+(ms.length?'<div class="warn">Still missing:<br>• '+ms.map(esc).join('<br>• ')+'</div>':'<p class="good">Everything is complete.</p>')+'<button type="button" class="go" id="gSend">Send photo or PDF</button><div class="btns"><button type="button" id="gXls">Download Excel</button></div>'}
    if(tab==='out'){const L=V.filter(x=>x.s in rank).sort((a,c)=>rank[a.s]-rank[c.s]);const done=V.filter(x=>x.s==='out'&&undo(x.v.out)).sort((a,c)=>c.v.out-a.v.out);
     b=(done.length?done.map(x=>'<div class="vr ok"><div><b>'+esc(x.r)+'</b><span>Out '+hm(x.v.out)+' ✓</span></div><button type="button" class="lk" data-u="out" data-r="'+esc(x.r)+'">Undo</button></div>').join(''):'')+
      (L.length?L.map(x=>'<div class="vr"><div data-o="'+esc(x.r)+'"><b>'+esc(x.r)+'</b><span>'+esc([x.name,x.fleet].filter(Boolean).join(' · '))+'</span><span class="s '+x.s+'">'+({ready:'Loaded '+hm(x.v.lf),load:'Loading since '+hm(x.v.ls),none:'Not started'})[x.s]+'</span></div><button type="button" class="bt'+(x.s==='ready'?' on':'')+'" data-t="out" data-r="'+esc(x.r)+'">OUT now</button></div>'+(open===x.r?'<div class="vt" data-r="'+esc(x.r)+'">'+temp('ts','tsb','Start temperature',x.v,'Security')+temp('tf','tfb','Finish temperature',x.v,'Security')+'</div>':'')).join('')+'<p class="note">Tap a route number to enter its temperatures.</p>':'<p class="good">All vans are out.</p>')}
@@ -427,10 +562,12 @@ const DM=(()=>{
      f('no','Reefer no.','autocapitalize="characters"')+'<div style="margin-top:12px">'+temp('temp','tempBy','Arrival temperature',R,'Security')+'</div>'+f('seal','Arrival seal')+f('xseal','Exit seal')+
      (R.exit?'<p class="good" style="margin-top:16px">Reefer left '+hm(R.exit)+' ✓ '+(undo(R.exit)?'<button type="button" class="lk" data-u="exit">Undo</button>':'')+'</p>':'<button type="button" class="bg rd" data-t="exit" style="margin-top:16px"'+(R.arr?'':' disabled')+'>REEFER LEAVING</button>')}
    m.innerHTML=(note?'<p class="warn">'+note+'</p>':'')+'<div class="vh"><p class="note" style="margin:0">Sales date <b>'+dmy(day)+'</b> <button type="button" class="lk" id="gD">Change</button></p><p class="note" style="margin:0">'+esc(P.sec)+' <button type="button" class="lk" id="gW">Change</button></p></div>'+(pick?'<div class="seg" style="margin-top:10px">'+[-1,0,1].map(i=>'<button type="button" data-d="'+shift(T,i)+'" aria-pressed="'+(shift(T,i)===day)+'">'+['Yesterday','Today','Tomorrow'][i+1]+'</button>').join('')+'</div>':'')+(day!==T?'<p class="warn" style="margin-top:10px">You are working on '+dmy(day)+', not today.</p>':'')+
-    '<div class="seg" style="margin-top:12px">'+[['out','Going out',n('ready')+' ready'],['in','Coming in',n('out')+' on the road'],['reefer','Reefer',R.exit?'Left':R.arr?'Here':'Not here']].map(x=>'<button type="button" data-tab="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'</div>'+card(b+'<div class="msg" id="gM">'+esc(msg)+'</div>');
+    '<div style="height:12px"></div>'+card(b+'<div class="msg" id="gM">'+esc(msg)+'</div>');
    const say=x=>{msg=x;$('gM').textContent=x},go=()=>{press=0;msg='';draw()};
    $('gD').onclick=()=>{pick=!pick;go()};$('gW').onclick=()=>{P.sec='';save();go()};if($('gT'))$('gT').onclick=()=>{day=shift(T,1);E.pull(day);go()};
-   m.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{day=x.dataset.d;pick=false;E.pull(day);go()});m.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{tab=x.dataset.tab;open='';go()});m.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{open=open===x.dataset.o?'':x.dataset.o;go()});
+   m.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{day=x.dataset.d;pick=false;E.pull(day);go()});m.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>open_(x.dataset.tab));
+   const ctx={day,R,V:V.map(x=>({...x}))};if($('gSend'))$('gSend').onclick=()=>{if((pVanMiss(R,V).length||P.q.length||E.state==='off')&&!confirm((E.state==='off'?'There is no connection, so entries from other phones may be missing. ':'')+'The report is not complete yet. Send it anyway?'))return;sendFile('Poultry vehicle report '+dmy(day),async pic=>{const c=await pVanPage(ctx);return[pic?c:pA4(c)]},'gM')};
+   if($('gXls'))$('gXls').onclick=()=>{dl('Poultry vehicle report '+dmy(day)+'.xlsx',xlsx([pVanSheet(ctx)]));say('Excel downloaded.')};m.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{open=open===x.dataset.o?'':x.dataset.o;go()});
    m.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{const r=x.dataset.r,y=r&&V.find(z=>z.r===r);if(x.dataset.t==='out'&&y.s!=='ready'&&!confirm('Route '+r+(y.s==='load'?' has not tapped Finish loading.':' has no loading record.')+' Is the van really leaving?'))return;
     if(x.dataset.t==='exit'&&!R.of&&!confirm('Offloading is not finished in the app. Is the reefer really leaving?'))return;
     press=0;msg='';E.put(day,r?'V:'+r:'REEFER',r?{}:{sec:P.sec},[x.dataset.t])});
@@ -441,10 +578,15 @@ const DM=(()=>{
 
  const b0=rd('dmBay'),g0=rd('dmGate');
  addEventListener('hashchange',()=>{if(/^#[bg]=/.test(location.hash))location.reload()});
- if(h.get('b')){window.TALLYSALES=true;bay()}else if(h.get('g')){window.TALLYSALES=true;gate()}
- else if(!team&&!h.get('s')&&g0&&g0.key){window.TALLYSALES=true;gate()}
- else if(!team&&!h.get('s')&&b0&&b0.code&&b0.cd===cal()){window.TALLYSALES=true;bay()}
- return{engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
+ const go=new URLSearchParams(location.search).get('go');
+ if(h.get('b')||(APP==='sales'&&go==='bay'&&!h.get('s'))){window.TALLYSALES=true;bay()}
+ else if(APP==='security'&&(h.get('g')||(g0&&g0.key))){window.TALLYSALES=true;gate()}
+ else if(APP==='security'){window.TALLYSALES=true;frame('Security','gm');$('gm').innerHTML=need('This phone is not approved for Security','Ask the admin to show the Security code, then scan it with this phone\'s camera. It is needed only once.')}
+ else if(APP==='sales'&&!h.get('s')&&!scriptId()){window.TALLYSALES=true;frame('Sales','hm');$('hm').innerHTML=need('Scan the code first','Ask the stock controller to show today\'s code, then scan it with this phone\'s camera.')}
+ else if(APP==='sales'&&!h.get('s')&&go!=='near'){window.TALLYSALES=true;salesHome()}
+ else if(APP==='main'&&!team){window.TALLYSALES=true;mainPage()}
+ else window.DMSALES={id:scriptId(),go};
+ return{openLoad,engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
 </script>
 <script>
 /* ================= SALES ENTRY =================
@@ -455,16 +597,17 @@ const DM=(()=>{
  const K='tallySales',rd=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
  let st=rd(),main=null;try{main=JSON.parse(localStorage.getItem('crateRecon.app1')||'null')}catch(e){}
  const h=new URLSearchParams(location.hash.slice(1)),scan=h.get('s');
- if(!scan&&!(st.id&&!(main&&main.syncUrl)&&!new URL(location.href).searchParams.get('sync')))return;
+ if(!scan&&(window.DMAPP!=='sales'||!DMSALES.id))return;if(!st.id)st.id=DMSALES.id;
  window.TALLYSALES=true;
- if(scan){const c=h.get('c')||'';st.code=c;st.cd=new Date().toDateString();st.id=scan;history.replaceState(null,'',location.pathname)}
+ if(scan){const c=h.get('c')||'';st.code=c;st.cd=new Date().toDateString();st.id=scan;history.replaceState(null,'','?go=near')}
  if(st.cd!==new Date().toDateString())st.code='';
  wr(st);
  addEventListener('hashchange',()=>{if(/s=/.test(location.hash))location.reload()});
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i);
  const call=async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+st.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nearSales',code:st.code,...b})})).json()}catch(x){throw Error('No connection. Your count is kept on this phone. Try again when you have a signal.')}
   if(r.near!==1)throw Error('Sales entry is not ready on the team sheet yet. Tell the stock controller.');if(!r.ok)throw Error(r.error);return r};
- document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" onerror="this.onerror=null;this.src=&quot;tallyup-192.png&quot;" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div style="font-size:14px;font-weight:700">Near-expiry count · Sales</div></div></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
+ document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="sector-sales-192.png" alt="" width="46" height="46" style="border-radius:12px;border:2px solid var(--y)"><div><b style="font-size:26px;line-height:1">DepotMate</b><div style="font-size:15px;font-weight:700">Sales</div></div></div><div id="bar" style="max-width:760px;margin:12px auto 0;padding:0"><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b>Near-expiry count</b></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
+ $('xHome').onclick=()=>location.href='?app=sales';
  const M=$('sm'),fail=x=>{$('sMsg').textContent=x.message;const g=$('sGo');if(g){g.disabled=false;g.textContent=g.dataset.t}},busy=()=>{const g=$('sGo');g.dataset.t=g.textContent;g.disabled=true;g.textContent='Please wait…';$('sMsg').textContent=''};
  function first(msg){
   M.innerHTML='<div class="card"><h2 style="margin:0 0 12px;font-size:24px">Start your count</h2>'+(st.code?'<p class="good">Code received ✓</p>':'<label>Today\'s code (ask the stock controller)<input id="sCode" inputmode="numeric" autocomplete="off" maxlength="4" value=""></label>')+
@@ -569,6 +712,7 @@ async function pull(){
  status();
 }
 function redraw(){
+ if(page==='home')drawHome();
  drawWho();$('salesBtn').hidden=!NC().sk;
  if(!$('v-today').hidden)drawToday();
  if(!$('v-outer').hidden){if(OS.m==='report')drawOuter();else if(OS.m==='recon')oRecPend()}
@@ -577,7 +721,6 @@ function redraw(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 addEventListener('online',()=>{offline=false;status();pull()});
 addEventListener('offline',()=>{offline=true;status()});
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)pull()},60000);
 
 /* ---------- outer area tab ---------- */
@@ -621,8 +764,31 @@ function oIssuePend(){const el=$('oIPend');if(!el)return;const d=$('iDate').valu
 
 /* ---------- tabs ---------- */
 const tabs=['recon','issue','near','poul','today','hist','outer','rep','setup'];
-function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='poul')showPoul();if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
-tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
+const NAMES={recon:'Recon',issue:'Issue',near:'Near expiry',poul:'Poultry',today:'Today',hist:'History',outer:'Outer area',rep:'Reports',setup:'Setup'},TICO={outer:'outer',poul:'poul'};
+let page='home',pushed=false;
+/* the phone's own Back button returns to the home screen */
+function show(t){if(t!=='home'&&page==='home'&&!pushed){try{history.pushState({dm:1},'');pushed=true}catch(e){}}
+ page=t;tabs.forEach(x=>$('v-'+x).hidden=x!==t);$('v-home').hidden=t!=='home';$('goMain').hidden=t!=='home';$('goHome').hidden=t==='home';$('barT').textContent=NAMES[t]||'';if(t==='home')drawHome();homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='poul')showPoul();if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
+function goHome(){if(pushed)history.back();else{show('home');scrollTo(0,0)}}
+/* main screen <- logistics home <- page: Back goes one step each time */
+let inDept=false;
+function mainS(){$('mainS').hidden=false;$('mainS').scrollTop=0;$('mainB').innerHTML=deptGrid({logistics:S.queue.length+nStore().q.length+PE.s.q.length?'Waiting to send':'',sales:DM.openLoad()},signedIn()?{logistics:'Signed in: '+esc(staffName(S.session.no)||S.session.no)}:null)+(signedIn()?'<div style="text-align:center"><button type="button" id="mainOut">Sign out</button></div>':'');
+ if($('mainOut'))$('mainOut').onclick=()=>{lockNow('');mainS()};
+ $('mainB').querySelectorAll('[data-dept]').forEach(b=>b.onclick=()=>{const d=b.dataset.dept;
+  if(d==='logistics'){try{history.pushState({dm:2},'');inDept=true}catch(e){}$('mainS').hidden=true;checkLock();show('home');return}
+  if(d==='sales'){location.href='?app=sales';return}
+  if(!pOn()){$('mainMsg').textContent='Security is not turned on yet. An admin turns on Poultry in Setup first.';return}
+  askPin('This is a Logistics phone. Only an admin can open Security here.',()=>showGate())})}
+const toMain=()=>{if(pushed){pushed=false;inDept=false;history.go(-2);show('home');mainS()}else if(inDept)history.back();else mainS()};
+addEventListener('popstate',()=>{if(pushed){pushed=false;show('home');scrollTo(0,0)}else if(inDept||$('mainS').hidden){inDept=false;mainS()}});
+$('goMain').innerHTML=ico('main')+'Main screen';$('goMain').onclick=toMain;$('lkMain').onclick=toMain;
+$('goHome').innerHTML=ico('home')+'Home';$('goHome').onclick=goHome;
+function drawHome(){const D=nRoutes(),done=D.filter(r=>isDone(r.r)).length,O=uniq().filter(r=>r.area),od=O.filter(r=>isDone(r.r)).length,wait=nWait(S.day).length,sub={recon:done+' of '+D.length+' done',outer:O.length?od+' of '+O.length+' done':'',near:wait?wait+' to count':''};
+ tabs.forEach(x=>{const b=$('t-'+x);b.innerHTML=tileIn(x,b.dataset.c,NAMES[x],sub[x]||'',x==='recon'&&S.cur&&!S.cur.end?'1 open':'')})}
+$('hSales').onclick=()=>{if(!signedIn()){checkLock();return}const n=!!NC().sk,p=pOn();pBox('<img src="sector-sales-192.png" alt="" width="84" height="84" style="border-radius:22px"><h2 style="margin:8px 0 0;font-size:24px">Sales</h2><p class="note">Show the code of the job he is doing now.</p>'+(n?'<button type="button" class="go y" id="hs1">Near-expiry code</button>':'')+(p?'<button type="button" class="go y" id="hs2" style="margin-top:12px">Loading bay code</button>':'')+(n||p?'':'<p class="note">Turn on Sales entry or Poultry in Setup first.</p>'));
+ if($('hs1'))$('hs1').onclick=()=>{$('poBox').hidden=true;showSales()};if($('hs2'))$('hs2').onclick=showBay;};
+$('hSec').onclick=()=>{if(!signedIn()){checkLock();return}if(!pOn()){pBox('<h2>Security</h2><p class="note">Turn on Poultry in Setup first. The Security home uses it.</p>');return}askPin('Needed to approve a phone for Security.',()=>showGate())};
+tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>{show(x);scrollTo(0,0)}));
 
 /* ---------- recon ---------- */
 /* ---------- personal sign-in with 30-minute idle lock ---------- */
@@ -676,7 +842,7 @@ $('cpGo').onclick=async()=>{
 };
 $('lkNo').value=S.session?S.session.no:'';
 $('staffNo').value=S.staffNo||'';
-function drawWho(){const v=$('staffNo').value,n=staffName(v);$('who').textContent=v?(n?'Reconciled by: '+n:'Staff number not found. Add it under Setup.'):'';$('sub').textContent='Crate and pallet reconciliation · '+S.day}
+function drawWho(){const v=$('staffNo').value,n=staffName(v);$('who').textContent=v?(n?'Reconciled by: '+n:'Staff number not found. Add it under Setup.'):'';$('sub').textContent='Logistics · '+dmy(S.day)}
 
 drawWho();
 $('openBtn').addEventListener('click',()=>{
@@ -753,7 +919,6 @@ const ordIx=r=>{const i=S.setup.routes.findIndex(x=>x.r===String(r));return i<0?
 /* queue timing sheet: Sr. No, Route, Parked on ramp (start), Removed from ramp (finish), Recon time, Remarks */
 const hmm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const tod=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
-const dmy=day=>{const d=new Date(day+'T12:00:00');return String(d.getDate()).padStart(2,'0')+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+'-'+d.getFullYear()};
 function queueTSV(rs,day){
  const done=rs.filter(x=>x.c.start&&x.c.end);
  const L=done.map((x,i)=>{const R=route(x.c.r)||{};const full=x.c.full!=null?x.c.full:R.full;return[i+1,x.c.r,hm(x.c.start),hm(x.c.end),hmm(mins(x.c.start,x.c.end)),full?'100%':''].join('\t')});
@@ -1225,34 +1390,6 @@ function drawNCrates(loaded){
 }
 
 /* ----- small Excel writer: real .xlsx with formulas, works offline ----- */
-const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-function zip(files){const te=new TextEncoder(),out=[],cd=[];let off=0;const u=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push((n>>>(8*i))&255);return a};
- files.forEach(([name,txt])=>{const nb=te.encode(name),d=typeof txt==='string'?te.encode(txt):txt;let c=0xFFFFFFFF;for(const x of d)c=CRCT[(c^x)&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
-  const h=[...u(20,2),...u(0x800,2),...u(0,2),...u(0,2),...u(0x21,2),...u(c,4),...u(d.length,4),...u(d.length,4),...u(nb.length,2),...u(0,2)];
-  out.push(new Uint8Array([0x50,0x4B,3,4,...h]),nb,d);cd.push(new Uint8Array([0x50,0x4B,1,2,...u(20,2),...h,...u(0,2),...u(0,2),...u(0,2),...u(0,4),...u(off,4)]),nb);off+=30+nb.length+d.length});
- const cs=cd.reduce((a,x)=>a+x.length,0);return new Blob([...out,...cd,new Uint8Array([0x50,0x4B,5,6,0,0,0,0,...u(files.length,2),...u(files.length,2),...u(cs,4),...u(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
-const colL=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
-const xlDate=d=>Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(1899,11,30))/864e5);
-/* a cell is [value, style] or [{f:'SUM(..)',v:cached}, style]; style: b bold, x black fill, g border, a align, n number format, s size */
-function xlsx(sheets){
- const X=s=>esc(String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')),st=['{}'],id=s=>{const k=JSON.stringify(s||{});let i=st.indexOf(k);if(i<0)i=st.push(k)-1;return i};
- const ws=sheets.map(sh=>{const rows=sh.rows.map((r,ri)=>'<row r="'+(ri+1)+'"'+((sh.h||{})[ri]?' ht="'+sh.h[ri]+'" customHeight="1"':'')+'>'+r.map((c,ci)=>{if(!c)return'';const[v,s]=c,a=' r="'+colL(ci)+(ri+1)+'" s="'+id(s)+'"';
-   if(v===''||v==null)return'<c'+a+'/>';if(typeof v==='object')return'<c'+a+'><f>'+X(v.f)+'</f><v>'+v.v+'</v></c>';if(typeof v==='number')return'<c'+a+'><v>'+v+'</v></c>';return'<c'+a+' t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'}).join('')+'</row>').join('');
-  return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"'+(sh.grid?'':' showGridLines="0"')+'>'+(sh.freeze?'<pane xSplit="1" ySplit="'+sh.freeze+'" topLeftCell="B'+(sh.freeze+1)+'" activePane="bottomRight" state="frozen"/>':'')+'</sheetView></sheetViews><cols>'+sh.cols.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows+'</sheetData>'+(sh.merge&&sh.merge.length?'<mergeCells count="'+sh.merge.length+'">'+sh.merge.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+'<printOptions horizontalCentered="1"/><pageMargins left="0.6" right="0.6" top="0.7" bottom="0.7" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="'+(sh.land?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="'+(sh.tall?0:1)+'"/>'+(sh.img?'<drawing r:id="rId1"/>':'')+'</worksheet>'});
- const S0=st.map(k=>JSON.parse(k)),nf=['','0.00','d-mmm-yy','d-mmm'];
- const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="d\\-mmm\\-yy"/><numFmt numFmtId="167" formatCode="d\\-mmm"/></numFmts><fonts count="'+S0.length+'">'+S0.map(s=>'<font>'+(s.b?'<b/>':'')+'<sz val="'+(s.s||11)+'"/><color rgb="'+(s.x?'FFFFFFFF':'FF000000')+'"/><name val="Calibri"/></font>').join('')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF000000"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+S0.length+'">'+S0.map((s,i)=>'<xf numFmtId="'+(s.n?164+nf.indexOf(s.n):0)+'" fontId="'+i+'" fillId="'+(s.x?2:0)+'" borderId="'+(s.g?1:0)+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+(s.a||'left')+'" vertical="center"/></xf>').join('')+'</cellXfs></styleSheet>';
- const px=sheets.findIndex(s=>s.img),pic=px<0?null:sheets[px].img;
- const T='http://schemas.openxmlformats.org/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
- return zip([['[Content_Types].xml',H+'<Types xmlns="'+T+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'+(pic?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'')+'<Override PartName="/xl/workbook.xml" ContentType="'+ct+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+ct+'styles+xml"/>'+ws.map((w,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+ct+'worksheet+xml"/>').join('')+'</Types>'],
-  ['_rels/.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-  ['xl/workbook.xml',H+'<workbook xmlns="'+T+'spreadsheetml/2006/main" xmlns:r="'+T+'officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+X(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
-  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships">'+ws.map((w,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+T+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(ws.length+1)+'" Type="'+T+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-  ['xl/styles.xml',styles]].concat(ws.map((w,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',w]),pic?[
-  ['xl/worksheets/_rels/sheet'+(px+1)+'.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>'],
-  ['xl/drawings/_rels/drawing1.xml.rels',H+'<Relationships xmlns="'+T+'package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>'],
-  ['xl/drawings/drawing1.xml',H+'<xdr:wsDr xmlns:xdr="'+T+'drawingml/2006/spreadsheetDrawing" xmlns:a="'+T+'drawingml/2006/main"><xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>'+Math.round(Math.max(0,(586-pic.w)/2-96)*9525)+'</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>'+Math.round((80-pic.h)/2*9525)+'</xdr:rowOff></xdr:from><xdr:ext cx="'+pic.w*9525+'" cy="'+pic.h*9525+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="'+T+'officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+pic.w*9525+'" cy="'+pic.h*9525+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>'],
-  ['xl/media/image1.png',Uint8Array.from(atob(pic.src.split(',')[1]),c=>c.charCodeAt(0))]]:[]))}
-function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 /* docket workbook: the Docket sheet reads its totals from the By route sheet by formula */
 function nBook(day){
  const L=nLines(day),recs=nRecs(day),c=NC(),cr=nGet(day,'CRATES')||{},ck=nChecked(day),B={b:1,x:1,a:'center',g:1},G={g:1},GR={g:1,a:'right'},GB={g:1,b:1,a:'center'},tr=3+recs.length+1;
@@ -1440,29 +1577,6 @@ $('iRep').onclick=()=>{RP.k='load';$('rDay').value=$('iDate').value;show('rep')}
 
 /* ================= SEND AS PDF =================
    Phones pass a PDF to WhatsApp through their own share screen, where the person picks a chat or a group. */
-const F=(b,s)=>(b?'bold ':'')+s+'px Arial,Helvetica,sans-serif';
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.textBaseline='middle';return[c,x]};
-/* small PDF writer: one JPEG picture on each A4 page */
-function pdfOf(cs){const te=new TextEncoder(),parts=[],at=[0];let len=0;const add=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length},obj=(n,f)=>{at[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
- add('%PDF-1.4\n');obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add('<</Type/Pages/Count '+cs.length+'/Kids['+cs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
- cs.forEach((c,i)=>{const n=3+i*3,L=c.width>c.height,W=L?842:595,H=L?595:842,b=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);const s='q '+W+' 0 0 '+H+' 0 0 cm /P Do Q';
-  obj(n,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</P '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>'));obj(n+1,()=>add('<</Length '+s.length+'>>stream\n'+s+'\nendstream'));
-  obj(n+2,()=>{add('<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+u.length+'>>stream\n');add(u);add('\nendstream')})});
- const x=len,N=at.length;add('xref\n0 '+N+'\n0000000000 65535 f \n'+at.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+N+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
-let READY=null;
-/* the person chooses a photo, seen directly in the chat, or a PDF */
-function askKind(wide){return new Promise(ok=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Send as</h2>'+(wide?'<button class="go" data-v="pdf">PDF<small>Best for this wide table</small></button><button data-v="pic">Photo<small>Small text: zoom in to read</small></button>':'<button class="go" data-v="pic">Photo<small>Seen directly in the chat</small></button><button data-v="pdf">PDF<small>Best for printing</small></button>')+'<button data-v="">Cancel</button>';
- let v='';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v;d.close()});d.onclose=()=>{d.remove();ok(v)};document.body.append(d);d.showModal()})}
-const jpg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('The picture could not be made.')),'image/jpeg',.93));
-async function sendFile(name,cs,el,wide){const say=x=>{if($(el))$(el).textContent=x},base=name.replace(/[^\p{L}\d ._-]/gu,'').trim();let k,fs;
- if(READY&&READY.base===base&&Date.now()-READY.at<6e4){({k,fs}=READY);READY=null}
- else{READY=null;k=await askKind(wide);if(!k){say('Not sent.');return}
-  const c=await cs(k==='pic');fs=k==='pic'?await Promise.all(c.map(async(p,i)=>new File([await jpg(p)],base+(c.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'}))):[new File([pdfOf(c)],base+'.pdf',{type:'application/pdf'})]}
- const many=fs.length>1,what=k==='pic'?(many?fs.length+' photos':'photo'):'PDF';
- if(navigator.canShare&&navigator.canShare({files:fs})){
-  try{say('Choose WhatsApp, then the chat or group.');await navigator.share(k==='pic'?{files:fs}:{files:fs,title:name});say('Handed over to the app you chose.');return}
-  catch(e){if(e.name==='AbortError'){say('Not sent.');return}if(e.name==='NotAllowedError'){READY={base,k,fs,at:Date.now()};say('The '+what+(many?' are':' is')+' ready. Tap the button once more to send.');return}}}
- for(const f of fs){dl(f.name,f);if(many)await new Promise(r=>setTimeout(r,400))}say('This device cannot pass the file to WhatsApp directly. The '+what+(many?' are':' is')+' downloaded: attach '+(many?'them':'it')+' in WhatsApp.')}
 /* top band of a photo: navy, the gold line and the kente strip */
 function picTop(x,W,title,sub){x.fillStyle='#0b1f3a';x.fillRect(0,0,W,190);x.textAlign='left';x.fillStyle='#fff';let t=56;x.font=F(1,t);while(x.measureText(title).width>W-120&&t>24)x.font=F(1,--t);x.fillText(title,60,74);x.fillStyle='#e9c25a';x.font=F(1,36);x.fillText(sub,60,140);
  const K=['#d9a92f','#1b7f4b','#111','#b3261e','#d9a92f','#111','#1b7f4b','#b3261e'];for(let X=0,i=0;X<W;X+=26,i++){x.fillStyle=K[i%8];x.fillRect(X,190,26,16)}}
@@ -1502,21 +1616,20 @@ $('waHQ').onclick=()=>sendVia($('hCopyQ'),'Queue timings '+($('hDate').value?dmy
 if(!S.poul)S.poul={};
 const PO={day:DM.cal(),man:false,ed:'',list:false,rf:null,msg:''},pOn=()=>S.setup.poul&&S.setup.poul.bk;
 const pId=()=>((S.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1];
-const PE=DM.engine({store:S.poul,save,ready:()=>!!S.syncUrl,error:m=>{PO.msg=m;drawPoul()},changed:()=>drawPoul(),
+const PE=DM.engine({store:S.poul,save,ready:()=>!!S.syncUrl,error:m=>{PO.msg=/not allowed here/i.test(m)?'This choice needs the latest Google Sheet script (version 4). Nothing else is affected.':m;drawPoul()},changed:()=>drawPoul(),
  call:async b=>{let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:b.sub==='put'?'poulPut':'poulLoad',who:staffName(S.staffNo)||'Stock controller',...b})})).json()}catch(e){throw Error('No connection')}if(!j.ok){const x=Error(j.error||'Sheet error');x.server=true;throw x}return j}});
 const pV=r=>PE.get(PO.day,'V:'+r)||{},pR=()=>PE.get(PO.day,'REEFER')||{},pD=()=>PE.get(PO.day,'DAY')||{};
 /* the list, plus vans that worked that day and were removed from the list later */
 const pVans=()=>{const L=PE.s.vans.map(v=>({...v})),I=PE.items(PO.day);Object.keys(I).forEach(k=>{if(k.startsWith('V:')&&DM.state(I[k])!=='none'&&!L.some(x=>x.r===k.slice(2)))L.push({r:k.slice(2)})});return L.map(x=>{const v=pV(x.r);return{r:x.r,fleet:v.fleet||x.fleet||'',name:v.name||x.name||'',staff:x.staff||'',v,s:DM.state(v)}})};
+const pDest=()=>pD().dest||'Ruwais',pDep=()=>PDEP.map(p=>p[1]==='2'?[pDest(),'2']:p);
 const pAln=()=>pD().aln||pV('Al Ain').out,pRws=()=>pD().rws||pR().exit;
 /* 'HH:MM' on the sales date. A reefer that came in the evening belongs to the day before, a van back after midnight to the day after */
-const pT=(f,t)=>{if(!t)return null;const hr=+t.slice(0,2),d=/^(arr|os|of)$/.test(f)&&hr>=18?-1:f==='in'&&hr<5?1:0;return Date.parse(DM.shift(PO.day,d)+'T'+t+':00+04:00')};
+const pT=(f,t,old)=>{if(!t)return null;const hr=+t.slice(0,2),at=d=>Date.parse(d+'T'+t+':00+04:00'),D=PO.day;
+ if(/^(arr|os|of)$/.test(f)&&hr>=18){if(old&&+DM.hm(old).slice(0,2)>=18)return at(DM.cal(old));return D===DM.cal()&&at(D)<=PE.now()+6e4?at(D):at(DM.shift(D,-1))}
+ return at(f==='in'&&hr<5?DM.shift(D,1):D)};
 const pBad=o=>{const c=[['ls','lf','Loading finish is before loading start.'],['lf','out','Out is before loading finish.'],['ls','out','Out is before loading start.'],['out','in','In is before out.'],['arr','os','Offloading started before the reefer arrived.'],['os','of','Offloading finished before it started.'],['of','exit','The reefer left before offloading finished.'],['ps','pf','Picking finished before it started.']];const x=c.find(([a,b])=>o[a]&&o[b]&&o[b]<o[a]-59e3);return x?x[2]:''};
-function pMiss(kind){const m=[],R=pR(),D=pD(),V=pVans(),list=(a,t)=>{if(a.length)m.push(t+': '+a.map(x=>x.r).join(', '))};
- if(!R.arr)m.push('Reefer arrival time');if(!R.os||!R.of)m.push('Offloading start or finish');
- if(kind==='van'){if(!R.exit)m.push('Reefer exit time');if(R.temp==null)m.push('Reefer arrival temperature');if(!R.no)m.push('Reefer number');if(!R.seal||!R.xseal)m.push('Reefer seal numbers');
-  list(V.filter(x=>x.s==='none'),'Not loaded');list(V.filter(x=>x.s!=='none'&&(!x.v.ls||!x.v.lf)),'Loading time missing');list(V.filter(x=>x.s!=='none'&&(x.v.ts==null||x.v.lf&&x.v.tf==null)),'Temperature missing');list(V.filter(x=>x.s!=='none'&&!x.v.out),'Not out yet')}
- else{if(!D.ps||!D.pf)m.push('Picking start or finish');if(['b1','c1','b2','c2','b3','c3'].some(k=>D[k]==null))m.push('Baskets or cartons');if(D.staff==null)m.push('Number of staff')}
- return m}
+function pMiss(kind){const m=[],R=pR(),D=pD();if(kind==='van')return pVanMiss(R,pVans());
+ if(!R.arr)m.push('Reefer arrival time');if(!R.os||!R.of)m.push('Offloading start or finish');if(!D.ps||!D.pf)m.push('Picking start or finish');if(['b1','c1','b2','c2','b3','c3'].some(k=>D[k]==null))m.push('Baskets or cartons');if(D.staff==null)m.push('Number of staff');return m}
 const PDEP=[['Abu Dhabi','1'],['Ruwais','2'],['Al Ain','3']];
 const pIss=['Allocation received late from the sales side','Reefer arrived late','Short of staff','No issues'];
 const drawPoul=DM.calm(()=>$('v-poul').hidden?null:$('v-poul'),()=>{
@@ -1530,8 +1643,8 @@ const drawPoul=DM.calm(()=>$('v-poul').hidden?null:$('v-poul'),()=>{
  el.innerHTML='<button class="go y" id="poQR">Show loading bay code</button><div class="kpis" style="margin-top:14px"><div><b>'+n(x=>x.v.lf||x.v.out)+' / '+V.length+'</b><span>Vans loaded</span></div><div><b>'+n(x=>x.s==='load')+'</b><span>Loading now</span></div><div><b>'+n(x=>x.s==='out')+'</b><span>On the road</span></div><div><b>'+sum('b')+'</b><span>Baskets received</span></div></div>'+
  '<div class="msg" id="poMsg">'+esc(PO.msg)+'</div>'+
  '<h2 class="s">Operation times</h2><div class="card">'+tr('Reefer arrival','REEFER','arr',R.arr,'from security')+tr('Offloading start','REEFER','os',R.os)+tr('Offloading finish','REEFER','of',R.of)+tr('Reefer exit','REEFER','exit',R.exit,'from security')+
-  tr('Dispatch Ruwais','DAY','rws',pRws(),D.rws?'':'same as reefer exit')+tr('Dispatch Al Ain','DAY','aln',pAln(),D.aln?'':'same as Al Ain van out')+tr('Picking start','DAY','ps',D.ps)+tr('Picking finish','DAY','pf',D.pf)+'</div>'+
- '<h2 class="s">Received</h2><div class="card"><table class="rc"><thead><tr><th>Depot</th><th>Baskets</th><th>Cartons</th></tr></thead><tbody>'+PDEP.map(([d,i])=>'<tr><td>'+d+'</td>'+['b','c'].map(k=>'<td><input inputmode="numeric" maxlength="5" autocomplete="off" aria-label="'+d+(k==='b'?' baskets':' cartons')+'" data-n="'+k+i+'" value="'+esc(D[k+i]??'')+'"></td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td id="poTb">'+sum('b')+'</td><td id="poTc">'+sum('c')+'</td></tr></tfoot></table><label style="max-width:180px;margin-top:12px">Number of staff<input inputmode="numeric" maxlength="3" autocomplete="off" data-n="staff" value="'+esc(D.staff??'')+'"></label></div>'+
+  '<div class="tr"><span>Reefer goes to</span><div class="wh" style="margin:0;flex:none">'+['Ruwais','CPP'].map(x=>'<button type="button" data-dest="'+x+'" aria-pressed="'+(pDest()===x)+'">'+x+'</button>').join('')+'</div></div>'+tr('Dispatch '+pDest(),'DAY','rws',pRws(),D.rws?'':'same as reefer exit')+tr('Dispatch Al Ain','DAY','aln',pAln(),D.aln?'':'same as Al Ain van out')+tr('Picking start','DAY','ps',D.ps)+tr('Picking finish','DAY','pf',D.pf)+'</div>'+
+ '<h2 class="s">Received</h2><div class="card"><table class="rc"><thead><tr><th>Depot</th><th>Baskets</th><th>Cartons</th></tr></thead><tbody>'+pDep().map(([d,i])=>'<tr><td>'+d+'</td>'+['b','c'].map(k=>'<td><input inputmode="numeric" maxlength="5" autocomplete="off" aria-label="'+d+(k==='b'?' baskets':' cartons')+'" data-n="'+k+i+'" value="'+esc(D[k+i]??'')+'"></td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td id="poTb">'+sum('b')+'</td><td id="poTc">'+sum('c')+'</td></tr></tfoot></table><label style="max-width:180px;margin-top:12px">Number of staff<input inputmode="numeric" maxlength="3" autocomplete="off" data-n="staff" value="'+esc(D.staff??'')+'"></label></div>'+
  '<h2 class="s">Issues</h2><div class="card"><div class="wh">'+pIss.map(x=>'<button type="button" data-iss="'+esc(x)+'" aria-pressed="'+(D.iss===x)+'">'+esc(x)+'</button>').join('')+'</div><label style="margin-top:10px">Or write it<textarea id="poIss" rows="2" maxlength="300">'+esc(D.iss||'')+'</textarea></label></div>'+
  '<h2 class="s">Reefer details</h2><div class="card"><p class="note">Security enters these at the gate. Correct them here if needed.</p><div class="row">'+inp('Reefer no.','no',R.no,' ')+inp('Security','sec',R.sec,' ')+'</div><div class="row" style="margin:10px 0">'+inp('Arrival seal','seal',R.seal)+inp('Exit seal','xseal',R.xseal)+'</div><div id="poRT">'+DM.temp('temp','tempBy','Arrival temperature',R,'Security')+'</div></div>'+
  '<h2 class="s">Vans</h2><div class="card">'+(V.length?V.map(x=>'<div class="vr"><div><b>'+esc(x.r)+'</b><span>'+esc([x.name,x.fleet].filter(Boolean).join(' · ')||'No name or van yet')+'</span><span class="s '+x.s+'">'+lab[x.s]+(x.s==='load'?' since '+DM.hm(x.v.ls):x.s==='ready'?' '+DM.hm(x.v.lf):x.s==='out'?' '+DM.hm(x.v.out):x.s==='in'?' '+DM.hm(x.v.in):'')+(x.v.ls&&x.v.lf?' · '+DM.dur(DM.min(x.v.ls,x.v.lf)):'')+'</span></div><button type="button" class="bt" data-ed="'+esc(x.r)+'">'+(PO.ed===x.r?'Close':'Edit')+'</button></div>'+(PO.ed===x.r?pForm(x):'')).join(''):'<p class="note">No routes yet. Add them below.</p>')+
@@ -1552,8 +1665,9 @@ function pRoute(){const o=PO.rf;if(o.paste)return'<div class="vt"><b>Paste a lis
 function pBind(el){const say=x=>{PO.msg=x;$('poMsg').textContent=x},A=(s,f)=>el.querySelectorAll(s).forEach(f),re=()=>{DM.quiet();drawPoul()},rec=k=>PE.get(PO.day,k)||{};
  $('poQR').onclick=showBay;
  A('[data-now]',b=>b.onclick=()=>{if(PO.day!==DM.cal()&&!confirm('This page shows '+dmy(PO.day)+', not today. Record the time now anyway?'))return;DM.quiet();PO.msg='';PE.put(PO.day,b.dataset.k,{},[b.dataset.now])});
- A('[data-time]',i=>i.onchange=()=>{const f=i.dataset.time,k=i.dataset.k,t=pT(f,i.value),bad=t?pBad({...rec(k),[f]:t}):'';if(bad){alert(bad+' Please check the time.');i.value=DM.hm(rec(k)[f]);return}say('');PE.put(PO.day,k,{[f]:t},null,true);i.blur();if(!i.closest('.vt'))re()});
+ A('[data-time]',i=>i.onchange=()=>{const f=i.dataset.time,k=i.dataset.k,t=pT(f,i.value,rec(k)[f]),bad=t?pBad({...rec(k),[f]:t}):'';if(bad){alert(bad+' Please check the time.');i.value=DM.hm(rec(k)[f]);return}say('');PE.put(PO.day,k,{[f]:t},null,true);i.blur();if(!i.closest('.vt'))re()});
  A('[data-n]',i=>i.onchange=()=>{const v=i.value.trim();if(v&&!/^\d+$/.test(v)){say('Whole numbers only.');i.value=pD()[i.dataset.n]??'';return}say('');PE.put(PO.day,'DAY',{[i.dataset.n]:v===''?null:+v},null,true);$('poTb').textContent=PDEP.reduce((a,x)=>a+(+pD()['b'+x[1]]||0),0);$('poTc').textContent=PDEP.reduce((a,x)=>a+(+pD()['c'+x[1]]||0),0)});
+ A('[data-dest]',b=>b.onclick=()=>{DM.quiet();PO.msg='';PE.put(PO.day,'DAY',{dest:b.dataset.dest})});
  A('[data-iss]',b=>b.onclick=()=>{DM.quiet();PE.put(PO.day,'DAY',{iss:pD().iss===b.dataset.iss?null:b.dataset.iss})});$('poIss').onchange=e=>PE.put(PO.day,'DAY',{iss:e.target.value.trim()},null,true);
  A('[data-rf]',i=>i.onchange=()=>{const v=i.value.trim(),o={seal:'xseal',xseal:'seal'}[i.dataset.rf];say(o&&v&&v===pR()[o]?'The two seal numbers are the same. Please check.':'');PE.put(PO.day,'REEFER',{[i.dataset.rf]:v},null,true)});
  DM.bindTemp($('poRT'),x=>PE.put(PO.day,'REEFER',x,null,true),say);
@@ -1570,7 +1684,7 @@ function pBind(el){const say=x=>{PO.msg=x;$('poMsg').textContent=x},A=(s,f)=>el.
   send({old:PO.rf.old||'',list:L.map(l=>({r:l[0],fleet:l[1]||'',name:l[2]||'',staff:l[3]||''}))},L.length>1?L.length+' routes saved.':'Route '+L[0][0]+' saved.')}}
  const rs=x=>$('poRM').textContent=x;
  A('[data-send]',b=>b.onclick=()=>{const k=b.dataset.send,m=pMiss(k);if((m.length||PE.s.q.length||PE.state==='off')&&!confirm((PE.state==='off'?'There is no connection, so entries from other phones may be missing.\n\n':'')+(m.length?'Still missing:\n• '+m.join('\n• ')+'\n\n':'')+'Send the report anyway?'))return;
-  sendFile((k==='van'?'Poultry vehicle report ':'Poultry daily report ')+dmy(PO.day),async pic=>{const c=await(k==='van'?pVanPage():pDayPage());return[pic?c:pA4(c)]},'poRM')});
+  sendFile((k==='van'?'Poultry vehicle report ':'Poultry daily report ')+dmy(PO.day),async pic=>{const c=await(k==='van'?pVanPage({day:PO.day,R:pR(),V:pVans()}):pDayPage());return[pic?c:pA4(c)]},'poRM')});
  $('poXls').onclick=()=>{dl('Poultry '+dmy(PO.day)+'.xlsx',pBook());const m=[...new Set(pMiss('van').concat(pMiss('day')))];rs('Excel downloaded.'+(m.length?' Some entries are still missing.':''))};
  $('poClr').onclick=()=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Delete '+dmy(PO.day)+'?</h2><p class="note">All poultry entries of this day are deleted for everyone. It cannot be undone. The route list stays.</p><label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pcP"></label><div class="msg" id="pcM"></div><button type="button" class="go" id="pcG">Delete</button><button type="button" id="pcX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
   $('pcX').onclick=()=>d.close();$('pcG').onclick=async()=>{const day=PO.day;if(!$('pcP').value.trim())return;if(PE.busy||PE.s.q.length){$('pcM').textContent='Some entries are still being sent. Try again in a moment.';return}$('pcM').textContent='Deleting…';let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'poulClear',day,pin:$('pcP').value.trim()})})).json()}catch(e){$('pcM').textContent='No connection. Nothing was deleted.';return}
@@ -1579,63 +1693,40 @@ function showPoul(){if(!PO.man)PO.day=DM.cal();DM.quiet();drawPoul();PE.pull(PO.
 $('poDay').onchange=e=>{PO.day=e.target.value||DM.cal();PO.man=PO.day!==DM.cal();PO.ed='';PO.rf=null;PO.msg='';e.target.blur();DM.quiet();drawPoul();PE.pull(PO.day)};
 setInterval(()=>{if(!document.hidden&&!$('v-poul').hidden&&!PO.rf)showPoul()},30000);
 /* full-screen QR boxes */
-function pBox(h){let b=$('poBox');if(!b){b=document.createElement('div');b.id='poBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center">'+h+'<button class="go" id="poBX" style="margin-top:12px">Close</button></div>';b.hidden=false;b.scrollTop=0;$('poBX').onclick=()=>b.hidden=true}
+function pBox(h){let b=$('poBox');if(!b){b=document.createElement('div');b.id='poBox';b.style.cssText='position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center">'+h+'<button class="go" id="poBX" style="margin-top:12px">Close</button></div>';b.hidden=false;b.scrollTop=0;$('poBX').onclick=()=>b.hidden=true}
 function showBay(){if(!signedIn()){checkLock();return}const p=S.setup.poul,id=pId(),d=DM.cal();if(!id){PO.msg='Connect to the team sheet first.';drawPoul();return}const c=salesCode(p.bk+'|bay',d);
  pBox('<h2 style="margin:0;font-size:24px">Loading bay code for '+dmy(d)+'</h2><p class="note">Salesmen scan this at the bay with the phone camera.</p>'+qrSVG(location.origin+location.pathname+'#b='+id+'&c='+c,'QR code for the loading bay')+'<p class="note" style="margin:14px 0 0">Code of the day:</p><div style="font-size:64px;font-weight:800;letter-spacing:10px;line-height:1.2">'+c+'</div><p class="note">It changes every day at midnight. Show it only at the loading bay.</p>')}
 function showGate(){const p=S.setup.poul,id=pId();if(!id){$('pgMsg').textContent='Connect to the team sheet first.';return}const u=location.origin+location.pathname+'#g='+id+'&k='+p.gk;
- pBox('<h2 style="margin:0;font-size:24px">Gate page for security</h2><p class="note">Scan this once with the gate phone or tablet, then add the page to its home screen. It opens only the gate page.</p>'+qrSVG(u,'QR code for the gate page')+'<p class="note" style="margin:14px 0">For security only. If the gate phone is lost, make a new gate link in Setup.</p><button class="go y" id="pgCp">Copy link</button><div class="msg okm" id="pgCm"></div>');$('pgCp').onclick=()=>copy(u,'Link copied.','pgCm')}
+ pBox('<h2 style="margin:0;font-size:24px">Approve a Security phone</h2><p class="note">Scan this once with the gate phone or tablet, and Security opens on it from then on. Do this only on phones that belong to Security.</p>'+qrSVG(u,'QR code for the gate page')+'<p class="note" style="margin:14px 0">For security only. If the gate phone is lost, make a new gate link in Setup.</p><button class="go y" id="pgCp">Copy link</button><button type="button" id="pgHere" style="width:100%;margin-top:12px;min-height:52px">Open Security on this phone</button><div class="msg okm" id="pgCm"></div>');$('pgCp').onclick=()=>copy(u,'Link copied.','pgCm');$('pgHere').onclick=()=>{location.href=u;setTimeout(()=>location.reload(),50)}}
 function drawPoulSetup(){const p=S.setup.poul,on=pOn(),key=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(36).padStart(2,'0')).join(''),sv=m=>{save();pushSetup();drawPoulSetup();$('pgMsg').textContent=m};
  $('pgTxt').textContent=on?'It is on. The loading bay code is in the Poultry tab. Routes are added and deleted there too, with the admin PIN.':'It is off. Turn it on to use the Poultry tab, the loading bay page and the gate page.';$('pgOn').hidden=on;$('pgRow').hidden=!on;
  $('pgOn').onclick=()=>{S.setup.poul={bk:key(),gk:key()};sv('Poultry is on. Now show the gate link to security.')};$('pgShow').onclick=showGate;
  $('pgNew').onclick=()=>{if(confirm('Make a new gate link? The gate phone in use must scan it again.')){p.gk=key();sv('New gate link ready.')}};$('pgOff').onclick=()=>{if(confirm('Turn off Poultry? The loading bay and gate pages stop working. Records are kept.')){delete S.setup.poul;sv('Poultry is off.')}}}
 
 /* ---------- the two reports as pictures ---------- */
-const PW=1620,rr=(x,X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
-const tx=(x,s,X,Y,z,b,c,a)=>{x.font=F(b,z);x.fillStyle=c||'#0b1f3a';x.textAlign=a||'left';x.fillText(s,X,Y)};
-const fit=(x,s,w,z,b)=>{s=String(s);x.font=F(b,z);if(x.measureText(s).width<=w)return s;while(s.length>1&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'};
-async function pStart(H,t,s){const[c,x]=cv(PW,H);x.fillStyle='#f3f5f9';x.fillRect(0,0,PW,H);x.fillStyle='#0b1f3a';x.fillRect(0,0,PW,250);let X=72;
- try{const im=new Image();im.src='depotmate-512.png';await im.decode();rr(x,72,52,146,146,34,'#d9a92f');x.save();x.beginPath();x.roundRect(77,57,136,136,30);x.clip();x.drawImage(im,77,57,136,136);x.restore();X=258}catch(e){}
- tx(x,t,X,98,68,1,'#fff');tx(x,fit(x,s,PW-X-60,42,1),X,170,42,1,'#e9c25a');const K=['#d9a92f','#1b7f4b','#111','#b3261e'];for(let i=0,k=0;i<PW;i+=39,k++){x.fillStyle=K[k%4];x.fillRect(i,250,39,21)}return[c,x]}
-function pTiles(x,y,L){const w=(PW-144-81)/4;L.forEach(([v,l],i)=>{const X=72+i*(w+27);rr(x,X,y,w,180,27,'#d9a92f');rr(x,X,y+9,w,171,24,'#fff');let z=64;x.font=F(1,z);while(x.measureText(v).width>w-56&&z>30)x.font=F(1,--z);tx(x,v,X+30,y+72,z,1);tx(x,l,X+30,y+134,31,0,'#465672')})}
-const pFoot=(x,H)=>{tx(x,'DepotMate · Created by Alswell Kwesi Agodzo',72,H-42,28,0,'#56657f');tx(x,'Sent '+dmy(DM.cal())+' '+DM.hm(Date.now()),PW-72,H-42,28,0,'#56657f','right')};
-async function pVanPage(){const R=pR(),V=pVans().filter(x=>x.s!=='none'),all=pVans(),d='–',rh=62,H=310+180+45+330+45+130+Math.max(1,V.length)*rh+110;
- const[c,x]=await pStart(H,'Poultry vehicle report',(S.setup.near&&S.setup.near.site?'Abu Dhabi · ':'')+dmy(PO.day)+(R.sec?' · Security: '+R.sec:''));let y=310;
- const O=V.map(v=>v.v.out).filter(Boolean),A=V.filter(v=>/^\d/.test(v.r)&&v.v.ls&&v.v.lf).map(v=>DM.min(v.v.ls,v.v.lf));
- pTiles(x,y,[[V.length+' / '+all.length,'Vans loaded'],[O.length?DM.hm(Math.min(...O)):d,'First van out'],[O.length?DM.hm(Math.max(...O)):d,'Last van out'],[A.length?Math.round(A.reduce((a,b)=>a+b,0)/A.length)+' min':d,'Average loading']]);y+=225;
- rr(x,72,y,PW-144,330,27,'#fff');tx(x,'Reefer '+(R.no||''),114,y+56,45,1);const g=[['Arrival',DM.hm(R.arr)],['Offload start',DM.hm(R.os)],['Offload finish',DM.hm(R.of)],['Exit',DM.hm(R.exit)],['Arrival temp',R.temp==null?'':DM.signed(R.temp)+' °C'],['Offload took',DM.dur(DM.min(R.os,R.of))],['Arrival seal',R.seal],['Exit seal',R.xseal]];
- g.forEach(([l,v],i)=>{const X=114+(i%4)*345,Y=y+118+Math.floor(i/4)*106;tx(x,l,X,Y,30,0,'#465672');tx(x,fit(x,v||d,330,42,1),X,Y+44,42,1)});y+=375;
- const W=[150,150,346,130,130,105,130,130,110,95],XX=W.reduce((a,w)=>(a.push(a[a.length-1]+w),a),[72]),hd='#0b1f3a';
- rr(x,72,y,PW-144,130+Math.max(1,V.length)*rh,27,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(72,y,PW-144,130+Math.max(1,V.length)*rh,27):x.rect(72,y,PW-144,130+Math.max(1,V.length)*rh);x.clip();x.fillStyle=hd;x.fillRect(72,y,PW-144,130);
- ['Route','Fleet','Salesman'].forEach((t,i)=>tx(x,t,XX[i]+18,y+66,30,1,'#fff'));[['Loading',3,3],['Temp °C',6,2],['Gate',8,2]].forEach(([t,i,n])=>{tx(x,t,(XX[i]+XX[i+n])/2,y+36,30,1,'#fff','center');x.fillStyle='#51617d';x.fillRect(XX[i]+12,y+64,XX[i+n]-XX[i]-24,2)});
- ['Start','Finish','Min','Start','Finish','Out','In'].forEach((t,i)=>tx(x,t,(XX[i+3]+XX[i+4])/2,y+98,29,1,'#fff','center'));y+=130;
- if(!V.length)tx(x,'No vans recorded yet',PW/2,y+rh/2,34,0,'#465672','center');
- V.forEach((o,i)=>{const v=o.v,Y=y+i*rh;x.fillStyle=i%2?'#f6f8fb':'#fff';x.fillRect(72,Y,PW-144,rh);x.fillStyle='#dde3ec';x.fillRect(72,Y+rh-2,PW-144,2);const m=Y+rh/2;tx(x,fit(x,o.r,130,37,1),XX[0]+18,m,37,1);tx(x,fit(x,o.fleet||d,130,36,0),XX[1]+18,m,36,0);tx(x,fit(x,o.name||d,322,36,0),XX[2]+18,m,36,0);
-  [DM.hm(v.ls),DM.hm(v.lf),DM.min(v.ls,v.lf),DM.signed(v.ts),DM.signed(v.tf),DM.hm(v.out),DM.hm(v.in)].forEach((s,k)=>tx(x,s===''?d:String(s),(XX[k+3]+XX[k+4])/2,m,36,k===2,null,'center'))});x.restore();pFoot(x,H);return c}
 function pLines(x,s,w,z){x.font=F(0,z);const o=[];String(s).split(/\s+/).forEach(t=>{const c=o.length?o[o.length-1]+' '+t:t;if(o.length&&x.measureText(c).width<=w)o[o.length-1]=c;else o.push(t)});return o}
 async function pDayPage(){const R=pR(),D=pD(),d='–',s=k=>PDEP.reduce((a,p)=>a+(+D[k+p[1]]||0),0);
- const T=[['Reefer arrival',R.arr],['Offloading started',R.os],['Offloading finished',R.of],['Dispatch Ruwais (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking started',D.ps],['Picking finished',D.pf]],I=T.filter(t=>t[1]).sort((a,b)=>a[1]-b[1]),no=T.filter(t=>!t[1]);
+ const T=[['Reefer arrival',R.arr],['Offloading started',R.os],['Offloading finished',R.of],['Dispatch '+pDest()+' (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking started',D.ps],['Picking finished',D.pf]],I=T.filter(t=>t[1]).sort((a,b)=>Math.floor(a[1]/6e4)-Math.floor(b[1]/6e4)),no=T.filter(t=>!t[1]);
  const is=pLines(cv(1,1)[1],D.iss||'No issues reported.',PW-260,41),h1=130+T.length*88,h2=110+5*78+30,h3=110+is.length*56,H=310+180+45+h1+45+h2+45+h3+110;
  const[c,x]=await pStart(H,'Poultry daily report','Abu Dhabi · Sales date '+dmy(PO.day));let y=310;const N=n=>n.toLocaleString('en-US');
  pTiles(x,y,[[N(s('b')),'Baskets received'],[N(s('c')),'Cartons received'],[R.arr&&D.pf?DM.dur(DM.min(R.arr,D.pf)):d,'Arrival to picking done'],[D.staff==null?d:String(D.staff),'Staff on duty']]);y+=225;
  rr(x,72,y,PW-144,h1,27,'#fff');tx(x,'Operation times',114,y+58,45,1);let Y=y+140;if(I.length>1){x.fillStyle='#cdd6e4';x.fillRect(307,Y,8,(I.length-1)*88)}
  I.concat(no).forEach(([l,t],i)=>{tx(x,t?DM.hm(t):d,114,Y,45,1);x.beginPath();x.arc(311,Y,15,0,7);x.fillStyle=t?'#0b1f3a':'#cdd6e4';x.fill();tx(x,l,352,Y,41,0,t?null:'#7b879c');if(t&&i)tx(x,'+ '+DM.dur(DM.min(I[i-1][1],t)),PW-114,Y,35,0,'#465672','right');Y+=88});y+=h1+45;
  rr(x,72,y,PW-144,h2,27,'#fff');tx(x,'Received by depot',114,y+58,45,1);Y=y+100;const row=(a,bg,fc,b)=>{x.fillStyle=bg;x.fillRect(114,Y,PW-228,78);tx(x,a[0],140,Y+40,38,b,fc);tx(x,a[1],1060,Y+40,38,b,fc,'right');tx(x,a[2],PW-140,Y+40,38,b,fc,'right');Y+=78};
- row(['Depot','Baskets','Cartons'],'#0b1f3a','#fff',1);const q=k=>D[k]==null?d:N(+D[k]);PDEP.forEach((p,i)=>row([p[0],q('b'+p[1]),q('c'+p[1])],i%2?'#fff':'#f6f8fb',null,0));row(['Total',N(s('b')),N(s('c'))],'#e3f1e8',null,1);y+=h2+45;
+ row(['Depot','Baskets','Cartons'],'#0b1f3a','#fff',1);const q=k=>D[k]==null?d:N(+D[k]);pDep().forEach((p,i)=>row([p[0],q('b'+p[1]),q('c'+p[1])],i%2?'#fff':'#f6f8fb',null,0));row(['Total',N(s('b')),N(s('c'))],'#e3f1e8',null,1);y+=h2+45;
  const ok=!D.iss||D.iss==='No issues';rr(x,72,y,PW-144,h3,22,ok?'#1b7f4b':'#d9a92f');rr(x,87,y,PW-159,h3,18,ok?'#e6f2ea':'#fff4dc');tx(x,ok?'Issues':'Issue reported',128,y+52,41,1);is.forEach((l,i)=>tx(x,l,128,y+110+i*56,41,0));pFoot(x,H);return c}
-/* the same picture on one A4 page */
-function pA4(p){const[c,x]=cv(1654,2339),k=Math.min(1534/p.width,2219/p.height);x.imageSmoothingQuality='high';x.drawImage(p,(1654-p.width*k)/2,60,p.width*k,p.height*k);return c}
 function pBook(){const B={b:1,x:1,a:'center',g:1},G={g:1},C={g:1,a:'center'},R=pR(),D=pD(),T=t=>DM.hm(t),n=v=>v==null?'':v,V=pVans().filter(x=>x.s!=='none'),ti={b:1,s:14},l=(a,v)=>[[a,{g:1,b:1}],[n(v),G]];
- const van=[[['Poultry vehicle report',ti]],[['Abu Dhabi · '+dmy(PO.day),{b:1}]],[],l('Reefer no.',R.no).concat(l('Arrival',T(R.arr)),l('Offload start',T(R.os)),l('Offload finish',T(R.of)),l('Exit',T(R.exit))),l('Arrival temp',R.temp).concat(l('Read by',R.tempBy),l('Arrival seal',R.seal),l('Exit seal',R.xseal),l('Security',R.sec)),[],
-  ['Route','Fleet no.','Salesman','Staff no.','Loading start','Loading finish','Minutes','Start temp','Read by','Finish temp','Read by','Out','In'].map(h=>[h,B])].concat(V.map(o=>{const v=o.v;return[o.r,o.fleet,o.name,o.staff,T(v.ls),T(v.lf),DM.min(v.ls,v.lf),n(v.ts),n(v.tsb),n(v.tf),n(v.tfb),T(v.out),T(v.in)].map((z,i)=>[z,i===2?G:C])}));
  const e=8+PDEP.length-1,day=[[['Poultry daily report',ti]],[['Abu Dhabi · Sales date '+dmy(PO.day),{b:1}]],[],[['Operation',B],['Time',B]]];
- const ops=[['Reefer arrival',R.arr],['Offloading start',R.os],['Offloading finish',R.of],['Dispatch Ruwais (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking start',D.ps],['Picking finish',D.pf]];ops.forEach(o=>day.push([[o[0],G],[T(o[1]),C]]));day.push([],[['Depot',B],['Baskets received',B],['Cartons received',B]]);
- const a=day.length+1;PDEP.forEach(p=>day.push([[p[0],G],[n(D['b'+p[1]]),C],[n(D['c'+p[1]]),C]]));const z=day.length,s=k=>PDEP.reduce((q,p)=>q+(+D[k+p[1]]||0),0);day.push([['Total',{g:1,b:1}],[{f:'SUM(B'+a+':B'+z+')',v:s('b')},{g:1,b:1,a:'center'}],[{f:'SUM(C'+a+':C'+z+')',v:s('c')},{g:1,b:1,a:'center'}]],[],[['Number of staff',{b:1}],[n(D.staff),{a:'center'}]],[['Issues',{b:1}],[D.iss||'No issues reported',{}]]);
- return xlsx([{name:'Vehicle report',cols:[13,12,20,14,14,14,14,12,16,14,16,9,9],rows:van,grid:1,land:1},{name:'Daily report',cols:[30,18,18],rows:day,grid:1}])}
+ const ops=[['Reefer arrival',R.arr],['Offloading start',R.os],['Offloading finish',R.of],['Dispatch '+pDest()+' (reefer)',pRws()],['Dispatch Al Ain (feeder van)',pAln()],['Picking start',D.ps],['Picking finish',D.pf]];ops.forEach(o=>day.push([[o[0],G],[T(o[1]),C]]));day.push([],[['Depot',B],['Baskets received',B],['Cartons received',B]]);
+ const a=day.length+1;pDep().forEach(p=>day.push([[p[0],G],[n(D['b'+p[1]]),C],[n(D['c'+p[1]]),C]]));const z=day.length,s=k=>PDEP.reduce((q,p)=>q+(+D[k+p[1]]||0),0);day.push([['Total',{g:1,b:1}],[{f:'SUM(B'+a+':B'+z+')',v:s('b')},{g:1,b:1,a:'center'}],[{f:'SUM(C'+a+':C'+z+')',v:s('c')},{g:1,b:1,a:'center'}]],[],[['Number of staff',{b:1}],[n(D.staff),{a:'center'}]],[['Issues',{b:1}],[D.iss||'No issues reported',{}]]);
+ return xlsx([pVanSheet({day:PO.day,R,V:pVans()}),{name:'Daily report',cols:[30,18,18],rows:day,grid:1}])}
 
 /* start-up: connection and lock first, so a problem in one screen can never stop the app */
 checkLock();status();
 $('salesBtn').hidden=!NC().sk;
 try{drawCur()}catch(e){console.error(e);$('routeArea').innerHTML='<p class="warn">The unfinished route could not be opened. Type its number above to start it again.</p>'}
+try{show(S.cur&&!S.cur.end&&!areaOf(S.cur.r)?'recon':'home')}catch(e){console.error(e);$('v-home').hidden=false}
+if(window.DMAPP==='main')mainS();
 pull();nFlush();PE.flush();
 }
 </script>
