@@ -127,6 +127,7 @@ header .kente{margin:0 -16px}
 .nsum b{font-size:28px;line-height:1.1}
 .pend button.ok{background:light-dark(#e6f2ea,#1d3325);border-color:light-dark(#1e6b3a,#7fd69b)}
 .warn{border-left:5px solid var(--bad);background:light-dark(#fde8e6,#3a1d1b);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
+button.wa{border-color:light-dark(#1b7f4b,#5fce93);color:light-dark(#14663b,#9be8bd)}
 .good{border-left:5px solid var(--ok);background:light-dark(#e6f2ea,#1d3325);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .nl td:nth-child(2),.nl th:nth-child(2){text-align:left;white-space:normal}
@@ -221,6 +222,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Reconciled routes</h2>
 <div class="scroll"><table id="doneTbl"></table></div>
 <div class="btns"><button id="copyQ">Copy queue timings</button><button id="copyX">Copy crate details</button><button id="copyC">Copy carry-over (Excel)</button><button id="copyCW">Copy carry-over (WhatsApp)</button></div>
+<div class="lbl">Send on WhatsApp (PDF)</div>
+<div class="btns"><button class="wa" id="waQ">Queue timings</button><button class="wa" id="waX">Crate details</button><button class="wa" id="waC">Carry-over</button></div>
 <div class="msg okm" id="copyMsg"></div>
 <h2 class="s">Carry-over to add to tomorrow's load</h2>
 <div class="scroll"><table id="carryTbl"></table></div>
@@ -233,6 +236,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note">Past days are kept in the team sheet. Pick a date to see that day's records, and add a route number to see just that route.</p>
 <div class="row"><label>Date<input type="date" id="hDate"></label><label>Route (optional)<input id="hRoute" inputmode="numeric" autocomplete="off" placeholder="All routes"></label></div>
 <div class="btns"><button id="hLoad">Show records</button><button id="hCopyQ">Copy queue timings</button><button id="hCopy">Copy crate details</button></div>
+<div class="lbl">Send on WhatsApp (PDF)</div>
+<div class="btns"><button class="wa" id="waHQ">Queue timings</button><button class="wa" id="waHX">Crate details</button></div>
 <div class="msg okm" id="hMsg"></div>
 <p class="note">Tap a route row to correct it.</p>
 <div class="scroll"><table id="hTbl"></table></div>
@@ -648,7 +653,9 @@ function drawToday(){
  $('pend').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('routeNo').value=b.dataset.r;show('recon');$('openBtn').click()});
 }
 $('refresh').onclick=()=>{$('copyMsg').textContent='';pull()};
-async function copy(txt,msg,el){try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
+/* Send buttons reuse the copy buttons: the same table goes out as a PDF instead of the clipboard */
+let SEND='';const sendVia=(btn,name)=>{SEND=name;try{btn.onclick()}finally{SEND=''}};
+async function copy(txt,msg,el){if(SEND){const n=SEND;SEND='';return sendTSV(n,txt,el||'copyMsg')}try{await navigator.clipboard.writeText(txt);$(el||'copyMsg').textContent=msg}catch(e){$(el||'copyMsg').textContent='Copy was blocked on this device.'}}
 const crateTSV=(rs,day,area)=>{const n=S.setup.crates.length*5,cut=r=>area?r.slice(0,2+n).concat([r[2+n+5]]):r.slice(0,-1);
  return[area?'Crate and Pallet Reconciliation Details – Outer area: '+area:'Crate and Pallet Reconciliation Details','Date\t'+dmy(day),cut(HEAD()).join('\t')].concat(rs.map(({c})=>cut(rowOf(c)).join('\t'))).join('\n')};
 $('copyX').onclick=()=>{const rs=rows('');if(!rs.length){$('copyMsg').textContent='No finished routes yet.';return}copy(crateTSV(rs,S.day),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.')};
@@ -668,8 +675,9 @@ function drawOuterToday(box,only){
  box.innerHTML=AREAS().filter(a=>inArea(a).length&&(!only||a===only)).map((a,ai)=>{const rs=rows(a),all=inArea(a),p=all.filter(r=>!isDone(r.r));
   return'<div class="area"><div class="kente thin"></div><div class="in"><h2>Outer area · '+esc(a)+'<small>'+rs.length+' / '+all.length+' reconciled</small></h2>'+
   '<div class="scroll"><table>'+tblHTML(rs,'No '+esc(a)+' routes reconciled yet today.',true)+'</table></div>'+
-  '<div class="btns"><button data-oa="'+ai+'" data-k="x">Copy crate details</button><button data-oa="'+ai+'" data-k="c">Copy carry-over (Excel)</button><button data-oa="'+ai+'" data-k="w">Copy carry-over (WhatsApp)</button></div><div class="msg okm" id="oMsg'+ai+'"></div>'+
+  '<div class="btns"><button data-oa="'+ai+'" data-k="x">Copy crate details</button><button data-oa="'+ai+'" data-k="c">Copy carry-over (Excel)</button><button data-oa="'+ai+'" data-k="w">Copy carry-over (WhatsApp)</button></div><div class="lbl">Send on WhatsApp (PDF)</div><div class="btns"><button class="wa" data-wa="'+ai+'" data-s="x">Crate details</button><button class="wa" data-wa="'+ai+'" data-s="c">Carry-over</button></div><div class="msg okm" id="oMsg'+ai+'"></div>'+
   '<div class="lbl">Still to reconcile</div><div class="pend">'+(p.length?p.map(r=>'<button class="out" data-r="'+esc(r.r)+'">'+esc(r.r)+'</button>').join(''):'<p class="note">All '+esc(a)+' routes done.</p>')+'</div></div></div>'}).join('');
+ box.querySelectorAll('button[data-wa]').forEach(b=>b.onclick=()=>sendVia(box.querySelector('button[data-oa="'+b.dataset.wa+'"][data-k="'+b.dataset.s+'"]'),(b.dataset.s==='x'?'Crate details ':'Carry-over ')+AREAS().filter(a=>inArea(a).length&&(!only||a===only))[+b.dataset.wa]+' '+dmy(S.day)));
  box.querySelectorAll('button[data-oa]').forEach(b=>b.onclick=()=>{const a=AREAS().filter(a=>inArea(a).length&&(!only||a===only))[+b.dataset.oa],el='oMsg'+b.dataset.oa;
   if(b.dataset.k==='x'){const rs=rows(a);if(!rs.length){$(el).textContent='No finished '+a+' routes yet.';return}copy(crateTSV(rs,S.day,a),a+' crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.',el);return}
   const rs=carryRows(a);if(!rs.length){$(el).textContent='No '+a+' carry-over today.';return}
@@ -833,8 +841,8 @@ const hArea=c=>c.area!=null&&c.area!==''?c.area:areaOf(c.r);
 function drawHist(){const all=hRows(),rs=all.filter(x=>!hArea(x.c));
  $('hTbl').innerHTML=tblHTML(rs,hist.length?(all.length?'No depot records for this selection.':'No record for that route on this date.'):'No records for this date.');histEdit($('hTbl'),rs);
  const box=$('hOuter');const groups=AREAS().map((a,ai)=>({a,ai,rs:all.filter(x=>hArea(x.c)===a)})).filter(g=>g.rs.length);
- box.innerHTML=groups.map(g=>'<div class="area"><div class="kente thin"></div><div class="in"><h2>Outer area · '+esc(g.a)+'<small>'+g.rs.length+' route'+(g.rs.length===1?'':'s')+'</small></h2><div class="scroll"><table id="hoT'+g.ai+'">'+tblHTML(g.rs,'',true)+'</table></div><div class="btns"><button data-ha="'+g.ai+'">Copy crate details</button></div><div class="msg okm" id="hoM'+g.ai+'"></div></div></div>').join('');
- groups.forEach(g=>{histEdit($('hoT'+g.ai),g.rs);box.querySelector('button[data-ha="'+g.ai+'"]').onclick=()=>copy(crateTSV(g.rs,$('hDate').value,g.a),g.a+' crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hoM'+g.ai)});
+ box.innerHTML=groups.map(g=>'<div class="area"><div class="kente thin"></div><div class="in"><h2>Outer area · '+esc(g.a)+'<small>'+g.rs.length+' route'+(g.rs.length===1?'':'s')+'</small></h2><div class="scroll"><table id="hoT'+g.ai+'">'+tblHTML(g.rs,'',true)+'</table></div><div class="btns"><button data-ha="'+g.ai+'">Copy crate details</button><button class="wa" data-hw="'+g.ai+'">Send on WhatsApp</button></div><div class="msg okm" id="hoM'+g.ai+'"></div></div></div>').join('');
+ groups.forEach(g=>{histEdit($('hoT'+g.ai),g.rs);box.querySelector('button[data-hw="'+g.ai+'"]').onclick=()=>sendVia(box.querySelector('button[data-ha="'+g.ai+'"]'),'Crate details '+g.a+' '+dmy($('hDate').value));box.querySelector('button[data-ha="'+g.ai+'"]').onclick=()=>copy(crateTSV(g.rs,$('hDate').value,g.a),g.a+' crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hoM'+g.ai)});
 }
 $('hLoad').onclick=async()=>{
  const d=$('hDate').value;if(!d){$('hMsg').textContent='Pick a date.';return}
@@ -1030,7 +1038,7 @@ function drawNTotal(){
    (wait.length?'<div class="card" style="margin-bottom:12px"><b>'+(wait.length===1?'1 van':wait.length+' vans')+' sent no near expiry</b><p class="note" style="margin:6px 0 8px">Tap a route if it brought some.</p><div class="pend" id="nWaitP">'+wait.map(r=>'<button type="button" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div><label class="chk" style="margin-top:10px"><input type="checkbox" id="nNone" '+(okNone?'checked':'')+'> These routes brought no near expiry</label></div>':'')+
    '<label class="chk"><input type="checkbox" id="nChk"'+(pcs&&okNone?'':' disabled')+'> I counted the milk, and it matches these totals</label>'+(pcs?'':'<p class="note">There is no near expiry entered for this day yet.</p>')
   :step===2?'<p class="note">Fill the part-full crates first. Then count the crates the contractor will take.</p>'+nCrCard(day)
-  :'<button class="go y" id="nXls">Download docket (Excel)</button><div class="btns"><button id="nPrint">Print docket</button></div>')+
+  :'<button class="go y" id="nXls">Download docket (Excel)</button><div class="btns"><button class="wa" id="nWa">Send docket on WhatsApp</button><button id="nPrint">Print docket</button></div>')+
   '<div class="msg okm" id="nMsg"></div><details id="nDet"'+(NE.det?' open':'')+'><summary style="cursor:pointer;font-weight:700;padding:12px 0">More details</summary>'+(step===3?nGuideHTML(day,cr.issued):'')+
   '<div class="btns"><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div>'+
   '<div class="scroll"><table>'+(recs.length?'<thead><tr><th>Route</th>'+L.map(x=>'<th>'+esc(x.c)+'</th>').join('')+'<th>Total</th><th>Counted by</th><th>Saved by</th></tr></thead><tbody>'+recs.map(x=>'<tr><td><b>'+esc(x.r)+'</b></td>'+L.map(p=>'<td>'+((x.q||{})[p.c]||'')+'</td>').join('')+'<td><b>'+Object.values(x.q||{}).reduce((a,b)=>a+b,0)+'</b></td><td>'+esc(x.counter||'')+'</td><td>'+esc(x.byName||'')+'</td></tr>').join('')+'</tbody>':'<tr><td>No routes counted yet.</td></tr>')+'</table></div></details>';
@@ -1042,6 +1050,7 @@ function drawNTotal(){
  if($('nChk'))$('nChk').onchange=e=>{if(!signedIn()){checkLock();return}
   const pn=old&&old.on&&old.none||[];nPut(day,'CHECK',{none:e.target.checked?pn.concat(wait):[],on:e.target.checked,snap:nSnap(day),by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});e.target.blur();drawNear()};
  if($('nXls'))$('nXls').onclick=()=>{dl('Near expiry docket '+dmy(day)+'.xlsx',nBook(day));$('nMsg').textContent='Docket downloaded. It has two sheets: Docket and By route.'};
+ if($('nWa'))$('nWa').onclick=()=>sendDocket(day,'nMsg');
  if($('nPrint'))$('nPrint').onclick=()=>nPrint(day);
  $('nCopyT').onclick=()=>copy(L.map(x=>x.n).join('\n'),'Totals copied for: '+L.map(x=>x.c).join(', ')+'. Your template must have the same rows. In your template, click the first cell under Total and paste.','nMsg');
  $('nCopyR').onclick=()=>{if(!recs.length){$('nMsg').textContent='No routes counted yet.';return}
@@ -1071,10 +1080,11 @@ function drawNCrates(loaded){
  el.innerHTML='<h2 class="s" style="margin-top:0">Purple crates · '+dmy(day)+'</h2>'+nCrCard(day)+
   '<div class="kpis"><div><b>'+varHTML(bal)+'</b><span>Balance'+(p.name?' '+esc(p.name):'')+' (returned − issued)</span></div></div>'+
   '<p class="note">'+(bal<0?'The contractor still holds '+(-bal)+' crates.':bal>0?'The contractor has returned '+bal+' more crates than were issued. Check the records.':'Crates are balanced.')+' Tap a date to enter or correct it.</p>'+
-  '<div class="btns"><button id="ncX">Download crate record (Excel)</button></div>'+
+  '<div class="btns"><button id="ncX">Download crate record (Excel)</button><button class="wa" id="ncW">Send on WhatsApp</button></div>'+
   '<div class="scroll"><table><thead><tr><th>Date</th><th>Issued</th><th>Return</th><th>Var</th></tr></thead><tbody><tr><td>Opening variance</td><td></td><td></td><td>'+varHTML(p.open)+'</td></tr>'+L.map(x=>'<tr data-d="'+x.d+'" style="cursor:pointer'+(x.d===day?';background:var(--con2)':'')+'"><td><b>'+dmy(x.d).slice(0,6)+'</b></td><td>'+(x.i??'')+'</td><td>'+(x.r??'')+'</td><td>'+(x.i==null&&x.r==null?'':varHTML(x.v))+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td>'+si+'</td><td>'+sr+'</td><td>'+varHTML(sr-si)+'</td></tr><tr><td>Grand total</td><td></td><td></td><td>'+varHTML(bal)+'</td></tr></tfoot></table></div>';
  nCrBind(day,()=>drawNCrates(true));
  el.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>{NE.day=t.dataset.d;NE.manual=NE.day!==S.day;NE.msg='';drawNear();nPull(NE.day);$('v-near').scrollIntoView({block:'start'})});
+ $('ncW').onclick=()=>sendTSV('Contractor crates '+(p.name||dmy(p.to)).replace(/[^\w .-]/g,''),[(NC().contractor||'Contractor')+' crates issued and returned'+(p.name?' · '+p.name:''),'Date\t'+dmy(p.from)+' to '+dmy(p.to),'Date\tIssued\tReturned\tVariance','Opening variance\t\t\t'+p.open].concat(L.map(x=>[dmy(x.d),x.i??'',x.r??'',x.i==null&&x.r==null?'':fmtV(x.v)].join('\t')),['Total\t'+si+'\t'+sr+'\t'+fmtV(sr-si),'Grand total\t\t\t'+fmtV(bal)]).join('\n'),'ncM');
  $('ncX').onclick=()=>{dl('Contractor crates '+(p.name||dmy(p.from)+' to '+dmy(p.to)).replace(/[^\w .-]/g,'')+'.xlsx',nCrateBook());$('ncM').textContent='Crate record downloaded.'};
  if(!loaded)nLoadLedger();
 }
@@ -1177,9 +1187,10 @@ addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload
 function drawNRec(loaded){
  const el=$('nBody'),mo=NE.month||(NE.month=NE.day.slice(0,7)),H=(nStore().h||{})[mo],P=NP(),lit=q=>r2(P.reduce((a,p)=>a+(+q[p.c]||0)*(+p.l||0),0)),L=H?Object.keys(H).sort().reverse().map(d=>({d,...H[d]})):[];
  el.innerHTML='<label style="max-width:220px">Month<input type="month" id="nMonth" value="'+mo+'"></label><p class="note" style="margin-top:10px">Every day is kept automatically. Tap a day to open its docket, counts and crates.</p>'+
-  (L.length?'<div class="scroll"><table><thead><tr><th>Date</th><th>Routes</th><th>Pieces</th><th>Litres</th><th>Crates issued</th><th>Returned</th><th>Checked by</th></tr></thead><tbody>'+L.map(x=>'<tr data-d="'+x.d+'" style="cursor:pointer"><td><b>'+dmy(x.d).slice(0,6)+'</b></td><td>'+x.routes+'</td><td><b>'+x.n+'</b></td><td>'+lit(x.q).toFixed(2)+'</td><td>'+(x.issued??'')+'</td><td>'+(x.returned??'')+'</td><td>'+esc(x.by||'')+'</td></tr>').join('')+'</tbody></table></div><div class="btns"><button id="nMx">Download this month (Excel)</button></div>':'<p class="note">'+(loaded?(NE.state==='ok'?'No near-expiry records in this month.':'Records could not be loaded. Check the message above.'):'Loading…')+'</p>');
+  (L.length?'<div class="scroll"><table><thead><tr><th>Date</th><th>Routes</th><th>Pieces</th><th>Litres</th><th>Crates issued</th><th>Returned</th><th>Checked by</th></tr></thead><tbody>'+L.map(x=>'<tr data-d="'+x.d+'" style="cursor:pointer"><td><b>'+dmy(x.d).slice(0,6)+'</b></td><td>'+x.routes+'</td><td><b>'+x.n+'</b></td><td>'+lit(x.q).toFixed(2)+'</td><td>'+(x.issued??'')+'</td><td>'+(x.returned??'')+'</td><td>'+esc(x.by||'')+'</td></tr>').join('')+'</tbody></table></div><div class="btns"><button id="nMx">Download this month (Excel)</button><button class="wa" id="nMw">Send on WhatsApp</button></div><div class="msg okm" id="nMm"></div>':'<p class="note">'+(loaded?(NE.state==='ok'?'No near-expiry records in this month.':'Records could not be loaded. Check the message above.'):'Loading…')+'</p>');
  $('nMonth').onchange=e=>{if(e.target.value){NE.month=e.target.value;drawNRec()}};
  el.querySelectorAll('tr[data-d]').forEach(t=>t.onclick=()=>{NE.day=t.dataset.d;NE.manual=NE.day!==S.day;NE.mode='total';drawNear();nPull(NE.day);$('v-near').scrollIntoView({block:'start'})});
+ if($('nMw'))$('nMw').onclick=()=>{const A=L.slice().reverse(),T=f=>A.reduce((a,x)=>a+(+f(x)||0),0);sendTSV('Near expiry '+mo,['Near expiry records','Month\t'+mo,['Date','Routes'].concat(P.map(p=>p.c),['Pieces','Litres','Crates issued','Crates returned','Checked by']).join('\t')].concat(A.map(x=>[dmy(x.d),x.routes].concat(P.map(p=>+x.q[p.c]||0),[x.n,lit(x.q).toFixed(2),x.issued??'',x.returned??'',x.by||'']).join('\t')),[['Total',''].concat(P.map(p=>T(x=>x.q[p.c])),[T(x=>x.n),T(x=>lit(x.q)).toFixed(2),T(x=>x.issued),T(x=>x.returned),'']).join('\t')]).join('\n'),'nMm')};
  if($('nMx'))$('nMx').onclick=()=>{const B={b:1,x:1,a:'center',g:1},R={g:1,a:'right'},A=L.slice().reverse(),e=A.length+3;
   const rows=[[['Near expiry '+mo,{b:1,s:14}]],[],[['Date',B],['Routes',B]].concat(P.map(p=>[p.c,B]),[['Pieces',B],['Litres',B],['Crates issued',B],['Crates returned',B],['Checked by',B]])];
   A.forEach(x=>rows.push([[xlDate(x.d),{g:1,n:'d-mmm-yy'}],[x.routes,R]].concat(P.map(p=>[+x.q[p.c]||0,R]),[[x.n,{g:1,b:1,a:'right'}],[lit(x.q),{g:1,a:'right',n:'0.00'}],[x.issued??'',R],[x.returned??'',R],[x.by||'',{g:1}]])));
@@ -1253,7 +1264,7 @@ function drawRep(){
   sum=(k,f)=>L.reduce((s,c)=>s+(+f(c,k)||0),0),cell=(v,i)=>!load&&i===4?varHTML(v===''?null:v):esc(v),big=load?2:3;
  const has=ks.map(k=>({k,n:sum(k.code,C[big][1])}));
  $('rBody').innerHTML='<h2 class="s">'+rName()+' · '+dmy(d)+'</h2><div class="kpis"><div><b>'+L.length+' / '+all.length+'</b><span>'+(load?'Routes loaded':'Routes reconciled')+'</span></div>'+has.map(x=>'<div><b>'+x.n+'</b><span>'+esc(x.k.code)+' '+esc(x.k.name)+'</span></div>').join('')+'</div>'+
-  (L.length?'<button class="go" id="rXls">Download Excel report</button><div class="btns"><button id="rCopy">Copy table</button>'+(load?'<button id="rCsv">Generate load CSV</button>':'')+'</div><div class="msg okm" id="rMsg"></div>'+
+  (L.length?'<button class="go" id="rXls">Download Excel report</button><div class="btns"><button class="wa" id="rWa">Send on WhatsApp</button><button id="rCopy">Copy table</button>'+(load?'<button id="rCsv">Generate load CSV</button>':'')+'</div><div class="msg okm" id="rMsg"></div>'+
    (load?'<p class="note">The CSV has the total load (fresh + carry-over) per route and code. It is a trial layout: check it with the SARA\'S team before the first upload.</p>':'')+
    '<div class="scroll"><table><thead><tr><th>Route</th>'+(a==='*'?'<th>Area</th>':'')+ks.map(k=>C.map(x=>'<th>'+(one?'':esc(k.code)+'<br>')+x[0]+'</th>').join('')).join('')+'<th>By</th><th>Time</th></tr></thead><tbody>'+
    L.map(c=>'<tr><td><b>'+esc(c.r)+'</b></td>'+(a==='*'?'<td>'+esc(hArea(c)||'Depot')+'</td>':'')+ks.map(k=>C.map((x,i)=>'<td>'+(i===big?'<b>'+esc(x[1](c,k.code))+'</b>':cell(x[1](c,k.code),i))+'</td>').join('')).join('')+'<td>'+esc(rBy(c))+'</td><td>'+rAt(c)+'</td></tr>').join('')+
@@ -1263,6 +1274,7 @@ function drawRep(){
  const say=x=>$('rMsg').textContent=x,tag=(one?ks[0].code+' ':'')+rAreaName()+' '+dmy(d),short=RP.off?' Routes from other devices may be missing.':miss.length?' '+miss.length+(miss.length===1?' route is':' routes are')+' not in it yet.':'';
  $('rXls').onclick=()=>{dl(rName()+' '+tag+'.xlsx',rBook(d,L));say('Excel report downloaded.'+(one?'':' It has a Combined sheet and one sheet for each code.')+short)};
  $('rCopy').onclick=()=>copy(rTSV(d,L,ks),'Table copied. In Excel, click cell A1 of a blank sheet and paste.','rMsg');
+ $('rWa').onclick=()=>{if((miss.length||RP.off)&&!confirm((RP.off?'There is no connection, so routes from other devices may be missing.':miss.length+(miss.length===1?' route is':' routes are')+' not in this report yet.')+'\n\nSend it anyway?'))return;sendVia($('rCopy'),rName()+' '+tag)};
  if($('rCsv'))$('rCsv').onclick=()=>{const x=rCSV(d,L,ks);if(!x.n){say('Every load is 0, so there is nothing to put in the CSV.');return}
   if((miss.length||RP.off)&&!confirm((RP.off?'There is no connection, so routes from other devices may be missing.':miss.length+(miss.length===1?' route is':' routes are')+' not loaded yet and will not be in the CSV.')+'\n\nGenerate it anyway?'))return;
   dl('Load '+tag+'.csv',new Blob([x.t],{type:'text/csv;charset=utf-8'}));say('CSV generated: '+x.n+' lines, '+x.q+' crates and pallets. Upload it only once.')}}
@@ -1283,6 +1295,56 @@ function rBook(d,L){const C=rCols(),al=$('rArea').value==='*',o=al?2:1,B={b:1,x:
 $('rKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(RP.k===b.dataset.k)return;RP.k=b.dataset.k;drawRep();loadRep()});
 $('rDay').onchange=loadRep;$('rArea').onchange=$('rCode').onchange=()=>{if(RP.got)drawRep()};
 $('iRep').onclick=()=>{RP.k='load';$('rDay').value=$('iDate').value;show('rep')};
+
+/* ================= SEND AS PDF =================
+   Phones pass a PDF to WhatsApp through their own share screen, where the person picks a chat or a group. */
+const F=(b,s)=>(b?'bold ':'')+s+'px Arial,Helvetica,sans-serif';
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.textBaseline='middle';return[c,x]};
+/* small PDF writer: one JPEG picture on each A4 page */
+function pdfOf(cs){const te=new TextEncoder(),parts=[],at=[0];let len=0;const add=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length},obj=(n,f)=>{at[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
+ add('%PDF-1.4\n');obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add('<</Type/Pages/Count '+cs.length+'/Kids['+cs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+ cs.forEach((c,i)=>{const n=3+i*3,L=c.width>c.height,W=L?842:595,H=L?595:842,b=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);const s='q '+W+' 0 0 '+H+' 0 0 cm /P Do Q';
+  obj(n,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</P '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>'));obj(n+1,()=>add('<</Length '+s.length+'>>stream\n'+s+'\nendstream'));
+  obj(n+2,()=>{add('<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+u.length+'>>stream\n');add(u);add('\nendstream')})});
+ const x=len,N=at.length;add('xref\n0 '+N+'\n0000000000 65535 f \n'+at.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+N+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+let READY=null;
+async function sendFile(name,cs,el){const say=x=>{if($(el))$(el).textContent=x},fn=name.replace(/[^\p{L}\d ._-]/gu,'').trim()+'.pdf';
+ const f=READY&&READY.name===fn&&READY.size?READY:new File([pdfOf(await cs())],fn,{type:'application/pdf'});READY=null;
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{say('Choose WhatsApp, then the chat or group.');await navigator.share({files:[f],title:name});say('Handed over to the app you chose.');return}
+  catch(e){if(e.name==='AbortError'){say('Not sent.');return}if(e.name==='NotAllowedError'){READY=f;say('The PDF is ready. Tap the button once more to send it.');return}}}
+ dl(fn,f);say('This device cannot pass the file to WhatsApp directly. The PDF is downloaded: attach it in WhatsApp.')}
+/* first line title, second line date, third line headings, then the rows */
+function tablePages(txt){
+ const R=txt.split('\n').map(l=>l.split('\t')),one=R[2][0]==='Date'&&R[2][1]==='Route';if(one)R.slice(2).forEach(r=>r.shift()); /* the date is already in the heading */
+ const title=R[0].filter(Boolean).join(' · '),sub=(R[1]||[]).filter(Boolean).join(': '),head=R[2],body=R.slice(3).filter(r=>r.some(c=>c!=='')),n=head.length;
+ body.forEach(r=>{while(r.length<n)r.push('')});const[,m]=cv(1,1),num=s=>/^[+\-−]?\d[\d.]*$/.test(s),last=r=>/^(Total|Grand total|Average)/.test(r[0]);
+ let W=1654,H=2339,fs=30,w=[],pad;const fit=()=>{pad=fs*.45;m.font=F(1,fs);w=head.map((h,i)=>Math.max(...String(h).split(' ').map(x=>m.measureText(x).width),...body.map(r=>last(r)&&!i?0:m.measureText(r[i]).width),fs)+pad*2);w[0]=Math.max(w[0],...body.filter(r=>last(r)&&r[1]!=='').map(r=>m.measureText(r[0]).width+pad*2));return w.reduce((a,b)=>a+b,0)<=W-160};
+ while(!fit()&&fs>22)fs--;if(!fit()){W=2339;H=1654;fs=30;while(!fit()&&fs>11)fs-=.5}
+ const sum=w.reduce((a,b)=>a+b,0),avail=W-160;w=w.map(x=>x*Math.min(avail/sum,1.7));const tw=w.reduce((a,b)=>a+b,0),x0=(W-tw)/2,rh=fs*1.7;
+ m.font=F(1,fs);const hl=head.map((h,i)=>{const o=[];String(h).split(' ').forEach(s=>{const c=o.length?o[o.length-1]+' '+s:s;if(o.length&&m.measureText(c).width<=w[i]-pad*2)o[o.length-1]=c;else o.push(s)});return o}),hh=Math.max(...hl.map(a=>a.length))*fs*1.2+fs*.8;
+ const per=Math.max(1,Math.floor((H-300-hh-70)/rh)),pages=[];for(let i=0;i<Math.max(1,body.length);i+=per)pages.push(body.slice(i,i+per));
+ const vi=head.map(h=>/Variance/.test(h)),now=new Date();body.forEach(r=>vi.forEach((v,i)=>{if(v&&/^[1-9]\d*$/.test(r[i]))r[i]='+'+r[i]}));
+ return pages.map((rs,pi)=>{const[c,x]=cv(W,H);let y=95;x.fillStyle='#0b1f3a';x.font=F(1,44);let ts=44;while(x.measureText(title).width>W-160&&ts>20)x.font=F(1,--ts);x.fillText(title,80,y);x.font=F(0,30);x.fillStyle='#3a4a63';x.fillText(sub,80,y+=54);x.fillStyle='#d9a92f';x.fillRect(80,y+34,W-160,5);y+=66;
+  x.fillStyle='#0b1f3a';x.fillRect(x0,y,tw,hh);let X=x0;x.font=F(1,fs);x.fillStyle='#fff';x.textAlign='center';hl.forEach((a,i)=>{a.forEach((s,k)=>x.fillText(s,X+w[i]/2,y+hh/2+(k-(a.length-1)/2)*fs*1.2));X+=w[i]});y+=hh;
+  rs.forEach((r,ri)=>{const T=last(r);x.fillStyle=T?'#e8edf5':ri%2?'#f6f8fb':'#fff';x.fillRect(x0,y,tw,rh);X=x0;r.slice(0,n).forEach((v,i)=>{const N=num(v);x.font=F(T||!i,fs);x.fillStyle=vi[i]&&N&&parseFloat(v.replace('−','-'))?(/^[-−]/.test(v)?'#b3261e':'#1b7f4b'):'#111';x.textAlign=N&&i?'right':'left';x.fillText(v,N&&i?X+w[i]-pad:X+pad,y+rh/2+1);X+=w[i]});x.strokeStyle='#c9d1de';x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y+rh);x.lineTo(x0+tw,y+rh);x.stroke();y+=rh});
+  x.fillStyle='#5b6880';x.font=F(0,22);x.textAlign='left';x.fillText('TallyUp · Created by Alswell Kwesi Agodzo',80,H-50);x.textAlign='right';x.fillText(dmy(ymd(now))+' '+hm(now)+' · page '+(pi+1)+' of '+pages.length,W-80,H-50);return c})}
+function sendTSV(name,txt,el){return sendFile(name,()=>tablePages(txt),el)}
+/* the docket, drawn like the printed one */
+const sendDocket=(day,el)=>sendFile('Near expiry docket '+dmy(day),()=>docketPages(day),el);
+async function docketPages(day){
+ const[c,x]=cv(1654,2339),L=nLines(day),cr=nGet(day,'CRATES')||{},C=NC(),lg=nLogo(),x0=140,W=1374;let y=110;
+ if(lg)try{const im=new Image();im.src=lg.src;await im.decode();const k=Math.min(420/im.width,170/im.height);x.drawImage(im,827-im.width*k/2,y,im.width*k,im.height*k);y+=im.height*k+36}catch(e){}
+ const cell=(X,w,s,o={})=>{const h=o.h||52;x.fillStyle=o.k?'#000':'#fff';x.fillRect(X,y,w,h);x.strokeStyle='#000';x.lineWidth=2.5;x.strokeRect(X,y,w,h);x.fillStyle=o.k?'#fff':'#000';let z=28;x.font=F(o.b,z);while(x.measureText(s).width>w-24&&z>14)x.font=F(o.b,--z);x.textAlign=o.a||'left';x.fillText(s,o.a==='right'?X+w-14:o.a==='center'?X+w/2:X+14,y+h/2+1)};
+ cell(x0,W,'Product issue Docket : Fresh',{k:1,b:1,a:'center'});y+=52;cell(x0,200,'Date',{k:1});cell(x0+200,674,dmy(day));cell(x0+874,500,C.site||'',{k:1,a:'center'});y+=52;if(C.contractor){cell(x0,200,'Contractor',{k:1});cell(x0+200,1174,C.contractor);y+=52}y+=28;
+ const w=[200,774,200,200],row=(a,o)=>{let X=x0;a.forEach((s,i)=>{cell(X,w[i],String(s),{...o,a:o&&o.a||(i>1?'right':'left')});X+=w[i]});y+=52};
+ row(['SKU','Desc.','Total','Litres'],{k:1,b:1,a:'center'});L.forEach(l=>row([l.c,l.d,l.n,l.lit.toFixed(2)]));
+ [['ISSUED',cr.issued],['RETURN',cr.returned]].forEach(([n,v])=>{cell(x0,200,C.crate);cell(x0+200,774,'PURPLE CRATE - '+n);cell(x0+974,400,String(v??''),{a:'center'});y+=52});
+ row(['Total','',L.reduce((a,l)=>a+l.n,0),r2(L.reduce((a,l)=>a+l.lit,0)).toFixed(2)],{b:1});
+ y+=50;x.fillStyle='#000';x.font=F(1,30);x.textAlign='center';x.fillText('Upon Issue',827,y);y+=40;cell(x0,824,'',{h:190});cell(x0+824,550,'',{h:190});y+=190;cell(x0,824,'Stock controller Sign',{b:1,a:'center'});cell(x0+824,550,'Receiver Sign',{b:1,a:'center'});
+ return[c]}
+$('waQ').onclick=()=>sendVia($('copyQ'),'Queue timings '+dmy(S.day));$('waX').onclick=()=>sendVia($('copyX'),'Crate details '+dmy(S.day));$('waC').onclick=()=>sendVia($('copyC'),'Carry-over '+dmy(S.day));
+$('waHQ').onclick=()=>sendVia($('hCopyQ'),'Queue timings '+($('hDate').value?dmy($('hDate').value):''));$('waHX').onclick=()=>sendVia($('hCopy'),'Crate details '+($('hDate').value?dmy($('hDate').value):''));
 
 /* start-up: connection and lock first, so a problem in one screen can never stop the app */
 checkLock();status();
