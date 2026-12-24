@@ -954,16 +954,19 @@ function nOpen(r){if(!signedIn()){checkLock();return}if(!route(r)){NE.msg='Route
  if(!d||d.r!==r||d.day!==NE.day)S.nearDraft={day:NE.day,r,q:old?{...old.q}:{},counter:old?old.counter:'',isEdit:!!old};
  save();drawNear();$('v-near').scrollIntoView({block:'start'})}
 /* ----- the simple first page: 1 collect, 2 docket. Everything used now and then is under More ----- */
+/* salesmen can send until the milk check is ticked; reopening takes the tick away again */
+const nClosed=day=>{const c=nGet(day,'CHECK');return c&&c.on?c:null};
+function nReopen(){if(!signedIn()){checkLock();return}NE.recr=false;NE.none='';nPut(NE.day,'CHECK',{none:[],on:false,snap:'',by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear()}
 function drawNHome(){
  const el=$('nBody'),day=NE.day,td=day===S.day,on=!!NC().sk,w=nWait(day),recs=nRecs(day),ready=nCrOk(day),chip=(r,ok)=>'<button type="button" data-r="'+esc(r)+'" class="'+(ok?'ok':'')+'">'+esc(r)+(ok?' ✓':'')+'</button>';
  el.innerHTML=(NE.msg?'<p class="good">'+esc(NE.msg)+'</p>':'')+(td?'':'<p class="warn">You are looking at '+dmy(day)+'.</p>')+
-  '<div class="card"><h2 style="margin:0;font-size:24px">1. Collect</h2>'+(on&&td?'<p class="note">Salesmen scan the code and send their own count.</p><button class="go y" id="nSales">Show sales code</button>':'<p class="note">'+(td?'Sales entry is off, so enter the count for each route here.':'Enter or correct a count for this day.')+'</p><button class="go y" id="nEnter">Enter a count</button>')+
+  '<div class="card"><h2 style="margin:0;font-size:24px">1. Collect</h2>'+(on&&td&&nClosed(day)?'<div class="warn" style="margin-top:10px">Closed for salesmen: '+esc(nClosed(day).byName||'')+' ticked the milk check at '+hm(nClosed(day).at)+'.<br><button type="button" id="nOpenS" style="margin-top:10px">Reopen for salesmen</button></div>':'')+(on&&td?'<p class="note">Salesmen scan the code and send their own count.</p><button class="go y" id="nSales">Show sales code</button>':'<p class="note">'+(td?'Sales entry is off, so enter the count for each route here.':'Enter or correct a count for this day.')+'</p><button class="go y" id="nEnter">Enter a count</button>')+
   '<p style="margin:16px 0 6px"><b>Received: '+recs.length+'</b></p>'+(recs.length?'<div class="pend">'+recs.map(x=>chip(x.r,1)).join('')+'</div>':'<p class="note" style="margin:0">No counts yet.</p>')+
   (w.length?'<p style="margin:16px 0 6px"><b>Still waiting: '+w.length+'</b></p><div class="pend" id="nHW">'+w.map(r=>chip(r)).join('')+'</div><p class="note" style="margin-bottom:0">These vans are reconciled, but no near expiry was sent. Remind the salesman, or tap the route to enter it for him.</p>':'')+'</div>'+
   '<div class="card" style="margin-top:14px"><h2 style="margin:0;font-size:24px">2. Docket</h2><p class="note">'+(ready?'The docket is ready.':'When all vans are in, check the milk, count the crates and get the docket.')+'</p><button class="go" id="nFin">'+(ready?'Open docket':'Start docket')+'</button></div>'+
   '<div class="btns" style="margin-top:14px"><button type="button" id="nMore" aria-expanded="'+!!NE.more+'">'+(NE.more?'Less ▴':'More ▾')+'</button>'+(NE.more?(on&&td?'<button type="button" id="nEnter">Enter a count myself</button>':'')+'<button type="button" id="nMC">Contractor crates</button><button type="button" id="nMR">Records</button>':'')+'</div>';
  el.querySelectorAll('.pend button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r));
- if($('nSales'))$('nSales').onclick=showSales;if($('nEnter'))$('nEnter').onclick=()=>nGo('count');
+ if($('nSales'))$('nSales').onclick=showSales;if($('nOpenS'))$('nOpenS').onclick=()=>{if(confirm('Reopen for salesmen? After they send, check the milk and tick again.')){NE.msg='Open again. Salesmen can send now.';nReopen()}};if($('nEnter'))$('nEnter').onclick=()=>nGo('count');
  $('nFin').onclick=()=>nGo('total');$('nMore').onclick=()=>{NE.more=!NE.more;NE.msg='';drawNear()};
  if(NE.more){$('nMC').onclick=()=>nGo('crates');$('nMR').onclick=()=>nGo('rec')}
 }
@@ -1032,7 +1035,7 @@ function drawNTotal(){
   '<div class="btns"><button id="nCopyT">Copy totals for my template</button><button id="nCopyR">Copy counts by route</button></div>'+
   '<div class="scroll"><table>'+(recs.length?'<thead><tr><th>Route</th>'+L.map(x=>'<th>'+esc(x.c)+'</th>').join('')+'<th>Total</th><th>Counted by</th><th>Saved by</th></tr></thead><tbody>'+recs.map(x=>'<tr><td><b>'+esc(x.r)+'</b></td>'+L.map(p=>'<td>'+((x.q||{})[p.c]||'')+'</td>').join('')+'<td><b>'+Object.values(x.q||{}).reduce((a,b)=>a+b,0)+'</b></td><td>'+esc(x.counter||'')+'</td><td>'+esc(x.byName||'')+'</td></tr>').join('')+'</tbody>':'<tr><td>No routes counted yet.</td></tr>')+'</table></div></details>';
  $('nDet').ontoggle=e=>NE.det=e.target.open;
- if($('nRe1'))$('nRe1').onclick=()=>{if(!signedIn()){checkLock();return}NE.recr=false;NE.none='';nPut(day,'CHECK',{none:[],on:false,snap:'',by:S.staffNo,byName:staffName(S.staffNo)||S.staffNo,at:Date.now()});drawNear()};
+ if($('nRe1'))$('nRe1').onclick=nReopen;
  if($('nRe2'))$('nRe2').onclick=()=>{NE.recr=true;drawNear()};
  if(step===2)nCrBind(day,()=>{NE.recr=false;drawNear()});
  if($('nNone')){$('nNone').onchange=e=>{NE.none=e.target.checked?wk:'';e.target.blur();drawNear()};el.querySelectorAll('#nWaitP button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r))}
