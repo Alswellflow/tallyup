@@ -131,7 +131,7 @@ button.wa{border-color:light-dark(#1b7f4b,#5fce93);color:light-dark(#14663b,#9be
 .good{border-left:5px solid var(--ok);background:light-dark(#e6f2ea,#1d3325);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .nl td:nth-child(2),.nl th:nth-child(2){text-align:left;white-space:normal}
-#npTbl input{min-width:76px}#npTbl td:nth-child(2) input{min-width:230px}
+.prow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,#8884)}.prow div{flex:1;min-width:0}.prow b{font-size:18px}.prow span{display:block;font-size:14px;color:var(--mut)}.prow button{min-height:44px;flex:none}.prow .rm{color:var(--bad);border-color:var(--bad)}
 #printBox{display:none}
 .row[hidden],.btns[hidden],.card[hidden]{display:none!important}
 #nModes{gap:6px}#nModes button{padding:0 2px;font-size:15px;min-width:0}
@@ -281,8 +281,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Near expiry</h2>
 <p class="note">Products the contractor collects, and the details printed on the docket. Litres are per piece.</p>
 <div class="row"><label>Contractor name<input id="npCon" autocomplete="off" placeholder="e.g. company name"></label><label>Depot on docket<input id="npSite" autocomplete="off"></label></div>
-<div class="scroll" style="margin-top:10px"><table class="st" id="npTbl"></table></div>
-<div class="btns"><button id="npAdd">Add product</button></div>
+<h3 style="margin:18px 0 6px;font-size:18px">Products (SKU)</h3>
+<div id="npTbl"></div>
+<div id="npForm"></div>
+<div class="btns"><button id="npAdd">+ Add product</button></div>
+<div class="msg okm" id="npPM"></div>
 <p class="note" style="margin-top:14px"><b>Docket logo.</b> Choose the logo picture used on your official docket. It is kept on this device only, so add it on each device that prints dockets.</p>
 <div id="npLogoBox" style="background:#fff;border-radius:10px;padding:10px;text-align:center" hidden><img id="npLogoImg" alt="Docket logo" style="max-width:180px;max-height:72px"></div>
 <label>Logo picture<input type="file" id="npLogo" accept="image/*" style="padding:8px 12px"></label>
@@ -437,7 +440,7 @@ function redraw(){
  drawWho();$('salesBtn').hidden=!NC().sk;
  if(!$('v-today').hidden)drawToday();
  if(!$('v-outer').hidden){if(OS.m==='report')drawOuter();else if(OS.m==='recon')oRecPend()}
- if(!$('v-setup').hidden&&!$('v-setup').contains(document.activeElement))drawSetup();
+ if(!$('v-setup').hidden&&!$('ppS')&&!$('v-setup').contains(document.activeElement))drawSetup();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 addEventListener('online',()=>{offline=false;status();pull()});
@@ -1220,17 +1223,24 @@ function drawNearSetup(){const n=NC(),p=n.period||(n.period={}),ok=m=>{save();pu
  $('npCon').onchange=e=>{n.contractor=e.target.value.trim();ok()};$('npSite').onchange=e=>{n.site=e.target.value.trim();ok()};$('npPer').onchange=e=>{p.name=e.target.value.trim();ok()};
  $('npOpen').onchange=e=>{const v=e.target.value.trim().replace('−','-');if(!/^[+-]?\d+$/.test(v)){$('npMsg').textContent='Opening variance must be a whole number, e.g. -40.';e.target.value=p.open||0;return}p.open=+v;ok()};
  ['npFrom','npTo'].forEach(i=>$(i).onchange=e=>{p[i==='npFrom'?'from':'to']=e.target.value;ok(p.from&&p.to&&p.from>p.to?'The first date is after the last date. Please correct it.':'')});
- $('npTbl').innerHTML='<thead><tr><th>SKU</th><th style="text-align:left">Description</th><th>Litres</th><th>Pieces per crate</th><th></th></tr></thead><tbody>'+n.products.map((x,i)=>'<tr><td><input data-i="'+i+'" data-k="c" inputmode="numeric" aria-label="SKU" value="'+esc(x.c)+'"></td><td><input data-i="'+i+'" data-k="d" aria-label="Description" value="'+esc(x.d)+'"></td><td><input data-i="'+i+'" data-k="l" inputmode="decimal" aria-label="Litres per piece" value="'+esc(x.l)+'"></td><td><input data-i="'+i+'" data-k="k" inputmode="numeric" aria-label="Pieces per crate" value="'+esc(x.k??'')+'"></td><td><button class="del" data-i="'+i+'" aria-label="Remove">×</button></td></tr>').join('')+'</tbody>';
- $('npTbl').querySelectorAll('input').forEach(i=>i.onchange=()=>{const x=n.products[i.dataset.i],k=i.dataset.k;let v=i.value.trim();
-  if(k==='k'){if(v&&!/^[1-9]\d*$/.test(v)){$('npMsg').textContent='Pieces per crate must be a whole number, e.g. 20.';i.value=x.k??'';return}v=v?+v:null}
-  if(k==='l'){v=+v.replace(',','.');if(!(v>=0)){$('npMsg').textContent='Litres must be a number, e.g. 0.5.';i.value=x.l;return}}
-  if(k==='c'&&v&&n.products.some(y=>y!==x&&y.c===v)){$('npMsg').textContent='SKU '+v+' is already in the list.';i.value=x.c;return}
-  x[k]=v;ok()});
- $('npTbl').querySelectorAll('.del').forEach(b=>b.onclick=()=>{const x=n.products[b.dataset.i];if(!confirm('Remove '+(x.c||'this product')+' from the list?'))return;n.products.splice(b.dataset.i,1);ok();drawNearSetup()});
+ const say=x=>$('npPM').textContent=x,form=x=>{const nw=!x;$('npAdd').hidden=true;say('');
+  $('npForm').innerHTML='<div class="card" style="margin-top:12px"><b>'+(nw?'New product':'Edit '+esc(x.c))+'</b><div class="row" style="margin-top:8px"><label>SKU code<input id="ppC" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="e.g. 20400" value="'+esc(nw?'':x.c)+'"></label><label>Litres per piece<input id="ppL" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.5" value="'+esc(nw?'':x.l||'')+'"></label></div><label style="margin-top:10px">Description<input id="ppD" autocomplete="off" maxlength="60" value="'+esc(nw?'':x.d)+'"></label><label style="margin-top:10px">Pieces in one purple crate<input id="ppK" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="e.g. 10" value="'+esc(nw?'':x.k??'')+'"></label><button class="go" id="ppS" style="margin-top:14px">Save product</button><div class="btns" style="margin-bottom:0"><button type="button" id="ppX">Cancel</button></div><div class="msg" id="ppM"></div></div>';
+  const bad=(id,m)=>{$('ppM').textContent=m;$(id).focus()};$('ppC').focus();$('npForm').scrollIntoView({block:'nearest'});
+  $('ppX').onclick=()=>drawNearSetup();
+  $('ppS').onclick=()=>{const c=$('ppC').value.trim(),d=$('ppD').value.trim(),l=+$('ppL').value.trim().replace(',','.'),k=$('ppK').value.trim();
+   if(!/^\d{3,10}$/.test(c))return bad('ppC','The SKU code must be numbers only, e.g. 20400.');
+   if(n.products.some(y=>y!==x&&y.c===c))return bad('ppC','SKU '+c+' is already in the list.');
+   if(!(l>0))return bad('ppL','Enter the litres in one piece, e.g. 0.5.');if(!d)return bad('ppD','Write the description.');
+   if(!/^[1-9]\d*$/.test(k))return bad('ppK','Enter how many pieces fill one purple crate.');
+   if(nw)n.products.push({c,d,l,k:+k});else Object.assign(x,{c,d,l,k:+k});ok();drawNearSetup();say('SKU '+c+(nw?' added.':' saved.'))}};
+ n.products=n.products.filter(x=>x.c);$('npForm').innerHTML='';$('npAdd').hidden=false;say('');
+ $('npTbl').innerHTML=n.products.map((x,i)=>'<div class="prow"><div><b>'+esc(x.c)+'</b><span>'+esc(x.d)+'</span><span>'+esc(x.l)+' L · '+(x.k?esc(x.k)+' per crate':'<b style="font-size:14px;color:var(--bad)">pieces per crate missing</b>')+'</span></div><button type="button" class="ed" data-i="'+i+'" aria-label="Edit '+esc(x.c)+'">Edit</button><button type="button" class="rm" data-i="'+i+'" aria-label="Remove '+esc(x.c)+'">Remove</button></div>').join('');
+ $('npTbl').querySelectorAll('.ed').forEach(b=>b.onclick=()=>form(n.products[b.dataset.i]));
+ $('npTbl').querySelectorAll('.rm').forEach(b=>b.onclick=()=>{const x=n.products[b.dataset.i];if(!confirm('Remove SKU '+x.c+' ('+x.d+')?\n\nIt leaves the counting pages and new dockets. Records of earlier days are kept.'))return;n.products.splice(b.dataset.i,1);ok();drawNearSetup();$('npPM').textContent='SKU '+x.c+' removed.'});
  const lg=nLogo();$('npLogoBox').hidden=$('npLogoDel').hidden=!lg;if(lg)$('npLogoImg').src=lg.src;$('npLogo').value='';
  $('npLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const L=await nLogoRead(f);localStorage.setItem('tallyLogo',JSON.stringify(L));drawNearSetup();$('npMsg').textContent='Logo saved on this device.'}catch(x){$('npMsg').textContent='That picture could not be used. Try a PNG or JPG.'}};
  $('npLogoDel').onclick=()=>{try{localStorage.removeItem('tallyLogo')}catch(e){}drawNearSetup();$('npMsg').textContent='Logo removed from this device.'};
- $('npAdd').onclick=()=>{n.products.push({c:'',d:'',l:0});save();drawNearSetup();const a=$('npTbl').querySelectorAll('input[data-k=c]');a[a.length-1].focus()};
+ $('npAdd').onclick=()=>form();
 }
 
 /* ================= REPORTS =================
