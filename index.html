@@ -151,6 +151,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button role="tab" id="t-today" aria-selected="false">Today</button>
 <button role="tab" id="t-hist" aria-selected="false">History</button>
 <button role="tab" id="t-outer" aria-selected="false" style="line-height:1.1">Outer<br>area</button>
+<button role="tab" id="t-rep" aria-selected="false">Reports</button>
 <button role="tab" id="t-setup" aria-selected="false">Setup</button>
 </nav></div><div class="kente"></div></header>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto">
@@ -202,6 +203,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="iArea"></div>
 <h2 class="s">Still to issue</h2>
 <div class="pend" id="iPend"></div>
+<div class="btns" style="margin-top:16px"><button type="button" id="iRep">Open current load report</button></div>
 </section>
 <section id="v-near" hidden>
 <div class="btns" id="nBackRow" style="margin-top:0"><button type="button" id="nHome">‹ Back to near expiry</button></div>
@@ -242,6 +244,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="seg" id="oModes"><button type="button" data-m="recon">Recon</button><button type="button" data-m="issue">Issue</button><button type="button" data-m="report">Report</button></div>
 <div id="oHead"></div>
 <div id="oBody"></div>
+</section>
+<section id="v-rep" hidden>
+<div class="seg" id="rKind"><button type="button" data-k="load">Current load</button><button type="button" data-k="recon">Reconciliation</button></div>
+<div class="row"><label>Date<input type="date" id="rDay"></label><label>Routes<select id="rArea"></select></label></div>
+<label style="margin-top:10px">Crate code<select id="rCode"></select></label>
+<div class="msg" id="rWarn"></div>
+<div id="rBody"></div>
 </section>
 <section id="v-setup" hidden>
 <h2 class="s" style="margin-top:0">Team sheet</h2>
@@ -471,8 +480,8 @@ function oIssuePend(){const el=$('oIPend');if(!el)return;const d=$('iDate').valu
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('iRoute').value=b.dataset.r;$('iOpen').click()});}
 
 /* ---------- tabs ---------- */
-const tabs=['recon','issue','near','today','hist','outer','setup'];
-function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='setup'){drawLock();drawSetup()}}
+const tabs=['recon','issue','near','today','hist','outer','rep','setup'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('v-'+x).hidden=x!==t});homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
 
 /* ---------- recon ---------- */
@@ -1209,6 +1218,68 @@ function drawNearSetup(){const n=NC(),p=n.period||(n.period={}),ok=m=>{save();pu
  $('npLogoDel').onclick=()=>{try{localStorage.removeItem('tallyLogo')}catch(e){}drawNearSetup();$('npMsg').textContent='Logo removed from this device.'};
  $('npAdd').onclick=()=>{n.products.push({c:'',d:'',l:0});save();drawNearSetup();const a=$('npTbl').querySelectorAll('input[data-k=c]');a[a.length-1].focus()};
 }
+
+/* ================= REPORTS =================
+   Two reports, current load and reconciliation, each combined or for one crate code. */
+const RP={k:'load',m:{},got:'',busy:0};
+const rCols=()=>RP.k==='load'?
+ [['Fresh load',(c,k)=>num(c.issueFresh,k)],['Carry-over',(c,k)=>num(c.issueCarry,k)],['Total load',(c,k)=>num(c.issueFresh,k)+num(c.issueCarry,k),(a)=>a[0]+'+'+a[1]]]:
+ [['Issued',(c,k)=>{const v=(c.issued||{})[k];return v===''||v==null?'':+v}],['Fresh return',(c,k)=>num(c.fresh,k)],['Carry-over',(c,k)=>num(c.carry,k)],['HHT total',(c,k)=>num(c.fresh,k)+num(c.carry,k),(a)=>a[1]+'+'+a[2]],['Variance',(c,k)=>varOf(c,k)??'',(a)=>a[1]+'-'+a[0]]];
+const rName=()=>RP.k==='load'?'Current load':'Reconciliation';
+const rBy=c=>RP.k==='load'?(c.issueByName||c.issueBy||''):byName(c);
+const rAt=c=>hm(RP.k==='load'?c.issueAt:c.end);
+function rList(){const a=$('rArea').value;return Object.values(RP.m).filter(c=>c&&(RP.k==='load'?c.issueAt:c.end)&&(a==='*'||hArea(c)===a)).sort((x,y)=>ordIx(x.r)-ordIx(y.r)||String(x.r).localeCompare(String(y.r),undefined,{numeric:true}))}
+const rKs=()=>S.setup.crates.filter(k=>!$('rCode').value||k.code===$('rCode').value);
+const rAreaName=()=>{const a=$('rArea').value;return a==='*'?'All routes':a?'Outer area '+a:'Depot routes'};
+function showRep(kind){if(kind)RP.k=kind;
+ const a=$('rArea').value||'',c=$('rCode').value||'';
+ $('rArea').innerHTML='<option value="">Depot routes</option>'+AREAS().map(x=>'<option value="'+esc(x)+'">Outer area · '+esc(x)+'</option>').join('')+'<option value="*">All routes</option>';$('rArea').value=a;if($('rArea').value!==a)$('rArea').value='';
+ $('rCode').innerHTML='<option value="">Combined: all codes</option>'+S.setup.crates.map(k=>'<option value="'+esc(k.code)+'">'+esc(k.code)+' · '+esc(k.name)+'</option>').join('');$('rCode').value=c;if($('rCode').value!==c)$('rCode').value='';
+ if(!$('rDay').value)$('rDay').value=RP.k==='load'?defSales():S.day;loadRep()}
+async function loadRep(){const d=$('rDay').value,n=++RP.busy;$('rWarn').textContent='';if(!d)return;
+ if(RP.got!==d){RP.m={};RP.got=''}
+ if(!RP.got)$('rBody').innerHTML='<p class="note">Loading…</p>';
+ let m={},off=false;
+ try{if(!S.syncUrl)throw 0;const j=await api({action:'load',day:d});(j.recons||[]).forEach(c=>{if(c&&c.day===d)m[c.r]=c})}catch(e){off=true;m=RP.got===d?RP.m:{...(d===S.day?S.recons:ICache[d]||{})}}
+ if(n!==RP.busy)return;
+ S.queue.forEach(q=>{if(q.action==='saveRecon'&&q.recon&&q.recon.day===d)m[q.recon.r]=q.recon});
+ RP.m=m;RP.got=d;if(off)$('rWarn').textContent='No connection. This shows only what is on this device, so routes may be missing.';RP.off=off;drawRep()}
+function drawRep(){
+ $('rKind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===RP.k));
+ const d=$('rDay').value,L=rList(),ks=rKs(),C=rCols(),a=$('rArea').value,all=uniq().filter(x=>a==='*'||(x.area||'')===a),miss=all.filter(x=>!L.some(c=>c.r===x.r)),load=RP.k==='load',one=ks.length===1,
+  sum=(k,f)=>L.reduce((s,c)=>s+(+f(c,k)||0),0),cell=(v,i)=>!load&&i===4?varHTML(v===''?null:v):esc(v),big=load?2:3;
+ const has=ks.map(k=>({k,n:sum(k.code,C[big][1])}));
+ $('rBody').innerHTML='<h2 class="s">'+rName()+' · '+dmy(d)+'</h2><div class="kpis"><div><b>'+L.length+' / '+all.length+'</b><span>'+(load?'Routes loaded':'Routes reconciled')+'</span></div>'+has.map(x=>'<div><b>'+x.n+'</b><span>'+esc(x.k.code)+' '+esc(x.k.name)+'</span></div>').join('')+'</div>'+
+  (L.length?'<button class="go" id="rXls">Download Excel report</button><div class="btns"><button id="rCopy">Copy table</button>'+(load?'<button id="rCsv">Generate load CSV</button>':'')+'</div><div class="msg okm" id="rMsg"></div>'+
+   (load?'<p class="note">The CSV has the total load (fresh + carry-over) per route and code. It is a trial layout: check it with the SARA\'S team before the first upload.</p>':'')+
+   '<div class="scroll"><table><thead><tr><th>Route</th>'+(a==='*'?'<th>Area</th>':'')+ks.map(k=>C.map(x=>'<th>'+(one?'':esc(k.code)+'<br>')+x[0]+'</th>').join('')).join('')+'<th>By</th><th>Time</th></tr></thead><tbody>'+
+   L.map(c=>'<tr><td><b>'+esc(c.r)+'</b></td>'+(a==='*'?'<td>'+esc(hArea(c)||'Depot')+'</td>':'')+ks.map(k=>C.map((x,i)=>'<td>'+(i===big?'<b>'+esc(x[1](c,k.code))+'</b>':cell(x[1](c,k.code),i))+'</td>').join('')).join('')+'<td>'+esc(rBy(c))+'</td><td>'+rAt(c)+'</td></tr>').join('')+
+   '</tbody><tfoot><tr><td>Total</td>'+(a==='*'?'<td></td>':'')+ks.map(k=>C.map((x,i)=>'<td>'+cell(sum(k.code,x[1]),i)+'</td>').join('')).join('')+'<td></td><td></td></tr></tfoot></table></div>':'<p class="note">'+(load?'No routes are issued for this date.':'No routes are reconciled for this date.')+'</p>')+
+  (miss.length&&L.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:12px 0">'+(load?'Not loaded: ':'Not reconciled: ')+miss.length+'</summary><p class="note">'+miss.map(x=>esc(x.r)).join(', ')+'</p></details>':'');
+ if(!L.length)return;
+ const say=x=>$('rMsg').textContent=x,tag=(one?ks[0].code+' ':'')+rAreaName()+' '+dmy(d),short=RP.off?' Routes from other devices may be missing.':miss.length?' '+miss.length+(miss.length===1?' route is':' routes are')+' not in it yet.':'';
+ $('rXls').onclick=()=>{dl(rName()+' '+tag+'.xlsx',rBook(d,L));say('Excel report downloaded.'+(one?'':' It has a Combined sheet and one sheet for each code.')+short)};
+ $('rCopy').onclick=()=>copy(rTSV(d,L,ks),'Table copied. In Excel, click cell A1 of a blank sheet and paste.','rMsg');
+ if($('rCsv'))$('rCsv').onclick=()=>{const x=rCSV(d,L,ks);if(!x.n){say('Every load is 0, so there is nothing to put in the CSV.');return}
+  if((miss.length||RP.off)&&!confirm((RP.off?'There is no connection, so routes from other devices may be missing.':miss.length+(miss.length===1?' route is':' routes are')+' not loaded yet and will not be in the CSV.')+'\n\nGenerate it anyway?'))return;
+  dl('Load '+tag+'.csv',new Blob([x.t],{type:'text/csv;charset=utf-8'}));say('CSV generated: '+x.n+' lines, '+x.q+' crates and pallets. Upload it only once.')}}
+/* one line per route and code, zero loads left out */
+function rCSV(d,L,ks){const q=s=>/[",\r\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':String(s),out=[];let s=0;L.forEach(c=>ks.forEach(k=>{const v=num(c.issueFresh,k.code)+num(c.issueCarry,k.code);if(v){s+=v;out.push([d,c.r,k.code,v].map(q).join(','))}}));
+ return{n:out.length,q:s,t:['Date,Route,Item code,Quantity'].concat(out).join('\r\n')+'\r\n'}}
+function rTSV(d,L,ks){const C=rCols(),al=$('rArea').value==='*';return[[rName()+' report',rAreaName()].join('\t'),'Date\t'+dmy(d),['Route'].concat(al?['Area']:[],...ks.map(k=>C.map(x=>k.code+' '+x[0])),['By','Time']).join('\t')].concat(L.map(c=>[c.r].concat(al?[hArea(c)||'Depot']:[],...ks.map(k=>C.map(x=>x[1](c,k.code))),[rBy(c),rAt(c)]).join('\t')),
+ [['Total'].concat(al?['']:[],...ks.map(k=>C.map(x=>L.reduce((s,c)=>s+(+x[1](c,k.code)||0),0)))).join('\t')]).join('\n')}
+/* workbook: Combined first, then one sheet for each code. Totals are live formulas */
+function rBook(d,L){const C=rCols(),al=$('rArea').value==='*',o=al?2:1,B={b:1,x:1,a:'center',g:1},R={g:1,a:'right'},RB={g:1,a:'right',b:1},G={g:1};
+ const sheet=(name,ks,title)=>{const mg=[],w=o+ks.length*C.length,rows=[[[title,{b:1,s:14}]],[[rAreaName()+' · '+dmy(d),{b:1}]],[],[['',B]].concat(al?[['',B]]:[],...ks.map((k,j)=>{const s=o+j*C.length;mg.push(colL(s)+'4:'+colL(s+C.length-1)+'4');return C.map((x,i)=>[i?'':k.code+' '+k.name,B])}),[['',B],['',B]]),
+   [['Route',B]].concat(al?[['Area',B]]:[],...ks.map(()=>C.map(x=>[x[0],B])),[['By',B],['Time',B]])];
+  L.forEach((c,n)=>{const r=n+6;rows.push([[/^[1-9]\d*$/.test(c.r)?+c.r:c.r,{g:1,b:1,a:'center'}]].concat(al?[[hArea(c)||'Depot',G]]:[],...ks.map((k,j)=>{const cs=C.map((_,i)=>colL(o+j*C.length+i)+r);return C.map((x,i)=>{const v=x[1](c,k.code);return[x[2]&&v!==''?{f:x[2](cs),v}:v,i===(RP.k==='load'?2:3)?RB:R]})}),[[rBy(c),G],[rAt(c),{g:1,a:'center'}]]))});
+  const e=L.length+5;rows.push([['Total',{g:1,b:1,a:'center'}]].concat(al?[['',G]]:[],...ks.map((k,j)=>C.map((x,i)=>{const q=colL(o+j*C.length+i);return[{f:'SUM('+q+'6:'+q+e+')',v:L.reduce((s,c)=>s+(+x[1](c,k.code)||0),0)},RB]})),[['',G],['',G]]));
+  return{name,cols:[10].concat(al?[12]:[],Array(ks.length*C.length).fill(13),[20,9]),rows,merge:mg,grid:1,land:ks.length>1,tall:1,freeze:5}};
+ const ks=rKs(),sh=ks.map(k=>sheet(String(k.code).replace(/[\\/?*\[\]:]/g,'').slice(0,31),[k],rName()+' report · '+k.code+' '+k.name));
+ return xlsx(ks.length>1?[sheet('Combined',ks,rName()+' report · all codes')].concat(sh):sh)}
+$('rKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(RP.k===b.dataset.k)return;RP.k=b.dataset.k;drawRep();loadRep()});
+$('rDay').onchange=loadRep;$('rArea').onchange=$('rCode').onchange=()=>{if(RP.got)drawRep()};
+$('iRep').onclick=()=>{RP.k='load';$('rDay').value=$('iDate').value;show('rep')};
 
 /* start-up: connection and lock first, so a problem in one screen can never stop the app */
 checkLock();status();
