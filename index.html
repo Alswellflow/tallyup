@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <script>
 /* one app: the main screen first, then a department. A scanned code or team link goes straight to its own place */
-window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics|live)$/.test(a)?a:'main'})();
+window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':/^#t=/.test(h)?'logistics':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics|live)$/.test(a)?a:'main'})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.dmInst=e;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=false)});
 addEventListener('appinstalled',()=>{window.dmInst=null;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=true)});
 </script>
@@ -323,6 +323,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="msg" id="pinMsg"></div>
 </div>
 <div id="adminArea" hidden>
+<h2 class="s" style="margin-top:0">Safety of the records</h2>
+<div id="secMsg"></div>
+<div class="btns"><button type="button" id="secNew">Someone left? Disconnect all phones</button></div>
 <div class="btns"><button id="lockBtn">Lock setup</button></div>
 <h2 class="s">Work day</h2>
 <p class="note">Recons done before this time count as the previous day, so late-night recons stay with their own day. The Today tab clears itself at this time; past days stay in History.</p>
@@ -550,7 +553,7 @@ const DM=(()=>{
 
  /* ---------- the two outside pages ---------- */
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
- const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync'),h=new URLSearchParams(location.hash.slice(1));
+ const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync')||/^#t=/.test(location.hash),h=new URLSearchParams(location.hash.slice(1));
  const APP=window.DMAPP,LOGO=APP==='main'||APP==='live'?'depotmate-192.png':'sector-'+APP+'-192.png',toMain=()=>location.href='./';
  const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px 16px 12px;padding-top:max(16px,env(safe-area-inset-top))"><div style="max-width:760px;margin:auto"><div style="display:flex;align-items:center;gap:12px"><img src="'+LOGO+'" alt="" width="58" height="58" style="border-radius:15px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div class="by">by Alswell</div><div class="dp">'+t+'</div></div></div><div id="bar" style="margin-top:12px;padding:0"><button type="button" class="hb" id="xMain">'+ico('main')+'Main screen</button><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b id="barT"></b></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">'+'DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';bar('');$('xMain').onclick=toMain};
  const bar=t=>{$('bar').hidden=APP==='main';$('xMain').hidden=!!t;$('xHome').hidden=!t;$('barT').textContent=t||''};
@@ -708,7 +711,7 @@ const DM=(()=>{
   setup();if(liveOk()&&J)draw();
   /* on iPhone the installed app starts with an empty memory: take the link saved by Safari, when the phone shares it */
   if(!liveOk()&&window.caches)caches.open('depotmate-live').then(c=>c.match('./live.json')).then(r=>r&&r.json()).then(o=>{if(o)setLive(o.id,o.lk);go()}).catch(()=>go());else go()}
- addEventListener('hashchange',()=>{if(/^#[bgls]=/.test(location.hash))location.reload()});
+ addEventListener('hashchange',()=>{if(/^#[bglst]=/.test(location.hash))location.reload()});
  let go=new URLSearchParams(location.search).get('go');
  if(h.get('s')||h.get('b')){const o=hasCode();setCodes(h.get('s')||h.get('b'),h.get('s')?h.get('c')||'':'',h.get('s')?h.get('b')||'':h.get('c')||'');let w=h.get('s')?'':'bay';if(!w)try{w=localStorage.getItem('dmWork')||''}catch(e){}const k=hasCode();go=w==='near'&&k.m||w==='bay'&&k.p?w:null;history.replaceState(null,'',go?'?go='+go:'?app=sales')}
  if(APP==='live'){window.TALLYSALES=true;if(h.get('l')){setLive(h.get('l'),h.get('k'));
@@ -788,7 +791,8 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.setup)S=fresh();
 S.queue=S.queue||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* team link: ?sync=... */
+/* team link: #t=address&k=team key. Older links (?sync=...) still connect, then ask for a sign-in */
+try{const q=new URLSearchParams(location.hash.slice(1)),t=q.get('t');if(t&&/^[\w-]{20,}$/.test(t)){S.syncUrl='https://script.google.com/macros/s/'+t+'/exec';if(q.get('k'))S.tk=q.get('k');save();history.replaceState(null,'','?app=logistics')}}catch(e){}
 try{const u=new URL(location.href),s=u.searchParams.get('sync');if(s){S.syncUrl=s;save();u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* a new date starts a new day of recons */
 function rollDay(){if(S.day!==today()){S.day=today();S.recons={};if(S.cur&&!S.cur.start)S.cur=null;save()}}
@@ -812,10 +816,15 @@ function status(){
  if(offline||!navigator.onLine){el.textContent='Offline'+(S.queue.length?' – '+S.queue.length+' waiting':'');el.dataset.s='wait';return}
  el.textContent=lastOk?'Synced '+hm(lastOk):'Connecting…';el.dataset.s='ok';
 }
+/* only a phone with the team key can read or save records. It comes with the team link, or with a sign-in */
+const withKey=b=>JSON.stringify(S.tk?{...b,tk:S.tk}:b);
+function noKey(){const had=S.tk;S.tk='';save();if($('lock').hidden)lockNow('For safety, please sign in once more on this phone.');else if(had)$('lkMsg').textContent='Please sign in again.'}
 async function api(body,url){
- const r=await fetch(url||S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
- const j=await r.json();if(!j.ok)throw new Error(j.error||'Sheet error');return j;
+ const r=await fetch(url||S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:withKey(body)});
+ const j=await r.json();if(j.tk===1){noKey();throw new Error('No connection')}if(!j.ok)throw new Error(j.error||'Sheet error');return j;
 }
+/* '' = the phone has the key, or the sheet does not ask for one yet, or there is no signal */
+async function getKey(no,p){if(!S.syncUrl||S.tk)return'';try{const j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'teamKey',no,p})})).json();if(j.ok&&j.tk){S.tk=j.tk;save();await pull();return''}return/unknown action/i.test(j.error||'')?'':j.error||''}catch(e){return''}}
 async function flush(){
  if(!S.syncUrl||busy)return;busy=true;status();
  try{while(S.queue.length){await api(S.queue[0]);S.queue.shift();save();lastOk=Date.now();offline=false}}
@@ -948,14 +957,16 @@ function signedIn(){return S.session&&staffRec(S.session.no)&&Date.now()-(S.sess
 function lockNow(msg){$('cpBox').hidden=true;S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
 function drawLkConn(){$('lkConn').hidden=!!S.syncUrl}
 $('lkConnect').onclick=async()=>{const u=$('lkUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('lkMsg').textContent='This should be the link ending in /exec.';return}
- $('lkMsg').textContent='Connecting…';try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncUrl').value=u;await pull();$('lkMsg').textContent='Connected. Now sign in.';drawLkConn()}catch(e){$('lkMsg').textContent='Could not reach the sheet.'}};
+ $('lkMsg').textContent='Connecting…';try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncUrl').value=u;await pull();$('lkMsg').textContent='Connected. Now sign in with your staff number and PIN.';drawLkConn()}catch(e){$('lkMsg').textContent='Could not reach the sheet.'}};
 function checkLock(){drawLkConn();if(!signedIn()){if($('lock').hidden)lockNow(S.session?'Locked after 30 minutes without use. Sign in again.':'')}else{$('lock').hidden=true}}
 let lastTouch=0;
 ['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{if(S.session&&$('lock').hidden){const n=Date.now();if(n-lastTouch>15000){lastTouch=n;S.session.last=n;save()}}},true));
 setInterval(checkLock,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLock()});
 $('lkGo').onclick=async()=>{
- const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim(),st=staffRec(no);
+ const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim();let st=staffRec(no);
+ if(!no)return;
+ if(S.syncUrl&&!S.tk&&(pin||!st||!st.pinHash)){$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';const m=await getKey(no,pin);$('lkGo').disabled=false;if(m){$('lkMsg').textContent=!pin&&!st?'Enter your staff number and PIN.':m;$('lkPin').value='';return}$('lkMsg').textContent='';st=staffRec(no)}
  if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';return}
  if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
  if(st.pinHash&&st.pinTemp){openCp(no,pin,true);return}
@@ -1142,8 +1153,8 @@ $('connect').onclick=async()=>{
  try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncMsg').innerHTML='<span class="okm">Connected to the team sheet.</span>';await pull();drawSetup()}
  catch(e){$('syncMsg').textContent='Could not reach the sheet. Check the link and that access is set to Anyone.'}
 };
-$('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
-const teamLink=()=>location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl);
+$('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(teamLink(),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
+const teamLink=()=>pId()?location.origin+location.pathname+'#t='+pId()+(S.tk?'&k='+S.tk:''):location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl);
 $('qrTeam').onclick=()=>{if(!signedIn()){checkLock();return}if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}
  let b=$('teamBox');if(!b){b=document.createElement('div');b.id='teamBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
  b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share DepotMate with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
@@ -1174,7 +1185,15 @@ function drawStaff(){
   st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();drawStaff();say('Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.')};
  $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
 }
+/* ask the sheet for the records without the team key: it must refuse */
+let secAt=0;
+async function secCheck(){const e=$('secMsg');if(!S.syncUrl||!pin){e.innerHTML='';return}if(Date.now()-secAt<6e4)return;secAt=Date.now();e.innerHTML='<p class="note">Checking…</p>';const bad=t=>/"(setup|recons|staff)"/.test(t),ask=o=>fetch(S.syncUrl,o).then(r=>r.text());
+ try{const a=await ask({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'load',day:S.day})});let g='';try{g=await ask({})}catch(x){}
+  e.innerHTML=bad(a)||bad(g)?'<p class="warn">Not protected yet. The Google script needs version 7'+(bad(a)?'':' (send a photo of this line: doGet)')+'.</p>':'<p class="good">Protected. Only phones that signed in to Logistics can read the records.</p>'}
+ catch(x){e.innerHTML='<p class="note">No connection. The safety check runs again next time.</p>'}}
+$('secNew').onclick=()=>{if(!S.tk){alert('The Google script needs version 7 first.');return}if(confirm('Disconnect all Logistics phones?\n\nEverybody signs in once more with his staff number and PIN. First remove the person who left under Staff.'))askPin('Needed to disconnect all phones.',async p=>{try{const j=await api({action:'teamKey',renew:1,pin:p});S.tk=j.tk;save();alert('Done. All other phones must sign in again.')}catch(x){alert('Not done: '+x.message)}})};
 function drawSetup(){
+ secCheck();
  $('dayStart').value=S.setup.dayStart||'06:00';
  $('dayStart').onchange=e=>{S.setup.dayStart=e.target.value||'06:00';save();pushSetup();rollDay();drawCur();drawWho();$('setMsg').textContent='Work day now starts at '+S.setup.dayStart+'.'};
  $('crateTbl').innerHTML='<thead><tr><th>Code</th><th>Name</th></tr></thead><tbody>'+S.setup.crates.map((k,i)=>'<tr><td><input id="cc'+i+'" data-i="'+i+'" data-k="code" value="'+esc(k.code)+'"></td><td><input id="cn'+i+'" data-i="'+i+'" data-k="name" value="'+esc(k.name)+'"></td></tr>').join('')+'</tbody>';
@@ -1345,7 +1364,7 @@ $('rtGo').onclick=async()=>{
 };
 function twoTap(id,label,fn){$(id).onclick=()=>{if(armed===id){armed='';$('setMsg').textContent='';fn();return}armed=id;$('setMsg').textContent='Tap "'+label+'" again to confirm.'}}
 twoTap('clearFlags','Clear 100% and HOBO flags',()=>{S.setup.routes.forEach(r=>{r.full=false;r.hobo='none'});save();pushSetup();drawSetup();$('setMsg').textContent='Flags cleared for all routes.'});
-twoTap('resetAll','Clear this phone',()=>{const nq=S.near&&S.near.q.length;if(nq&&!confirm(nq+' near expiry entries are not sent to the team sheet yet and will be lost. Clear anyway?'))return;const u=S.syncUrl;S=fresh();S.syncUrl=u;save();$('staffNo').value='';checkLock();drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
+twoTap('resetAll','Clear this phone',()=>{const nq=S.near&&S.near.q.length;if(nq&&!confirm(nq+' near expiry entries are not sent to the team sheet yet and will be lost. Clear anyway?'))return;const u=S.syncUrl,tk=S.tk;S=fresh();S.syncUrl=u;S.tk=tk;save();$('staffNo').value='';checkLock();drawWho();drawCur();drawSetup();pull();$('setMsg').textContent='This phone was cleared. Team sheet data is untouched.'});
 
 /* ================= NEAR EXPIRY MODULE =================
    Counts are kept per route, added up per SKU, checked once, then put on the docket.
@@ -1766,7 +1785,7 @@ if(!S.poul)S.poul={};
 const PO={day:DM.cal(),man:false,ed:'',msg:'',view:'home',sub:false,rc:''},pOn=()=>S.setup.poul&&S.setup.poul.bk;
 const pId=()=>((S.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1];
 const PE=DM.engine({store:S.poul,save,ready:()=>!!S.syncUrl,error:m=>{PO.msg=m;drawPoul()},changed:()=>drawPoul(),
- call:async b=>{let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:b.sub==='put'?'poulPut':'poulLoad',who:staffName(S.staffNo)||'Stock controller',...b})})).json()}catch(e){throw Error('No connection')}if(!j.ok){const x=Error(j.error||'Sheet error');x.server=true;throw x}return j}});
+ call:async b=>{let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:withKey({action:b.sub==='put'?'poulPut':'poulLoad',who:staffName(S.staffNo)||'Stock controller',...b})})).json()}catch(e){throw Error('No connection')}if(j.tk===1){noKey();throw Error('No connection')}if(!j.ok){const x=Error(j.error||'Sheet error');x.server=true;throw x}return j}});
 const pV=r=>PE.get(PO.day,'V:'+r)||{},pR=()=>PE.get(PO.day,'REEFER')||{},pD=()=>PE.get(PO.day,'DAY')||{};
 /* the list, plus vans that worked that day and were removed from the list later */
 const pVans=()=>{const L=PE.s.vans.map(v=>({...v})),I=PE.items(PO.day);Object.keys(I).forEach(k=>{if((k.startsWith('V:')?DM.state(I[k])!=='none':k.startsWith('C:')&&I[k].rs)&&!L.some(x=>x.r===k.slice(2)))L.push({r:k.slice(2)})});return L.map(x=>{const v=pV(x.r);return{r:x.r,fleet:v.fleet||x.fleet||'',name:v.name||x.name||'',staff:x.staff||'',v,s:DM.state(v)}})};
@@ -1859,7 +1878,7 @@ function pBind(el){const say=x=>{PO.msg=x;$('poMsg').textContent=x},A=(s,f)=>el.
  if(!$('poXls'))return;
  $('poXls').onclick=()=>{dl('Poultry '+dmy(PO.day)+'.xlsx',pBook());const m=[...new Set(pMiss('van').concat(pMiss('day'),pMiss('recon')))];rs('Excel downloaded.'+(m.length?' Some entries are still missing.':''))};
  $('poClr').onclick=()=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Delete '+dmy(PO.day)+'?</h2><p class="note">All poultry entries of this day are deleted for everyone. It cannot be undone. The route list stays.</p><label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pcP"></label><div class="msg" id="pcM"></div><button type="button" class="go" id="pcG">Delete</button><button type="button" id="pcX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
-  $('pcX').onclick=()=>d.close();$('pcG').onclick=async()=>{const day=PO.day;if(!$('pcP').value.trim())return;if(PE.busy||PE.s.q.length){$('pcM').textContent='Some entries are still being sent. Try again in a moment.';return}$('pcM').textContent='Deleting…';let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'poulClear',day,pin:$('pcP').value.trim()})})).json()}catch(e){$('pcM').textContent='No connection. Nothing was deleted.';return}
+  $('pcX').onclick=()=>d.close();$('pcG').onclick=async()=>{const day=PO.day;if(!$('pcP').value.trim())return;if(PE.busy||PE.s.q.length){$('pcM').textContent='Some entries are still being sent. Try again in a moment.';return}$('pcM').textContent='Deleting…';let j;try{j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:withKey({action:'poulClear',day,pin:$('pcP').value.trim()})})).json()}catch(e){$('pcM').textContent='No connection. Nothing was deleted.';return}
    if(!j.ok||j.near!==1){$('pcM').textContent=/PIN/.test(j.error||'')?'Wrong PIN. Nothing was deleted.':'Nothing was deleted. '+(j.error||'');return}delete PE.s.d[day];save();d.close();PO.msg='All poultry entries of '+dmy(day)+' were deleted.';re();PE.pull(PO.day)}}}
 function showPoul(){if(!PO.man)PO.day=DM.cal();DM.quiet();drawPoul();PE.pull(PO.day)}
 $('poDay').onchange=e=>{PO.day=e.target.value||DM.cal();PO.man=PO.day!==DM.cal();PO.ed='';PO.rc='';PO.msg='';e.target.blur();DM.quiet();drawPoul();PE.pull(PO.day)};
