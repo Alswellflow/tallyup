@@ -1,6 +1,6 @@
 /* DepotMate offline support: keeps the app files on the phone so it opens without a network.
    Records are saved by the app itself and sent to the sheet when the network returns. */
-const CACHE = 'depotmate-v3';
+const CACHE = 'depotmate-v4';
 const FILES = ['./', './index.html', './manifest.json', './depotmate-192.png', './depotmate-512.png',
   './sector-sales-192.png', './sector-security-192.png'];
 
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'depotmate-live').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -37,4 +37,34 @@ self.addEventListener('fetch', e => {
       return hit || net;
     }));
   }
+});
+
+/* ---------- Live updates: a notification with the phone's own message sound ---------- */
+async function liveText() {                               // an empty knock: ask the team sheet for the newest update
+  const c = await caches.open('depotmate-live'), r = await c.match('./live.json'), me = r && await r.json();
+  if (!me || !me.id || !me.lk) return null;
+  const j = await (await fetch('https://script.google.com/macros/s/' + me.id + '/exec', { method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'live', lk: me.lk }) })).json();
+  const e = (j.feed || []).filter(x => x.p).pop();
+  return e ? { t: e.w, b: e.x, k: e.k, n: e.n } : null;
+}
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let m = null;
+    try { m = e.data ? e.data.json() : await liveText(); } catch (x) {}
+    m = m || { t: '', b: 'There is a new live update.', k: 'msg' };
+    (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ live: m }));
+    await self.registration.showNotification('DepotMate' + (m.t ? ' · ' + m.t : ''), {
+      body: m.b, icon: './depotmate-192.png', tag: 'dm-' + (m.k === 'msg' ? 'msg' + (m.n || Date.now()) : m.k), renotify: true, vibrate: [200, 100, 200] });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const url = new URL('./?app=live', self.registration.scope).href;
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const live = open.find(c => c.url.includes('app=live'));
+    if (live) return live.focus();
+    return self.clients.openWindow(url);                  // never moves someone away from a count he is typing
+  })());
 });
