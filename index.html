@@ -29,6 +29,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{font-size:16px;min-height:44px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
 textarea{font:inherit;font-size:16px;border:1.5px solid var(--con);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;width:100%;margin-top:4px;resize:vertical}
 .scroll{overflow-x:auto}
+.pzh,.pzr{display:grid;grid-template-columns:46px 1fr 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--con)}
+.pzh{position:sticky;top:0;background:var(--bg);z-index:2;font-size:13px;font-weight:700}.pzh>div{display:grid;grid-template-columns:1fr 1fr;text-align:center}.pzh>div b{grid-column:1/-1;border-bottom:5px solid var(--cc);font-size:15px}
+.pzr>b{font-size:17px}.pzr>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pzr input{padding:0;text-align:center;font-weight:700;font-size:18px;border-bottom:4px solid var(--cc)}
+.pzr>i{grid-column:2/-1;font-style:normal;color:var(--mut);padding:10px 0}.pzr>em{grid-column:1/3;font-style:normal;font-weight:700;text-align:right}.pzr>small{grid-column:2/-1;color:var(--mut);font-size:13px}.pzr>small:empty{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{background:var(--hd);color:var(--hk);padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top))}
 header .in{max-width:760px;margin:auto}
@@ -248,6 +252,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" id="salesBtn" style="width:100%;margin-top:10px;min-height:48px;font-weight:800">Show sales code</button>
 </div>
 <div id="routeArea"></div>
+<div class="btns" id="pzL" style="margin-top:16px"><button type="button" id="t-paper">Recon done on paper? Type it in (admin)</button></div>
+</section>
+
+<section id="v-paper" hidden>
+<div class="card">
+<h2 style="margin:0 0 6px;font-size:22px">Type in a paper recon</h2>
+<p class="note" style="margin:0 0 10px">Use this only when the recon was done on paper. Copy the numbers from the paper, then tap Check.</p>
+<div class="row"><label>Date on the paper<input type="date" id="pzD"></label><label>Routes<select id="pzA"></select></label></div>
+<div class="msg" id="pzM"></div>
+</div>
+<div id="pzB"></div>
 </section>
 
 <section id="v-issue" hidden>
@@ -1073,12 +1088,12 @@ function oIssuePend(){const el=$('oIPend');if(!el)return;const d=$('iDate').valu
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('iRoute').value=b.dataset.r;$('iOpen').click()});}
 
 /* ---------- tabs ---------- */
-const tabs=['recon','issue','near','poul','today','hist','outer','rep','setup'];
-const NAMES={recon:'Recon',issue:'Issue',near:'Near expiry',poul:'Poultry',today:'Today',hist:'History',outer:'Outer area',rep:'Reports',setup:'Setup'},TICO={outer:'outer',poul:'poul'};
+const tabs=['recon','paper','issue','near','poul','today','hist','outer','rep','setup'];
+const NAMES={recon:'Recon',paper:'Paper recon',issue:'Issue',near:'Near expiry',poul:'Poultry',today:'Today',hist:'History',outer:'Outer area',rep:'Reports',setup:'Setup'},TICO={outer:'outer',poul:'poul'};
 let page='home',pushed=false;
 /* the phone's own Back button returns to the home screen */
 function show(t){if(t!=='home'&&page==='home'&&!pushed){try{history.pushState({dm:1},'');pushed=true}catch(e){}}
- page=t;tabs.forEach(x=>$('v-'+x).hidden=x!==t);$('v-home').hidden=t!=='home';$('goMain').hidden=t!=='home';$('goHome').hidden=t==='home';$('goPo').hidden=true;$('barT').textContent=NAMES[t]||'';$('sub').textContent='Logistics'+(t==='poul'?'':' · '+dmy(S.day));if(t==='home')drawHome();homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='poul'){PO.view='home';PO.rc='';showPoul()}if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
+ page=t;tabs.forEach(x=>$('v-'+x).hidden=x!==t);$('v-home').hidden=t!=='home';$('goMain').hidden=t!=='home';$('goHome').hidden=t==='home';$('goPo').hidden=true;$('barT').textContent=NAMES[t]||'';$('sub').textContent='Logistics'+(t==='poul'?'':' · '+dmy(S.day));if(t==='home')drawHome();homeNodes(t);if(t==='outer'){drawOuter();pull()}if(t==='recon')drawCur();if(t==='paper')showPaper();if(t==='today'){drawToday();pull()}if(t==='issue')openIssueTab();if(t==='hist'&&!$('hDate').value){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);$('hDate').value=ymd(d)}if(t==='near')showNear();if(t==='poul'){PO.view='home';PO.rc='';showPoul()}if(t==='rep')showRep();if(t==='setup'){drawLock();drawSetup()}}
 let skipPop=false;
 function goHome(){if(PO.sub&&page==='poul'){PO.sub=false;pushed=false;skipPop=true;history.go(-2);show('home');scrollTo(0,0);return}if(pushed)history.back();else{show('home');scrollTo(0,0)}}
 /* main screen <- logistics home <- page: Back goes one step each time */
@@ -1097,7 +1112,7 @@ addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if(PO.sub&&pag
 $('goMain').innerHTML=ico('main')+'Main screen';$('goMain').onclick=toMain;$('lkMain').onclick=toMain;
 $('goHome').innerHTML=ico('home')+'Home';$('goHome').onclick=goHome;$('goPo').innerHTML=ico('poul')+'Poultry';$('goPo').onclick=()=>{if(PO.sub)history.back();else poGo('home')};
 function drawHome(){$('hLive').innerHTML=liveBar();$('hReI').innerHTML=ico('truck');const D=nRoutes(),done=D.filter(r=>isDone(r.r)).length,O=uniq().filter(r=>r.area),od=O.filter(r=>isDone(r.r)).length,wait=nWait(S.day).length,sub={recon:done+' of '+D.length+' done',outer:O.length?od+' of '+O.length+' done':'',near:wait?wait+' to count':'For contractor'};
- tabs.forEach(x=>{const b=$('t-'+x);b.innerHTML=tileIn(x,b.dataset.c,NAMES[x],sub[x]||'',x==='recon'&&S.cur&&!S.cur.end?'1 open':'')})}
+ tabs.forEach(x=>{const b=$('t-'+x);if(!b.dataset.c)return;b.innerHTML=tileIn(x,b.dataset.c,NAMES[x],sub[x]||'',x==='recon'&&S.cur&&!S.cur.end?'1 open':'')})}
 $('hSales').onclick=showSales;
 /* one link for the whole operation: it installs the app and opens Live updates only. Departments keep their own keys */
 $('hAll').onclick=()=>showAll();
@@ -1196,18 +1211,18 @@ const varHTML=v=>v==null?'<span style="opacity:.6">–</span>':'<span style="whi
 function drawCur(){
  const c=S.cur,ra=$('routeArea');if(!c){ra.innerHTML='';return}
  if(!!areaOf(c.r)!==inOuter()){ra.innerHTML=(c.start&&!c.end&&!areaOf(c.r))?'<div class="msg">Depot route '+esc(c.r)+' is still in progress in the Recon tab.</div>':'';return}
- const R=route(c.r)||{};const outer=!!R.area;const started=!!c.start||outer,ended=!!c.end;
+ const R=route(c.r)||{};const outer=!!R.area;const started=!!c.start||outer||!!c.paper,ended=!!c.end;
  const hoboTxt=R.hobo==='issue'?'HOBO: issue a logger':R.hobo==='collect'?'HOBO: collect the logger':'';
  let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(c.r)+'</h2><div class="badges">'+
   (outer?'<span class="b out">Outer area · '+esc(R.area)+'</span>':R.full?'<span class="b red">100% recon: check every item</span>':'<span class="b">Normal recon</span>')+
-  (hoboTxt?'<span class="b hot">'+hoboTxt+'</span>':'')+(ended?'<span class="b">Saved by '+esc(byName(c))+'</span>':'')+(c.editedAt?'<span class="b">Edited '+hm(c.editedAt)+' by '+esc(c.editedBy||'')+'</span>':'')+(c.day&&c.day!==S.day?'<span class="b red">Editing '+dmy(c.day)+'</span>':'')+'</div>'+
-  (outer?'':'<div class="times"><div><span>Start</span><b>'+(hm(c.start)||'--:--')+'</b></div><div><span>Finish</span><b>'+(hm(c.end)||'--:--')+'</b></div><div><span>Recon time</span><b>'+(mins(c.start,c.end)===''?'–':mins(c.start,c.end)+' min')+'</b></div></div>');
+  (hoboTxt?'<span class="b hot">'+hoboTxt+'</span>':'')+(c.paper?'<span class="b hot">From paper</span>':'')+(ended?'<span class="b">Saved by '+esc(byName(c))+'</span>':'')+(c.editedAt?'<span class="b">Edited '+hm(c.editedAt)+' by '+esc(c.editedBy||'')+'</span>':'')+(c.day&&c.day!==S.day?'<span class="b red">Editing '+dmy(c.day)+'</span>':'')+'</div>'+
+  (outer||c.paper?'':'<div class="times"><div><span>Start</span><b>'+(hm(c.start)||'--:--')+'</b></div><div><span>Finish</span><b>'+(hm(c.end)||'--:--')+'</b></div><div><span>Recon time</span><b>'+(mins(c.start,c.end)===''?'–':mins(c.start,c.end)+' min')+'</b></div></div>');
  if(!started){h+='<button class="go y" id="startBtn">Start reconciliation</button></div>';ra.innerHTML=h;$('startBtn').onclick=()=>{S.cur.start=Date.now();S.cur.by=S.staffNo;save();drawCur()};return}
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt">'+
   ['issued','fresh','carry'].map(f=>'<label>'+({issued:'Issued (loaded)',fresh:'Fresh return (empty)',carry:'Carry-over (in van)'})[f]+'<div class="step"><button type="button" data-d="-1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="'+f+'-'+esc(k.code)+'" inputmode="numeric" data-f="'+f+'" data-c="'+esc(k.code)+'" value="'+esc(c[f][k.code]??'')+'" placeholder="0"><button type="button" data-d="1" data-f="'+f+'" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>').join('')+
   '<div class="hht"><div><span>Enter in HHT as fresh return</span><b id="tot-'+esc(k.code)+'">'+tot(k.code)+'</b></div><div style="text-align:right"><span>Variance (fresh return − issued)</span><b id="var-'+esc(k.code)+'" style="font-size:22px">'+varHTML(varOf(c,k.code))+'</b></div></div></div></div>').join('');
- if(R.full&&!outer)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
- if(!outer&&R.hobo&&R.hobo!=='none')h+='<label class="chk"><input type="checkbox" id="hoboOk" '+(c.hoboOk?'checked':'')+'> HOBO logger '+(R.hobo==='issue'?'issued to':'collected from')+' this van</label>';
+ if(R.full&&!outer&&!c.paper)h+='<label class="chk"><input type="checkbox" id="fullOk" '+(c.fullOk?'checked':'')+'> I physically checked every item one by one (100% recon)</label>';
+ if(!outer&&!c.paper&&R.hobo&&R.hobo!=='none')h+='<label class="chk"><input type="checkbox" id="hoboOk" '+(c.hoboOk?'checked':'')+'> HOBO logger '+(R.hobo==='issue'?'issued to':'collected from')+' this van</label>';
  h+='<div class="msg" id="curMsg"></div><button class="go" id="finBtn">'+(ended?'Save correction':'Finish and save')+'</button>'+(ended?'<div class="btns"><button type="button" id="cancelEdit">Cancel</button><button type="button" id="delRec">Delete this entry (admin)</button></div>':'')+'</div>';
  ra.innerHTML=h;
  ra.querySelectorAll('.step input').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'');S.cur[i.dataset.f][i.dataset.c]=i.value===''?'':+i.value;$('tot-'+i.dataset.c).textContent=tot(i.dataset.c);$('var-'+i.dataset.c).innerHTML=varHTML(varOf(S.cur,i.dataset.c));save()}));
@@ -1223,10 +1238,10 @@ function drawCur(){
    return 'Route '+v.r+' entry deleted for '+dmy(v.day)+'.'},$('routeArea'))};
 }
 const HEAD=()=>['Date','Route'].concat(...S.setup.crates.map(k=>[k.code+' Issued',k.code+' Fresh',k.code+' Carry',k.code+' HHT',k.code+' Variance']),['100%','HOBO','Start','Finish','Recon min','Recon by','Area']);
-function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code),fmtV(varOf(c,k.code))]),[R.full?(c.fullOk?'Yes':'No'):'',!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),hm(c.start),hm(c.end),mins(c.start,c.end),byName(c),(c.area!=null?c.area:R.area)||'Depot'])}
+function rowOf(c){const R=route(c.r)||{};return[c.day,c.r].concat(...S.setup.crates.map(k=>[(c.issued||{})[k.code]??'',num(c.fresh,k.code),num(c.carry,k.code),num(c.fresh,k.code)+num(c.carry,k.code),fmtV(varOf(c,k.code))]),[c.paper?'':R.full?(c.fullOk?'Yes':'No'):'',c.paper||!R.hobo||R.hobo==='none'?'':(c.hoboOk?(R.hobo==='issue'?'Issued':'Collected'):'Pending'),c.paper?'Paper':hm(c.start),c.paper?'Paper':hm(c.end),mins(c.start,c.end),byName(c),(c.area!=null?c.area:R.area)||'Depot'])}
 function finish(){
  const c=S.cur,R=route(c.r)||{};
- if(R.full&&!R.area&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
+ if(R.full&&!R.area&&!c.paper&&!c.fullOk){$('curMsg').textContent='Tick the 100% check before finishing.';return}
  const wasSaved=!!c.saved;
  if(!c.end)c.end=Date.now();
  if(wasSaved){c.editedAt=Date.now();c.editedBy=staffName(S.staffNo)||S.staffNo}
@@ -1236,8 +1251,8 @@ function finish(){
  S.cur=null;save();
  enqueue({action:'saveRecon',recon:copyC,head:HEAD(),row:rowOf(c)});
  const totals=S.setup.crates.map(k=>({k,t:num(c.fresh,k.code)+num(c.carry,k.code)}));
- $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+(wasSaved?' updated':' saved')+(c.day!==S.day?' ('+dmy(c.day)+')':'')+'</h2><p style="margin:0 0 10px">'+(R.area?'Outer area · '+esc(R.area)+' · '+hm(c.end):hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min')+' · by '+esc(byName(c))+
-  (!R.area&&R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
+ $('routeArea').innerHTML='<div class="done"><h2>Route '+esc(c.r)+(wasSaved?' updated':' saved')+(c.day!==S.day?' ('+dmy(c.day)+')':'')+'</h2><p style="margin:0 0 10px">'+(c.paper?'From paper':R.area?'Outer area · '+esc(R.area)+' · '+hm(c.end):hm(c.start)+' to '+hm(c.end)+' · '+mins(c.start,c.end)+' min')+' · by '+esc(byName(c))+
+  (!c.paper&&!R.area&&R.hobo&&R.hobo!=='none'&&!c.hoboOk?' · <b style="color:var(--bad)">HOBO not done</b>':'')+'</p><b>Enter these in the HHT as fresh return:</b><div class="hlist" style="margin-top:8px">'+
   totals.map((x,ci)=>'<div style="border-left:8px solid '+ccol(x.k.code,ci)+'"><span class="code" style="--cc:'+ccol(x.k.code,ci)+';font-size:16px">'+esc(x.k.code)+'</span><small>'+esc(x.k.name)+'</small><b>'+x.t+'</b></div>').join('')+'</div></div>';
  $('routeNo').value='';if(inOuter())oRecPend();else $('routeNo').focus();
 }
@@ -1270,7 +1285,7 @@ function tblHTML(rs,empty,outer){
  return head+'<tbody>'+body+'</tbody>'+foot;
 }
 function drawToday(){
- const rs=rows(),avg=rs.length?Math.round(rs.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/rs.length):0;
+ const rs=rows(),tm=rs.filter(x=>!x.c.paper),avg=tm.length?Math.round(tm.reduce((a,x)=>a+(+mins(x.c.start,x.c.end)||0),0)/tm.length):0;
  const sum=(f,code)=>rs.reduce((a,x)=>a+num(x.c[f],code),0);
  $('kpis').innerHTML='<div><b>'+rs.length+' / '+inArea('').length+'</b><span>Depot routes reconciled</span></div><div><b>'+avg+' min</b><span>Average recon time</span></div>'+
   S.setup.crates.slice(0,2).map(k=>'<div><b>'+(sum('fresh',k.code)+sum('carry',k.code))+'</b><span>'+esc(k.name)+' total</span></div>').join('');
@@ -1509,7 +1524,7 @@ $('bulkRep').onclick=()=>{const list=[...new Set($('bulkR').value.split(/[\s,;]+
 function allState(){const rs=S.setup.routes,set=(id,n)=>{const e=$(id);if(!e)return;e.checked=rs.length>0&&n===rs.length;e.indeterminate=n>0&&n<rs.length};set('allF',rs.filter(r=>r.full).length);set('allC',rs.filter(r=>r.carry!==false).length)}
 let armed='';
 /* admin clear: blanks recon entries on the same date (issued figures are kept) */
-const voided=c=>{const v=JSON.parse(JSON.stringify(c));delete v._local;
+const voided=c=>{const v=JSON.parse(JSON.stringify(c));delete v._local;delete v.paper;delete v.paperAt;delete v.carryAt;
  Object.assign(v,{start:null,end:null,fresh:{},carry:{},fullOk:false,hoboOk:false,by:'',byName:'',saved:null,cleared:Date.now()});return v};
 let rtJob=null;
 function askPin(info,job,place){rtJob=job;$('rtInfo').textContent=info;$('rtPin').value='';$('rtMsg').textContent='';
@@ -1624,7 +1639,7 @@ function drawNCount(){
   $('nRoute').onkeydown=e=>{if(e.key==='Enter')$('nGo').click()};
   el.querySelectorAll('.pend button').forEach(b=>b.onclick=()=>nOpen(b.dataset.r));return}
  const d=S.nearDraft,rc=NE.day===S.day?S.recons[NE.r]:null,sv=nGet(NE.day,'R:'+NE.r);
- el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">Recon finished '+hm(rc.end)+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+(sv&&sv.src==='sales'?'<span class="b">Sent by the salesman</span>':'')+'</div>'+
+ el.innerHTML='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(NE.r)+'</h2><div class="badges">'+(NE.day===S.day?(rc&&rc.end?'<span class="b">'+(rc.paper?'Recon from paper':'Recon finished '+hm(rc.end))+'</span>':'<span class="b hot">Recon not finished yet</span>'):'<span class="b red">'+dmy(NE.day)+'</span>')+(d.isEdit?'<span class="b">Correcting a saved count</span>':'')+(sv&&sv.src==='sales'?'<span class="b">Sent by the salesman</span>':'')+'</div>'+
   '<div style="margin-top:12px">'+
   NP().map((p,i)=>'<div class="nrow"><div><b>'+esc(p.c)+'</b><span>'+esc(p.d)+'</span></div><div class="step"><button type="button" data-i="'+i+'" data-d="-1" aria-label="minus">−</button><input id="nq'+i+'" data-i="'+i+'" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Pieces of '+esc(p.c)+'" value="'+esc(d.q[p.c]||'')+'"><button type="button" data-i="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')+
   '</div><p class="note" style="margin:10px 0 0">Count pieces only. Crates are counted at the end, when all routes are finished.</p><div class="nsum"><span>Total pieces</span><b id="nSum"></b></div><button class="go y" id="nSave"></button><div class="btns" style="margin-bottom:0"><button type="button" id="nBack">Cancel</button>'+(sv?'<button type="button" id="nDelR">Delete this count (admin)</button>':'')+'</div></div>';
@@ -1857,7 +1872,7 @@ const rCols=()=>RP.k==='load'?
  [['Issued',(c,k)=>{const v=(c.issued||{})[k];return v===''||v==null?'':+v}],['Fresh return',(c,k)=>num(c.fresh,k)],['Carry-over',(c,k)=>num(c.carry,k)],['HHT total',(c,k)=>num(c.fresh,k)+num(c.carry,k),(a)=>a[1]+'+'+a[2]],['Variance',(c,k)=>varOf(c,k)??'',(a)=>a[1]+'-'+a[0]]];
 const rName=()=>RP.k==='load'?'Current load':'Reconciliation';
 const rBy=c=>RP.k==='load'?(c.issueByName||c.issueBy||''):byName(c);
-const rAt=c=>hm(RP.k==='load'?c.issueAt:c.end);
+const rAt=c=>RP.k!=='load'&&c.paper?'Paper':hm(RP.k==='load'?c.issueAt:c.end);
 function rList(){const a=$('rArea').value;return Object.values(RP.m).filter(c=>c&&(RP.k==='load'?c.issueAt:c.end)&&(a==='*'||hArea(c)===a)).sort((x,y)=>ordIx(x.r)-ordIx(y.r)||String(x.r).localeCompare(String(y.r),undefined,{numeric:true}))}
 const rKs=()=>S.setup.crates.filter(k=>!$('rCode').value||k.code===$('rCode').value);
 const rAreaName=()=>{const a=$('rArea').value;return a==='*'?'All routes':a?'Outer area '+a:'Depot routes'};
@@ -1910,6 +1925,57 @@ function rBook(d,L){const C=rCols(),al=$('rArea').value==='*',o=al?2:1,B={b:1,x:
  return xlsx(ks.length>1?[sheet('Combined',ks,rName()+' report · all codes')].concat(sh):sh)}
 $('rKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(RP.k===b.dataset.k)return;RP.k=b.dataset.k;drawRep();loadRep()});
 $('rDay').onchange=loadRep;$('rArea').onchange=$('rCode').onchange=()=>{if(RP.got)drawRep()};
+/* ---------- paper recon: type a whole paper in one page. Fresh typed = a full recon marked From paper; only carry-over typed = carry-over only. A recon done in the app is never changed here ---------- */
+let PP={d:'',A:null,V:{},all:false,n:0};
+const ppMain=()=>{const a=['99240','99120'].filter(c=>S.setup.crates.some(k=>k.code===c));return a.length?a:S.setup.crates.slice(0,2).map(k=>k.code)};
+const ppLock=c=>!!c&&((c.end&&!c.paper)||(c.start&&!c.end));
+const ppFrom=c=>{const o={};if(c&&(c.paper||c.carryAt)&&!ppLock(c))S.setup.crates.forEach(k=>{['fresh','carry'].forEach(f=>{const v=(c[f]||{})[k.code];if(v!=null&&v!==''&&(f==='carry'||c.paper))o[f+k.code]=String(v)})});return o};
+const ppKeep=()=>{try{localStorage.setItem('dmPaper',JSON.stringify({d:PP.d,V:PP.V}))}catch(e){}};
+const ppSame=(a,b)=>{const k=new Set(Object.keys(a).concat(Object.keys(b)));return[...k].every(x=>(a[x]||'')===(b[x]||''))};
+const ppEmpty=v=>!Object.values(v||{}).some(x=>x!=='');
+const ppHasF=v=>Object.keys(v).some(k=>k.startsWith('fresh')&&v[k]!=='');
+async function ppLoad(q){const m={};((await api({action:'load',day:q})).recons||[]).forEach(c=>{if(c&&c.day===q)m[c.r]=c});S.queue.forEach(x=>{if(x.action==='saveRecon'&&x.recon&&x.recon.day===q)m[x.recon.r]=x.recon});return m}
+function showPaper(){if(!signedIn()){checkLock();return}
+ $('pzA').innerHTML='<option value="">Depot routes</option>'+AREAS().map(a=>'<option>'+esc(a)+'</option>').join('');$('pzD').max=S.day;let k=null;try{k=JSON.parse(localStorage.getItem('dmPaper')||'null')}catch(e){}
+ $('pzD').value=k&&k.d&&!Object.values(k.V||{}).every(ppEmpty)?k.d:S.day;ppOpen()}
+async function ppOpen(){const d=$('pzD').value,n=++PP.n;$('pzB').innerHTML='';$('pzM').textContent='';if(!d)return;if(d>S.day){$('pzM').textContent='Choose today or an earlier date.';return}
+ $('pzB').innerHTML='<p class="note">Loading…</p>';let A;try{if(!S.syncUrl)throw 0;A=await ppLoad(d)}catch(e){if(n===PP.n){$('pzB').innerHTML='<button type="button" class="go" id="pzT">Try again</button>';$('pzT').onclick=ppOpen;$('pzM').textContent='No connection.'}return}
+ if(n!==PP.n)return;let k=null;try{k=JSON.parse(localStorage.getItem('dmPaper')||'null')}catch(e){}
+ PP.d=d;PP.A=A;PP.V={};uniq().forEach(r=>{const w=k&&k.d===d&&k.V[r.r];PP.V[r.r]=ppLock(A[r.r])?{}:w||ppFrom(A[r.r])});ppDraw()}
+function ppVar(r){const v=PP.V[r],c=PP.A[r]||{};if(!ppHasF(v))return'';return S.setup.crates.map(k=>{const i=(c.issued||{})[k.code];if(i==null||i===''||(!+i&&!v['fresh'+k.code]))return'';return esc(k.code)+' issued '+(+i)+', '+((+v['fresh'+k.code]||0)-i===0?'no variance':varHTML((+v['fresh'+k.code]||0)-i))}).filter(Boolean).join(' · ')||'Not issued in the app, so no variance'}
+function ppDraw(){const M=ppMain(),X=S.setup.crates.map(k=>k.code).filter(c=>!M.includes(c)),L=inArea($('pzA').value),ci=c=>ccol(c,S.setup.crates.findIndex(k=>k.code===c));
+ const bx=(r,c,v)=>['fresh','carry'].map(f=>'<input inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="4" style="--cc:'+ci(c)+'" data-r="'+esc(r)+'" data-k="'+f+esc(c)+'" value="'+esc(v[f+c]||'')+'" aria-label="Route '+esc(r)+' '+esc(c)+' '+(f==='fresh'?'fresh return':'carry-over')+'">').join('');
+ $('pzB').innerHTML='<div class="pzg"><div class="pzh"><span>Route</span>'+M.map(c=>'<div style="--cc:'+ci(c)+'"><b>'+esc(c)+'</b><span>Fresh</span><span>Carry</span></div>').join('')+'</div>'+L.map(x=>{const r=x.r,c=PP.A[r],v=PP.V[r]||{};
+  if(ppLock(c))return'<div class="pzr"><b>'+esc(r)+'</b><i>'+(c.end?'Done in the app':'Recon in progress in the app')+'</i></div>';
+  const more=X.filter(k=>PP.all||v['fresh'+k]||v['carry'+k]||+((c||{}).issued||{})[k]);
+  return'<div class="pzr"><b>'+esc(r)+'</b>'+M.map(k=>'<div>'+bx(r,k,v)+'</div>').join('')+more.map(k=>'<em>'+esc(k)+'</em><div>'+bx(r,k,v)+'</div>').join('')+'<small id="pv-'+esc(r)+'">'+ppVar(r)+'</small></div>'}).join('')+'</div>'+
+  (X.length?'<label class="ck2"><input type="checkbox" id="pzX"'+(PP.all?' checked':'')+'><span>Show the other crate codes too</span></label>':'')+'<div class="card" id="pzS" style="margin-top:12px"></div><button type="button" class="go" id="pzG">Check</button>';
+ if($('pzX'))$('pzX').onchange=e=>{PP.all=e.target.checked;ppDraw()};
+ const I=[...$('pzB').querySelectorAll('.pzg input')];I.forEach((i,n)=>{i.oninput=()=>{i.value=i.value.replace(/\D/g,'');PP.V[i.dataset.r][i.dataset.k]=i.value;$('pv-'+i.dataset.r).innerHTML=ppVar(i.dataset.r);ppKeep();ppSum()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(I[n+1]||$('pzG')).focus()}}});
+ $('pzG').onclick=ppCheck;ppSum()}
+const ppTot=(L,f,c)=>L.reduce((a,r)=>a+(+PP.V[r][f+c]||0),0);
+const ppTable=L=>'<table class="sure"><tr><td></td><td>Fresh</td><td>Carry</td></tr>'+S.setup.crates.map(k=>k.code).filter(c=>ppMain().includes(c)||ppTot(L,'fresh',c)||ppTot(L,'carry',c)).map(c=>'<tr><td>'+esc(c)+'</td><td><b>'+ppTot(L,'fresh',c)+'</b></td><td><b>'+ppTot(L,'carry',c)+'</b></td></tr>').join('')+'</table>';
+function ppSum(){const L=inArea($('pzA').value).map(x=>x.r).filter(r=>!ppEmpty(PP.V[r]));$('pzS').innerHTML='<b>Total of this page: '+L.length+' route'+(L.length===1?'':'s')+'</b>'+ppTable(L)+'<p class="note" style="margin:6px 0 0">Compare it with the total on the paper.</p>'}
+async function ppCheck(){if(!signedIn()){checkLock();return}const P=PP.d,D=shiftDay(P,1),g=$('pzG');g.disabled=true;$('pzM').textContent='';let A,B;try{[A,B]=await Promise.all([ppLoad(P),ppLoad(D)])}catch(e){g.disabled=false;$('pzM').textContent='No connection. Your numbers are kept on this phone. Try again.';scrollTo(0,0);return}
+ g.disabled=false;if(page!=='paper'||PP.d!==P)return;PP.A=A;
+ const ch=uniq().map(x=>x.r).filter(r=>PP.V[r]&&!ppSame(PP.V[r],ppFrom(A[r]))),lock=ch.filter(r=>ppLock(A[r])),U=ch.filter(r=>!lock.includes(r)),del=U.filter(r=>ppEmpty(PP.V[r])),full=U.filter(r=>ppHasF(PP.V[r])),car=U.filter(r=>!del.includes(r)&&!full.includes(r)),
+  gap=full.concat(car).filter(r=>S.setup.crates.some(k=>{const v=PP.V[r],m=ppMain().includes(k.code)||+((A[r]||{}).issued||{})[k.code];return m&&((full.includes(r)&&!v['fresh'+k.code])||!v['carry'+k.code])})),
+  iss=U.filter(r=>B[r]&&B[r].issueAt&&S.setup.crates.some(k=>(+PP.V[r]['carry'+k.code]||0)!==num((A[r]||{}).carry,k.code))),ls=a=>a.map(esc).join(', ');
+ if(!U.length){$('pzM').textContent=lock.length?'Already done in the app, so not changed: '+lock.join(', '):'There is nothing new to save.';scrollTo(0,0);return}
+ const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Is this correct?</h2><p class="note">Paper recon of <b>'+dmy(P)+'</b></p>'+(full.length+car.length?ppTable(full.concat(car)):'')+
+  (full.length?'<p><b>'+full.length+'</b> full recon'+(full.length===1?'':'s')+'</p>':'')+(car.length?'<p><b>'+car.length+'</b> with carry-over only, still not reconciled: '+ls(car)+'</p>':'')+(del.length?'<p class="warn">Paper numbers will be removed: '+ls(del)+'</p>':'')+(gap.length?'<p class="warn">Empty boxes will be saved as 0: '+ls(gap)+'</p>':'')+(lock.length?'<p class="warn">Already done in the app, so not changed: '+ls(lock)+'</p>':'')+(iss.length?'<p class="warn">Already issued for '+dmy(D)+'. After saving, open each one in Issue and save it again: '+ls(iss)+'</p>':'')+
+  '<label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pzN"></label><div class="msg" id="pzE"></div><button type="button" class="go" id="pzY">Save the paper recon</button><button type="button" id="pzC">Go back</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();$('pzC').onclick=()=>d.close();
+ const say=t=>{$('pzE').textContent=t};
+ $('pzY').onclick=async()=>{const p=$('pzN').value.trim(),y=$('pzY');if(!p){say('Enter the admin PIN.');return}y.disabled=true;say('Checking the PIN…');let N;try{await api({action:'checkPin',pin:p});N=await ppLoad(P)}catch(e){if($('pzN')){y.disabled=false;$('pzN').value='';say(/PIN/i.test(e.message)?'Wrong PIN. Nothing was saved.':'No connection. Nothing was saved.')}return}
+  if(!d.open)return;let n=0;const late=[];U.forEach(r=>{if(ppLock(N[r])){PP.A[r]=N[r];late.push(r);return}const v=PP.V[r],R=route(r)||{},c=N[r]?JSON.parse(JSON.stringify(N[r])):{day:P,r,issued:{}},isF=ppHasF(v),has=!ppEmpty(v);delete c._local;delete c.paper;delete c.paperAt;delete c.carryAt;
+   Object.assign(c,{start:null,end:isF?Date.now():null,fresh:{},carry:{},fullOk:false,hoboOk:false,by:has?S.staffNo:'',byName:has?staffName(S.staffNo):'',saved:has?Date.now():null});c.issued=c.issued||{};
+   if(has)S.setup.crates.forEach(k=>{if(isF)c.fresh[k.code]=+v['fresh'+k.code]||0;c.carry[k.code]=+v['carry'+k.code]||0});
+   if(isF){c.paper=true;c.paperAt=Date.now();c.full=!!R.full&&!R.area;c.area=R.area||''}else if(has){c.carryAt=Date.now();c.carryByName=staffName(S.staffNo)}
+   PP.A[r]=c;if(P===S.day){S.recons[r]=c;if(S.cur&&S.cur.r===r&&!S.cur.start)S.cur=null}else(ICache[P]=ICache[P]||{})[r]=Object.assign({},c,{_local:1});enqueue({action:'saveRecon',recon:c,head:HEAD(),row:rowOf(c)});n++});
+  try{localStorage.removeItem('dmPaper')}catch(e){}d.close();save();uniq().forEach(x=>PP.V[x.r]=ppFrom(PP.A[x.r]));ppDraw();$('pzM').innerHTML='<span class="good" style="display:block;color:var(--ink)">Saved for '+n+' route'+(n===1?'':'s')+'. Keep DepotMate open until the top says Synced.</span>'+(late.length?'Done in the app meanwhile, so not changed: '+ls(late):'');scrollTo(0,0)}}
+$('pzD').onchange=()=>{const v=$('pzD').value;if(PP.d&&v!==PP.d&&PP.A&&uniq().some(x=>PP.V[x.r]&&!ppSame(PP.V[x.r],ppFrom(PP.A[x.r])))&&!confirm('The numbers typed for '+dmy(PP.d)+' are not saved. Change the date and lose them?')){$('pzD').value=PP.d;return}try{localStorage.removeItem('dmPaper')}catch(e){}ppOpen()};
+$('pzA').onchange=()=>{if(PP.A&&PP.d===$('pzD').value)ppDraw()};
+
 /* ---------- carry-over from a paper recon: one list for the day before the sales date. It never makes a recon: no start, finish or return is saved ---------- */
 function carParse(t,codes){const out=[],bad=[],seen=new Set();t.split(/[\n|;]+/).forEach(x=>{x=x.replace(/,/g,' ').trim();if(!x)return;const p=x.split(/\s+/),r=p[0];if(/^route/i.test(r))return;
   if(p.length!==codes.length+1){bad.push('"'+x.slice(0,30)+'": write the route, then '+codes.length+' numbers.');return}if(seen.has(r)){bad.push('Route '+r+' is there twice.');return}seen.add(r);
