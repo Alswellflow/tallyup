@@ -1937,8 +1937,8 @@ function drawRep(){
   sum=(k,f)=>L.reduce((s,c)=>s+(+f(c,k)||0),0),cell=(v,i)=>!load&&i===4?varHTML(v===''?null:v):esc(v),big=load?2:3;
  const has=ks.map(k=>({k,n:sum(k.code,C[big][1])}));
  $('rBody').innerHTML='<h2 class="s">'+rName()+' · '+dmy(d)+'</h2><div class="kpis"><div><b>'+L.length+' / '+all.length+'</b><span>'+(load?'Routes loaded':'Routes reconciled')+'</span></div>'+has.map(x=>'<div><b>'+x.n+'</b><span>'+esc(x.k.code)+' '+esc(x.k.name)+'</span></div>').join('')+'</div>'+
-  (L.length?'<button class="go" id="rXls">Download Excel report</button><div class="btns"><button class="wa" id="rWa">Send on WhatsApp</button><button id="rCopy">Copy table</button>'+(load?'<button id="rCsv">Generate load CSV</button>':'')+'</div><div class="msg okm" id="rMsg"></div>'+
-   (load?'<p class="note">The CSV has the total load (fresh + carry-over) per route and code. It is a trial layout: check it with the SARA\'S team before the first upload.</p>':'')+
+  (L.length?'<button class="go" id="rXls">Download Excel report</button><div class="btns"><button class="wa" id="rWa">Send on WhatsApp</button><button id="rCopy">Copy table</button>'+'</div>'+(load?'<b style="display:block;margin:18px 0 0">Load CSV: one file for each code</b><div class="btns" id="rCsv" style="margin-top:8px">'+has.filter(x=>x.n).map(x=>'<button type="button" data-csv="'+esc(x.k.code)+'">CSV '+esc(x.k.code)+' · '+x.n+'</button>').join('')+'</div>'+(has.some(x=>x.n)?'':'<p class="note">Every load is 0, so there is nothing to put in a CSV.</p>'):'')+'<div class="msg okm" id="rMsg"></div>'+
+   (load?'<p class="note">The CSV has the total load (fresh + carry-over) per route and code. It uses the short layout for depot 200: DEPOT_CODE, ROUTE_CODE, BATCH_NO, QTY. The number on each button is the total in that file. Compare it before you upload.</p>':'')+
    '<div class="scroll"><table><thead><tr><th>Route</th>'+(a==='*'?'<th>Area</th>':'')+ks.map(k=>C.map(x=>'<th>'+(one?'':esc(k.code)+'<br>')+x[0]+'</th>').join('')).join('')+'<th>By</th><th>Time</th></tr></thead><tbody>'+
    L.map(c=>'<tr><td><b>'+esc(c.r)+'</b></td>'+(a==='*'?'<td>'+esc(hArea(c)||'Depot')+'</td>':'')+ks.map(k=>C.map((x,i)=>'<td>'+(i===big?'<b>'+esc(x[1](c,k.code))+'</b>':cell(x[1](c,k.code),i))+'</td>').join('')).join('')+'<td>'+esc(rBy(c))+'</td><td>'+rAt(c)+'</td></tr>').join('')+
    '</tbody><tfoot><tr><td>Total</td>'+(a==='*'?'<td></td>':'')+ks.map(k=>C.map((x,i)=>'<td>'+cell(sum(k.code,x[1]),i)+'</td>').join('')).join('')+'<td></td><td></td></tr></tfoot></table></div>':'<p class="note">'+(load?'No routes are issued for this date.':'No routes are reconciled for this date.')+'</p>')+
@@ -1948,12 +1948,13 @@ function drawRep(){
  $('rXls').onclick=()=>{dl(rName()+' '+tag+'.xlsx',rBook(d,L));say('Excel report downloaded.'+(one?'':' It has a Combined sheet and one sheet for each code.')+short)};
  $('rCopy').onclick=()=>copy(rTSV(d,L,ks),'Table copied. In Excel, click cell A1 of a blank sheet and paste.','rMsg');
  $('rWa').onclick=()=>{if((miss.length||RP.off)&&!confirm((RP.off?'There is no connection, so routes from other devices may be missing.':miss.length+(miss.length===1?' route is':' routes are')+' not in this report yet.')+'\n\nSend it anyway?'))return;sendVia($('rCopy'),rName()+' '+tag)};
- if($('rCsv'))$('rCsv').onclick=()=>{const x=rCSV(d,L,ks);if(!x.n){say('Every load is 0, so there is nothing to put in the CSV.');return}
+ if($('rCsv'))$('rCsv').querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{const x=rCSV(d,L,ks.filter(k=>k.code===b.dataset.csv));if(!x.n)return;
   if((miss.length||RP.off)&&!confirm((RP.off?'There is no connection, so routes from other devices may be missing.':miss.length+(miss.length===1?' route is':' routes are')+' not loaded yet and will not be in the CSV.')+'\n\nGenerate it anyway?'))return;
-  dl('Load '+tag+'.csv',new Blob([x.t],{type:'text/csv;charset=utf-8'}));say('CSV generated: '+x.n+' lines, '+x.q+' crates and pallets. Upload it only once.')}}
-/* one line per route and code, zero loads left out */
-function rCSV(d,L,ks){const q=s=>/[",\r\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':String(s),out=[];let s=0;L.forEach(c=>ks.forEach(k=>{const v=num(c.issueFresh,k.code)+num(c.issueCarry,k.code);if(v){s+=v;out.push([d,c.r,k.code,v].map(q).join(','))}}));
- return{n:out.length,q:s,t:['Date,Route,Item code,Quantity'].concat(out).join('\r\n')+'\r\n'}}
+  dl(b.dataset.csv+' '+rAreaName()+' '+dmy(d)+'.csv',new Blob([x.t],{type:'text/csv;charset=utf-8'}));say('CSV '+b.dataset.csv+' ready: '+x.n+(x.n===1?' route, ':' routes, ')+x.q+' in total. Upload it only once.')})}
+/* the SARA'S load layout: DEPOT_CODE, ROUTE_CODE, BATCH_NO (the crate code), QTY. One code after the other, routes smallest first, zero loads left out */
+const DEPOT_CODE='200';
+function rCSV(d,L,ks){const q=s=>/[",\r\n]/.test(s)?'"'+String(s).replace(/"/g,'""')+'"':String(s),out=[];let s=0;const N=L.slice().sort((a,b)=>String(a.r).localeCompare(String(b.r),undefined,{numeric:true}));ks.forEach(k=>N.forEach(c=>{const v=num(c.issueFresh,k.code)+num(c.issueCarry,k.code);if(v){s+=v;out.push([DEPOT_CODE,c.r,k.code,v].map(q).join(','))}}));
+ return{n:out.length,q:s,t:['DEPOT_CODE,ROUTE_CODE,BATCH_NO,QTY'].concat(out).join('\r\n')+'\r\n'}}
 function rTSV(d,L,ks){const C=rCols(),al=$('rArea').value==='*';return[[rName()+' report',rAreaName()].join('\t'),'Date\t'+dmy(d),['Route'].concat(al?['Area']:[],...ks.map(k=>C.map(x=>k.code+' '+x[0])),['By','Time']).join('\t')].concat(L.map(c=>[c.r].concat(al?[hArea(c)||'Depot']:[],...ks.map(k=>C.map(x=>x[1](c,k.code))),[rBy(c),rAt(c)]).join('\t')),
  [['Total'].concat(al?['']:[],...ks.map(k=>C.map(x=>L.reduce((s,c)=>s+(+x[1](c,k.code)||0),0)))).join('\t')]).join('\n')}
 /* workbook: Combined first, then one sheet for each code. Totals are live formulas */
