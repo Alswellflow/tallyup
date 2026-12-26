@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <script>
 /* one app: the main screen first, then a department. A scanned code or team link goes straight to its own place */
-window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':/^#t=/.test(h)?'logistics':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics|live|reef|note)$/.test(a)?a:'main'})();
+window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':/^#t=/.test(h)?'logistics':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics|merch|live|reef|note)$/.test(a)?a:'main'})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.dmInst=e;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=false)});
 addEventListener('appinstalled',()=>{window.dmInst=null;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=true)});
 </script>
@@ -387,6 +387,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="staffBox" class="card" hidden style="margin-top:12px"></div>
 <div class="msg okm" id="staffMsg"></div>
 <div class="btns"><button id="addStaff">Add staff</button></div>
+<div class="card" style="margin-top:16px"><b style="font-size:18px">Who must sign in</b><p class="note">Logistics and Merchandising always sign in. Turn these on only when you have added <b>everybody</b> in that department. From then on, a person who is not in the list cannot open it.</p><div id="needBox"></div><div class="msg okm" id="needMsg"></div></div>
 <h2 class="s">Routes</h2>
 <p class="note">Tick 100% for routes that need every item checked one by one. Set HOBO when a temperature logger is to be issued or collected. Use the <b>All</b> box at the top of a column to tick or untick every route at once, then change single routes if needed. Changes save on their own.</p>
 <label>Add several routes at once<textarea id="bulkR" inputmode="numeric" autocomplete="off" rows="3" placeholder="e.g. 201 202 203 or 201, 202, 203"></textarea></label>
@@ -410,10 +411,12 @@ const ico=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>';
 /* the departments on the main screen. A new department is one more line here */
 /* must match nearCode_() in the sheet script */
 function salesCode(sk,day){let h=2166136261;for(const c of sk+'|'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15;return String(1000+(h>>>0)%9000)}
-const DEPTS=[['logistics','depotmate-192.png','Logistics','Staff number and PIN'],['sales','sector-sales-192.png','Sales','Scan today\'s code'],['security','sector-security-192.png','Security','Security phone']];
+const MIC='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0b1f3a"/><path d="M28 44v112M164 44v112" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M28 92h136M28 144h136" stroke="#fff" stroke-width="9"/><path d="M42 54h30v33H42zM81 46h30v41H81zM42 104h40v35H42z" fill="#e3b23c"/><path d="M121 60h28v27h-28z" fill="#1b7f4b"/><path d="m98 121 13 13 27-29" fill="none" stroke="#1b7f4b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const dNeed=k=>{try{return!!(JSON.parse(localStorage.getItem('dmNeed')||'{}')||{})[k]}catch(e){return false}};
+const DEPTS=[['logistics','depotmate-192.png','Logistics','Staff number and PIN'],['sales','sector-sales-192.png','Sales','Scan today\'s code'],['security','sector-security-192.png','Security','Security phone'],['merch',MIC,'Merchandising','Staff number and PIN']];
 /* the Live updates button is the same on every home screen */
 const liveBar=()=>{let p={};try{p=JSON.parse(localStorage.getItem('dmLiveP')||'{}')}catch(e){}return'<button type="button" class="lbar" data-live><span class="li">'+ico('bell')+'</span><span><b>Live updates</b><span class="lp">'+esc(p.day===new Date(Date.now()+144e5).toISOString().slice(0,10)&&p.x||'Reefer, loading and vans')+'</span></span><i>'+(p.n||'')+'</i></button><button type="button" class="lbar nb" data-note><span class="li">'+ico('horn')+'</span><span><b>Depot Notices</b><span style="font-size:14px;font-weight:600;color:var(--mut)">Announcement, report or complaint</span></span></button>'};
-const NDEPT=[['log','Logistics'],['sal','Sales'],['sec','Security']],noteTo=to=>!to||!to.length||to.includes('all')?'Everyone':NDEPT.filter(d=>to.includes(d[0])).map(d=>d[1]).join(' and ').replace(/ and (?=.* and )/,', ');
+const NDEPT=[['log','Logistics'],['sal','Sales'],['sec','Security'],['mer','Merchandising']],noteTo=to=>!to||!to.length||to.includes('all')?'Everyone':NDEPT.filter(d=>to.includes(d[0])).map(d=>d[1]).join(' and ').replace(/ and (?=.* and )/,', ');
 const NOTE=[['ann','Announcement','#1c4e80'],['rep','Report','#0f6e7a'],['iss','Issue','#b4530f'],['com','Complaint','#a32020'],['inf','Information','#1e6b3a']];
 const instBar=()=>'<button type="button" class="go y" data-inst '+(window.dmInst?'':'hidden')+' style="margin-bottom:18px">Install DepotMate on this phone</button>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-live],[data-inst],[data-reef],[data-note]');if(!t)return;if(t.hasAttribute('data-note')){location.href='?app=note';return}if(t.hasAttribute('data-reef')){location.href='?app=reef';return}if(t.hasAttribute('data-live')){location.href='?app=live';return}const d=window.dmInst;if(d){window.dmInst=null;t.hidden=true;d.prompt()}});
@@ -432,7 +435,7 @@ const reefRows=s=>{const Q=s.reef;return REEF.filter(r=>r[0]!=='poultry').map(([
  return{k,n,of,got:of-w.length,L:A.map(a=>{const d=lateBy(a.t,a.s);return{n:a.tr,a,x:dHm(a.t)+(d===null?'':' · due '+a.s+' · '+lateTx(d)),h:'Arrived '+dHm(a.t)+(d===null?'':'<br>Due '+esc(a.s)+(Math.abs(d)>=60?'<br>':' · ')+lateTx(d)),c:lateC(d)}}).concat(w.map(t=>{const u=dueAt(Q.day,t.s),l=isOver(u);return{n:t.n,x:l?'Late · due '+t.s:t.s?'Due '+t.s:'Not arrived',c:l?'bad':''}}))}}).filter(r=>r.of)};
 /* the poultry reefer against its own time */
 const poulLate=s=>{const at=s.reef?(tripsOf(s.reef,'poultry')[0]||{}).s||'':'';if(!at)return['',''];if(s.reefer.arr){const d=lateBy(s.reefer.arr,at);return['Scheduled '+at+' · '+lateTx(d),lateC(d)]}const u=Date.parse(s.day+'T'+at+':00+04:00'),l=isOver(u);return[l?'Late: scheduled '+at:'Scheduled '+at,l?'bad':'']};
-const deptGrid=(bd,sub,note)=>instBar()+liveBar()+'<h2 class="s" style="margin:4px 0 4px;font-size:24px">Choose your department</h2><p class="note" style="margin-bottom:16px">'+(note||'Tap your department.')+'</p><div class="depts">'+DEPTS.map(([k,i,n,l])=>'<button type="button" class="dept" data-dept="'+k+'"><img src="'+i+'" alt=""><b>'+n+'</b><span>'+((sub||{})[k]||ico('lock')+l)+'</span>'+((bd||{})[k]?'<i class="bd" style="font-style:normal">'+bd[k]+'</i>':'')+'</button>').join('')+'</div><div class="msg" id="mainMsg"></div>';
+const deptGrid=(bd,sub,note)=>instBar()+liveBar()+'<h2 class="s" style="margin:4px 0 4px;font-size:24px">Choose your department</h2><p class="note" style="margin-bottom:16px">'+(note||'Tap your department.')+'</p><div class="depts">'+DEPTS.map(([k,i,n,l])=>'<button type="button" class="dept" data-dept="'+k+'"><img src="'+i+'" alt=""><b>'+n+'</b><span>'+((sub||{})[k]||ico('lock')+(k==='sales'&&dNeed('sal')?'Staff number and PIN':l))+'</span>'+((bd||{})[k]?'<i class="bd" style="font-style:normal">'+bd[k]+'</i>':'')+'</button>').join('')+'</div><div class="msg" id="mainMsg"></div>';
 const tileIn=(n,c,t,sub,bd)=>'<span class="ic" style="--tc:'+c+'">'+ico(n)+(bd?'<span class="bd">'+bd+'</span>':'')+'</span><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span>';
 const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function zip(files){const te=new TextEncoder(),out=[],cd=[];let off=0;const u=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push((n>>>(8*i))&255);return a};
@@ -572,7 +575,7 @@ const DM=(()=>{
   const s=o.store;s.d=s.d||{};s.q=s.q||[];s.vans=s.vans||[];s.off=s.off||0;const E={s,state:'',busy:false};
   const items=d=>s.d[d]=s.d[d]||{},put1=(m,it)=>{const r=m[it.k]=m[it.k]||{};(it.now||[]).forEach(f=>{if(!r[f])r[f]=it.t+s.off});Object.entries(it.set||{}).forEach(([f,v])=>{if(v==null||v==='')delete r[f];else r[f]=v})};
   const take=j=>{if(j.near!==1)throw Error('Unknown action');s.off=j.now-Date.now();if(Math.abs(s.off)<4000)s.off=0;s.vans=j.vans||s.vans;s.ver=j.ver||4;if(j.last)s.last={day:j.day,m:j.last};const m=j.items||{};s.q.filter(x=>x.day===j.day).forEach(x=>put1(m,x));s.d[j.day]=m;Object.keys(s.d).sort().slice(0,-10).forEach(d=>delete s.d[d])};
-  const bad=x=>{if(x.server&&!/unknown action/i.test(x.message))return false;E.state=x.server?'old':'off';return true};
+  const bad=x=>{if(x.server&&/^Sign in /.test(x.message)){E.state='sign';if(o.sign)o.sign(x.message);return true}if(x.server&&!/unknown action/i.test(x.message))return false;E.state=x.server?'old':'off';return true};
   E.get=(d,k)=>(s.d[d]||{})[k];E.items=items;E.now=()=>Date.now()+s.off;
   E.put=(day,k,set,now,quiet)=>{const it={day,k,set:set||{},now:now||[],t:Date.now()};put1(items(day),it);s.q.push(it);o.save();if(!quiet)o.changed();E.flush()};
   E.flush=async()=>{if(E.busy||!o.ready())return;E.busy=true;let msg='';
@@ -581,7 +584,7 @@ const DM=(()=>{
   E.pull=async d=>{E.day=d;if(!o.ready())return;if(s.q.length){await E.flush();if(s.q.length){o.changed();return}}try{take(await o.call({sub:'load',day:d}));E.state='ok';o.save()}catch(x){if(!bad(x))o.error(x.message)}o.changed()};
   E.raw=b=>o.call(b);
   E.call=async b=>{const j=await o.call(b);take(j);o.save();o.changed();return j};
-  E.note=()=>E.state==='old'?'The Google Sheet does not have the Poultry update yet. Entries are safe on this phone.':E.state==='off'?'No connection.'+(s.q.length?' '+s.q.length+' waiting to send. They keep the time you tapped.':''):'';
+  E.note=()=>E.state==='sign'?'Please sign in.'+(s.q.length?' '+s.q.length+' waiting to send. They keep the time you tapped.':''):E.state==='old'?'The Google Sheet does not have the Poultry update yet. Entries are safe on this phone.':E.state==='off'?'No connection.'+(s.q.length?' '+s.q.length+' waiting to send. They keep the time you tapped.':''):'';
   setInterval(()=>{if(s.q.length)E.flush()},8000);addEventListener('online',()=>E.flush());return E}
  /* redraw only when nobody is typing or pressing */
  let press=0;addEventListener('pointerdown',()=>press=Date.now(),true);
@@ -622,12 +625,32 @@ const DM=(()=>{
  /* ---------- the two outside pages ---------- */
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
  const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync')||/^#t=/.test(location.hash),h=new URLSearchParams(location.hash.slice(1));
- const APP=window.DMAPP,LOGO=APP==='main'||/^(live|reef|note)$/.test(APP)?'depotmate-192.png':'sector-'+APP+'-192.png',toMain=()=>location.href='./';
+ const APP=window.DMAPP,LOGO=APP==='main'||/^(live|reef|note)$/.test(APP)?'depotmate-192.png':APP==='merch'?MIC:'sector-'+APP+'-192.png',toMain=()=>location.href='./';
  const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px 16px 12px;padding-top:max(16px,env(safe-area-inset-top))"><div style="max-width:760px;margin:auto"><div style="display:flex;align-items:center;gap:12px"><img src="'+LOGO+'" alt="" width="58" height="58" style="border-radius:15px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div class="by">by Alswell</div><div class="dp">'+t+'</div></div></div><div id="bar" style="margin-top:12px;padding:0"><button type="button" class="hb" id="xMain">'+ico('main')+'Main screen</button><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b id="barT"></b></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">'+'DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';bar('');$('xMain').onclick=toMain};
  const bar=t=>{$('bar').hidden=APP==='main';$('xMain').hidden=!!t;$('xHome').hidden=!t;$('barT').textContent=t||''};
  /* the loading a salesman has open now */
  const openLoad=()=>{const b=rd('dmBay')||{},v=b.cd===cal()&&b.r?((b.d||{})[b.cd]||{})['V:'+b.r]:null;return state(v)==='load'?'Loading '+esc(b.r):''};
- function mainPage(){frame('Main screen','mm');$('mm').innerHTML=deptGrid({sales:openLoad()});$('mm').querySelectorAll('[data-dept]').forEach(x=>x.onclick=()=>location.href='?app='+x.dataset.dept)}
+ /* personal sign-in: one person, one department. The team sheet checks the pass on every request */
+ const DN={sal:['Sales','sales'],sec:['Security','security'],mer:['Merchandising','merch']},ME=()=>{const m=rd('dmMe');return m&&m.dk&&DN[m.dp]?m:null},outMe=()=>{try{localStorage.removeItem('dmMe')}catch(e){}},setNeed=n=>{if(n)wr('dmNeed',n)};
+ const meX=()=>adm?{tk:main.tk||'',an:adm.no}:ME()?{dk:ME().dk}:{};
+ const signErr=m=>{if(/^Sign in again/.test(m)){outMe();return true}const k=Object.keys(DN).find(k=>m==='Sign in to '+DN[k][0]+' first.');if(k){setNeed({...(rd('dmNeed')||{}),[k]:1});return true}return false};
+ const meBar=()=>{const m=ME();return m&&!adm?'<div class="vh" style="margin:0 0 14px"><p class="note" style="margin:0">Signed in: <b>'+esc(m.n)+'</b> · '+DN[m.dp][0]+'</p><button type="button" class="lk" data-out>Sign out</button></div>':''};
+ const bindOut=(root,then)=>root.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{if(!confirm('Sign out on this phone?'))return;outMe();then()});
+ function signCard(root,dp,then,extra,msg){const N=DN[dp][0],sc=caller({id:liveId()},()=>({}));
+  if(!liveId()){root.innerHTML=need('Open the install link first','The stock controller sends you one link. Open it once on this phone, then come back here and sign in.');return}
+  root.innerHTML=card('<h2 style="margin:0 0 6px">'+N+' sign in</h2><p class="note">Enter your staff number and your PIN. The admin gives you the first PIN.</p><label>Staff number<input id="siN" inputmode="numeric" autocomplete="off" maxlength="20"></label><label style="margin-top:10px">PIN<input id="siP" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><button type="button" class="go" id="siG" style="margin-top:14px">Sign in</button><div class="msg" id="siE">'+esc(msg||'')+'</div>')+(extra||'');
+  const say=t=>{if($('siE'))$('siE').textContent=t},bad=e=>say(!e.server?'No connection. Try again.':/unknown action/i.test(e.message)?'The Google Sheet needs version 19 of the script.':e.message);
+  const keep=(j,no)=>{setNeed(j.need);wr('dmMe',{id:liveId(),no,n:j.n,dp:j.dp,dk:j.dk,t:Date.now()});then()};
+  const own1=(no,p)=>{root.innerHTML=card('<h2 style="margin:0 0 6px">Choose your own PIN</h2><p class="note">Only you will know it. Use 4 to 6 numbers, not 1234 and not your staff number.</p><label>New PIN<input id="si1" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><label style="margin-top:10px">New PIN again<input id="si2" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><button type="button" class="go" id="siS" style="margin-top:14px">Save my PIN</button><div class="msg" id="siE"></div>');
+   $('siS').onclick=async()=>{const a=$('si1').value.trim(),z=$('si2').value.trim();if(!/^\d{4,6}$/.test(a))return say('The new PIN must be 4 to 6 numbers.');if(a!==z)return say('The two PINs are not the same.');$('siS').disabled=true;say('Saving…');try{keep(await sc({action:'deptPin',dp,no,p,np:a}),no)}catch(e){if($('siS'))$('siS').disabled=false;bad(e)}}};
+  $('siP').onkeydown=e=>{if(e.key==='Enter')$('siG').click()};
+  $('siG').onclick=async()=>{const no=$('siN').value.trim(),p=$('siP').value.trim();if(!no||!p)return say('Enter your staff number and your PIN.');$('siG').disabled=true;say('Checking…');try{const j=await sc({action:'deptIn',dp,no,p});if(j.temp)own1(no,p);else keep(j,no)}catch(e){if($('siG')){$('siG').disabled=false;$('siP').value=''}bad(e)}}}
+ /* signed in to one department: the others stay closed on this phone */
+ function crossed(){const m=ME(),t={sales:'Sales',security:'Security',merch:'Merchandising'}[APP];frame(t,'cx');$('cx').innerHTML=need('This is not your department','You are signed in as <b>'+esc(m.n)+'</b> in '+DN[m.dp][0]+', so '+t+' is closed on this phone.')+'<button type="button" class="go" id="cxG">Go to '+DN[m.dp][0]+'</button><div style="text-align:center;margin-top:12px"><button type="button" class="lk" data-out>Sign out</button></div>';$('cxG').onclick=()=>location.href='?app='+DN[m.dp][1];bindOut($('cx'),()=>location.href='?app='+APP)}
+ function merch(){frame('Merchandising','mh');const m=$('mh');if(!adm&&!ME()){signCard(m,'mer',merch);return}
+  m.innerHTML=meBar()+liveBar()+card('<h2 style="margin:0 0 6px;font-size:22px">Your daily tasks</h2><p class="note" style="margin:0">Tasks for Merchandising will be added here one by one. Tell the admin which task you do on paper today.</p>');bindOut(m,merch);
+  if(!adm)liveCall({}).then(()=>{if(!ME())signCard(m,'mer',merch,'','Please sign in again.')}).catch(()=>{})}
+ function mainPage(){const u=ME();frame('Main screen','mm');$('mm').innerHTML=deptGrid({sales:openLoad()},u?{[DN[u.dp][1]]:'Signed in: '+esc(u.n)}:null)+(u?'<div style="text-align:center"><button type="button" data-out>Sign out</button></div>':'');bindOut($('mm'),mainPage);$('mm').querySelectorAll('[data-dept]').forEach(x=>x.onclick=()=>location.href='?app='+x.dataset.dept)}
  const need=(t,p)=>card('<div style="text-align:center"><img src="'+LOGO+'" alt="" width="84" height="84" style="border-radius:22px"></div><h2 style="margin:12px 0 8px">'+t+'</h2><p class="note" style="margin:0">'+p+'</p>');
  const caller=(P,extra)=>async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+P.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...extra(),...b})})).json()}catch(x){throw Error('No connection')}if(!r.ok){const x=Error(r.error||'Sheet error');x.server=true;throw x}return r};
  const card=x=>'<div class="card">'+x+'</div>';
@@ -640,21 +663,22 @@ const DM=(()=>{
  /* the team sheet's address, whichever code this phone scanned first */
  const scriptId=()=>(rd('tallySales')||{}).id||(rd('dmBay')||{}).id||((main&&main.syncUrl||'').match(/\/s\/([\w-]+)\/exec/)||[])[1]||'';
  /* one code opens both parts of Sales. It is kept on this phone until the day ends */
- const setCodes=(id,c,b)=>{const n=rd('tallySales')||{};if(n.id!==id)delete n.d;n.id=id;n.code=c;n.cd=new Date().toDateString();wr('tallySales',n);const p=rd('dmBay')||{};if(p.id!==id){p.q=[];p.d={};p.vans=[]}p.id=id;p.code=b;p.cd=cal();wr('dmBay',p)};
+ const setCodes=(id,c,b)=>{id=id||liveId();const n=rd('tallySales')||{};if(n.id!==id)delete n.d;n.id=id;n.code=c;n.cd=new Date().toDateString();wr('tallySales',n);const p=rd('dmBay')||{};if(p.id!==id){p.q=[];p.d={};p.vans=[]}p.id=id;p.code=b;p.cd=cal();wr('dmBay',p)};
  if(adm&&APP==='sales'){const u=main.setup;setCodes(teamId(),u.near&&u.near.sk?salesCode(u.near.sk,nearDay()):'',u.poul&&u.poul.bk?salesCode(u.poul.bk+'|bay',cal()):'')}
+ const needDp=k=>!!(rd('dmNeed')||{})[k];
  const hasCode=()=>{const n=rd('tallySales')||{},b=rd('dmBay')||{};return{m:n.cd===new Date().toDateString()&&!!n.code,p:b.cd===cal()&&!!b.code}};
  const work=k=>{try{localStorage.setItem('dmWork',k)}catch(e){}location.href='?go='+k};
- function salesHome(){frame('Sales','hm');const m=$('hm'),k=hasCode();
-  if(!k.m&&!k.p){m.innerHTML=card('<h2 style="margin:0 0 6px">Today\'s Sales code</h2><p class="note">Scan the code the stock controller shows you, or type the 4 numbers here. You do this once a day.</p><label>Code<input id="hC" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:30px;letter-spacing:8px;text-align:center"></label><button type="button" class="go" id="hG" style="margin-top:14px">Continue</button><div class="msg" id="hE"></div>');
-   $('hG').onclick=()=>{const c=$('hC').value.trim();if(!/^\d{4}$/.test(c)){$('hE').textContent='The code has 4 numbers.';return}setCodes(scriptId(),c,c);salesHome()};return}
+ function salesHome(){frame('Sales','hm');const m=$('hm'),k=hasCode(),me=ME();if(!adm&&!me&&needDp('sal')){signCard(m,'sal',salesHome);return}
+  if(!k.m&&!k.p&&!me){m.innerHTML=card('<h2 style="margin:0 0 6px">Today\'s Sales code</h2><p class="note">Scan the code the stock controller shows you, or type the 4 numbers here. You do this once a day.</p><label>Code<input id="hC" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:30px;letter-spacing:8px;text-align:center"></label><button type="button" class="go" id="hG" style="margin-top:14px">Continue</button><div class="msg" id="hE"></div>')+'<button type="button" id="hS" style="width:100%;min-height:52px">Sign in with my staff number</button>';
+   $('hG').onclick=()=>{const c=$('hC').value.trim();if(!/^\d{4}$/.test(c)){$('hE').textContent='The code has 4 numbers.';return}setCodes(scriptId(),c,c);salesHome()};$('hS').onclick=()=>signCard(m,'sal',salesHome);return}
   const b=rd('dmBay')||{},v=b.cd===cal()&&b.r?((b.d||{})[b.cd]||{})['V:'+b.r]:null,st=state(v);
   const big=(id,i,c,l,x)=>'<button type="button" class="dept" id="'+id+'"><span class="tile" style="pointer-events:none"><span class="ic" style="--tc:'+c+';width:92px;height:92px;border-radius:24px">'+ico(i)+'</span></span><b>'+l+'</b><span>'+x+'</span></button>';
-  m.innerHTML=liveBar()+'<h2 class="s" style="margin-top:0;font-size:24px">What do you want to do?</h2><div class="depts">'+big('sN','near','#0f6e7a','Near expiry for contractor','Milk 🥛 · after recon')+big('sB','load','#a3214f','Poultry loading',st==='load'?'Loading '+esc(b.r)+' since '+hm(v.ls):st==='ready'||st==='out'?'Route '+esc(b.r)+' loaded':'Load your van')+'</div>'+(adm?'':'<p class="note">Your choice is remembered. Next time, the code opens your page directly.</p>');
-  $('sN').onclick=()=>work('near');$('sB').onclick=()=>work('bay')}
+  m.innerHTML=meBar()+liveBar()+(me&&!adm&&!k.m&&!k.p?'<p class="note">To <b>send</b> a count or loading times, you also need today\'s code from the stock controller. Scan it at the ramp, or type it when the page asks.</p>':'')+'<h2 class="s" style="margin-top:0;font-size:24px">What do you want to do?</h2><div class="depts">'+big('sN','near','#0f6e7a','Near expiry for contractor','Milk 🥛 · after recon')+big('sB','load','#a3214f','Poultry loading',st==='load'?'Loading '+esc(b.r)+' since '+hm(v.ls):st==='ready'||st==='out'?'Route '+esc(b.r)+' loaded':'Load your van')+'</div>'+(adm?'':'<p class="note">Your choice is remembered. Next time, the code opens your page directly.</p>');
+  bindOut(m,salesHome);if(me&&!adm)liveCall({}).then(()=>{if(!ME())salesHome()}).catch(()=>{});$('sN').onclick=()=>work('near');$('sB').onclick=()=>work('bay')}
  function bay(){
-  let P=rd('dmBay')||{};if(!P.id)P.id=scriptId();if(P.cd!==cal())P.code='';
+  let P=rd('dmBay')||{};if(!P.id)P.id=scriptId()||liveId();if(P.cd!==cal())P.code='';
   const save=()=>wr('dmBay',P);save();frame('Sales · Poultry','bm');bar('Load your van');$('xHome').onclick=()=>location.href='?app=sales';const M=()=>$('bm');let msg='';
-  const E=engine({store:P,save,ready:()=>!!P.code,call:caller(P,()=>({action:'poulBay',code:P.code,who:adm?adm.name||adm.no:P.r?'Salesman '+P.r:'Salesman'})),changed:()=>draw(),error:m=>{msg=m;if(/code/i.test(m)&&!P.q.length)P.code='';save();draw()}});
+  const E=engine({store:P,save,ready:()=>!!P.code,call:caller(P,()=>({action:'poulBay',code:P.code,...meX(),who:adm?adm.name||adm.no:ME()?ME().n:P.r?'Salesman '+P.r:'Salesman'})),changed:()=>draw(),sign:m=>{signErr(m);save();location.href='?app=sales'},error:m=>{msg=m;if(/code/i.test(m)&&!P.q.length)P.code='';save();draw()}});
   const draw=calm(M,()=>{const m=M(),day=P.cd,note=E.note();
    const top=(note?'<p class="warn">'+note+'</p>':'');
    if(!P.code){m.innerHTML=card('<h2 style="margin:0 0 10px">Today\'s Sales code</h2><p class="note">Scan the code the stock controller shows you, or type it here.</p><label>Today\'s code<input id="bC" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="go" id="bG" style="margin-top:14px">Continue</button><div class="msg">'+esc(msg)+'</div>');
@@ -664,7 +688,7 @@ const DM=(()=>{
    const k='V:'+P.r,v=E.get(day,k)||{},r=P.vans.find(x=>x.r===P.r)||{},fl=v.fleet||r.fleet||'',nm=v.name||r.name||'',s=state(v),fields=temp('ts','tsb','Start temperature',v,'Salesman')+(v.ls?temp('tf','tfb','Finish temperature',v,'Salesman'):'');
    const need=[v.ts==null?'start temperature':'',v.lf&&v.tf==null?'finish temperature':''].filter(Boolean);
    m.innerHTML=top+card('<div class="vh"><h2>Route '+esc(P.r)+'</h2><button type="button" id="bB">Change route</button></div><p class="note" style="margin-bottom:12px">Van '+esc(fl||'–')+' · '+esc(nm||'no name')+' <button type="button" id="bE" class="lk">Not correct?</button></p><div id="bF" hidden><div class="row"><label>Van (fleet no.)<input id="bV" inputmode="numeric" maxlength="12" autocomplete="off" value="'+esc(fl)+'"></label><label>Salesman<input id="bN" maxlength="40" autocomplete="off" value="'+esc(nm)+'"></label></div><div class="btns"><button type="button" id="bS">Save</button></div></div>'+
-    (s==='none'?'<button type="button" class="bg gr" id="bStart">START LOADING</button><p class="note" style="text-align:center">Tap when the first basket goes in.</p>':
+    (s==='none'?'<button type="button" class="bg gr" id="bStart">START LOADING</button><p class="note" style="text-align:center">Tap when the first blue crate goes in.</p>':
      s==='load'?'<p class="note" style="text-align:center;margin:0">Loading since '+hm(v.ls)+'</p><div class="tm" id="bT"></div>'+fields+'<button type="button" class="bg rd" id="bFin">FINISH LOADING</button><div style="text-align:center"><button type="button" class="lk" id="bU1">I tapped Start by mistake</button></div>':
      '<div style="text-align:center"><div class="ck">✓</div><h2 style="margin:0">'+(v.lf?'Loaded in '+dur(min(v.ls,v.lf)):'Van already out')+'</h2><p class="note" style="margin:4px 0 12px">Start '+(hm(v.ls)||'–')+' · Finish '+(hm(v.lf)||'–')+(v.out?' · Out '+hm(v.out):'')+'</p></div>'+(v.lf?'':'<p class="warn">Finish loading was not tapped. Tell the stock controller, he can add the time.</p>')+(need.length?'<p class="warn">Still missing: '+need.join(' and ')+'.</p>':'<p class="good">All done. Drive to the gate.</p>')+fields+(s==='ready'?'<div style="text-align:center"><button type="button" class="lk" id="bU2">Not finished yet? Go back</button></div>':''))+'<div class="msg" id="bM">'+esc(msg)+'</div>');
    const say=x=>{msg=x;$('bM').textContent=x},on=(i,f)=>{if($(i))$(i).onclick=f};
@@ -679,15 +703,17 @@ const DM=(()=>{
 
  function gate(){
   let P=rd('dmGate')||{};if(h.get('g')){if(P.id!==h.get('g'))P={id:h.get('g'),sec:P.sec};P.key=h.get('k')||'';history.replaceState(null,'','?app=security')}else if(adm)P={id:teamId(),key:main.setup.poul.gk,sec:adm.name||adm.no};
-  const save=()=>{if(!team)wr('dmGate',P)};if(team)try{localStorage.removeItem('dmGate')}catch(e){}save();frame('Security','gm');const M=()=>$('gm');let msg='',tab='home',pushed=false,day=cal(),pick=false,open='';
-  const E=engine({store:P,save,ready:()=>!!P.key,call:caller(P,()=>({action:'poulGate',key:P.key,who:P.sec?'Security: '+P.sec:'Security'})),changed:()=>draw(),error:m=>{msg=m;draw()}});
+  const save=()=>{if(!team)wr('dmGate',P)};if(team)try{localStorage.removeItem('dmGate')}catch(e){}save();frame('Security','gm');const M=()=>$('gm');let msg='',tab='home',pushed=false,day=cal(),pick=false,open='',pin1=false;
+  const E=engine({store:P,save,ready:()=>!!P.key&&(adm||!needDp('sec')||!!ME()),call:caller(P,()=>({action:'poulGate',key:P.key,...meX(),who:P.sec?'Security: '+P.sec:'Security'})),changed:()=>draw(),sign:m=>{if(ME()||!needDp('sec')||P.sec){signErr(m);P.sec='';save();press=0;draw()}},error:m=>{msg=m;draw()}});
   const undo=t=>t&&E.now()-t<15*6e4,NM={out:'Vans going out',in:'Vans coming in',reefer:'Reefer',rep:'Vehicle report',routes:'Poultry routes'};
+  if(!adm){if(ME()&&Date.now()-ME().t>432e5)outMe();if(ME())P.sec=ME().n;else if(needDp('sec'))P.sec='';save()}
   const RB=routeBox({E,gate:1,draw:()=>draw(),day:()=>day});
   const open_=t=>{if(t!=='home'&&tab==='home'&&!pushed){history.pushState({dm:1},'');pushed=true}if(tab==='routes')RB.leave();tab=t;open='';msg='';press=0;draw();scrollTo(0,0)};
   addEventListener('popstate',()=>{if(pushed){pushed=false;open_('home')}});$('xHome').onclick=()=>{if(pushed)history.back();else open_('home')};
   const draw=calm(M,()=>{const m=M(),note=E.note(),R=E.get(day,'REEFER')||{},V=P.vans.map(v=>{const x=E.get(day,'V:'+v.r)||{};return{r:v.r,name:x.name||v.name||'',fleet:x.fleet||v.fleet||'',v:x,s:state(x)}});
    bar(P.sec?NM[tab]:'');
-   if(!P.sec){m.innerHTML=card('<h2 style="margin:0 0 10px">Security on duty</h2><label>Your name<input id="gN" maxlength="30" autocomplete="off"></label><button class="go" id="gG" style="margin-top:14px">Start</button>');$('gG').onclick=()=>{const n=$('gN').value.trim();if(n.length<2)return;$('gN').blur();P.sec=n;save();press=0;draw()};return}
+   if(!P.sec&&(needDp('sec')||pin1)){if(!$('siN')&&!$('si1'))signCard(m,'sec',()=>{pin1=false;P.sec=ME().n;save();press=0;draw();E.pull(day)});return}
+   if(!P.sec){m.innerHTML=card('<h2 style="margin:0 0 10px">Security on duty</h2><label>Your name<input id="gN" maxlength="30" autocomplete="off"></label><button class="go" id="gG" style="margin-top:14px">Start</button>')+'<button type="button" id="gS" style="width:100%;min-height:52px">Sign in with my staff number</button>';$('gS').onclick=()=>{pin1=true;$('gN').blur();press=0;draw()};$('gG').onclick=()=>{const n=$('gN').value.trim();if(n.length<2)return;$('gN').blur();P.sec=n;save();press=0;draw()};return}
    const T=cal(),n=s=>V.filter(x=>x.s===s).length,rank={ready:0,load:1,none:2};
    let b='';
    if(tab==='home'){const t=(id,i,c,l,s,x)=>'<button type="button" class="tile" data-tab="'+id+'">'+tileIn(i,c,l,s,x)+'</button>';
@@ -708,7 +734,7 @@ const DM=(()=>{
    m.innerHTML=(note?'<p class="warn">'+note+'</p>':'')+'<div class="vh"><p class="note" style="margin:0">Sales date <b>'+dmy(day)+'</b> <button type="button" class="lk" id="gD">Change</button></p><p class="note" style="margin:0">'+esc(P.sec)+' <button type="button" class="lk" id="gW">Change</button></p></div>'+(pick?'<div class="seg" style="margin-top:10px">'+[-1,0,1].map(i=>'<button type="button" data-d="'+shift(T,i)+'" aria-pressed="'+(shift(T,i)===day)+'">'+['Yesterday','Today','Tomorrow'][i+1]+'</button>').join('')+'</div>':'')+(day!==T?'<p class="warn" style="margin-top:10px">You are working on '+dmy(day)+', not today.</p>':'')+
     '<div style="height:12px"></div>'+card(b+'<div class="msg" id="gM">'+esc(msg)+'</div>');
    const say=x=>{msg=x;$('gM').textContent=x},go=()=>{press=0;msg='';draw()};
-   $('gD').onclick=()=>{pick=!pick;go()};$('gW').onclick=()=>{P.sec='';save();go()};if($('gT'))$('gT').onclick=()=>{day=shift(T,1);E.pull(day);go()};
+   $('gD').onclick=()=>{pick=!pick;go()};$('gW').onclick=()=>{P.sec='';outMe();save();go()};if($('gT'))$('gT').onclick=()=>{day=shift(T,1);E.pull(day);go()};
    m.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{day=x.dataset.d;pick=false;E.pull(day);go()});m.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>open_(x.dataset.tab));
    const ctx={day,R,V:V.map(x=>({...x}))};if($('gSend'))$('gSend').onclick=()=>{if((pVanMiss(R,V).length||P.q.length||E.state==='off')&&!confirm((E.state==='off'?'There is no connection, so entries from other phones may be missing. ':'')+'The report is not complete yet. Send it anyway?'))return;sendFile('Poultry vehicle report '+dmy(day),async pic=>{const c=await pVanPage(ctx);return[pic?c:pA4(c)]},'gM')};
    if($('gXls'))$('gXls').onclick=()=>{dl('Poultry vehicle report '+dmy(day)+'.xlsx',xlsx([pVanSheet(ctx)]));say('Excel downloaded.')};m.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{open=open===x.dataset.o?'':x.dataset.o;go()});
@@ -730,13 +756,13 @@ const DM=(()=>{
  const liveId=()=>(rd('dmLive')||{}).id||scriptId()||(rd('dmGate')||{}).id||'';
  const liveOk=()=>{const o=rd('dmLive')||{},b=rd('dmBay')||{};return!!liveId()&&!!(o.lk||gk()||(b.cd===cal()&&b.code))};
  /* a Sales phone is known by the code of the day; a wrong code is not sent again */
- let badCode='';const salCode=()=>{const c=rd('dmBay')||{};return!team&&c.cd===cal()&&c.code&&c.code!==badCode?c.code:''},own=()=>(rd('dmNoteMine')||[]).filter(x=>x&&x.ow&&Date.now()-x.t<864e5);
+ let badCode='';const salCode=()=>{const c=rd('dmBay')||{};return!team&&!ME()&&!needDp('sal')&&c.cd===cal()&&c.code&&c.code!==badCode?c.code:''},own=()=>(rd('dmNoteMine')||[]).filter(x=>x&&x.ow&&Date.now()-x.t<864e5);
  /* tells the sheet the department of this phone, so that a department notice rings only on its own phones */
- let syncing=false;const deptSync=async()=>{if(syncing||!('serviceWorker'in navigator))return;const g=(rd('dmGate')||{}).key,sig=[team&&main&&main.tk?'log'+main.tk.slice(-6):'',!team&&g?'sec'+g.slice(-6):'',salCode()?'sal'+cal():''].join('|');if(sig==='||')return;syncing=true;
+ let syncing=false;const deptSync=async()=>{if(syncing||!('serviceWorker'in navigator))return;const g=(rd('dmGate')||{}).key,sig=[team&&main&&main.tk?'log'+main.tk.slice(-6):'',!team&&g?'sec'+g.slice(-6):'',salCode()?'sal'+cal():'',!team&&ME()?'me'+ME().dk.slice(-8):''].join('|');if(sig==='|||'&&!rd('dmDept'))return;syncing=true;
   try{const r=await navigator.serviceWorker.getRegistration(),u=r&&r.pushManager&&await r.pushManager.getSubscription();if(u&&(rd('dmDept')||{}).s!==sig+u.endpoint.slice(-12)){await liveCall({action:'liveDept',endpoint:u.endpoint});wr('dmDept',{s:sig+u.endpoint.slice(-12)})}}catch(e){}syncing=false};
- async function liveCall(b,view){const o=rd('dmLive')||{},c=rd('dmBay')||{},id=liveId(),k=view?'':gk(),run=caller({id},()=>({...(k?{key:k,...(team?{team:1,tk:main&&main.tk||'',...(adm?{all:1}:{})}:{})}:o.lk?{lk:o.lk}:{}),...(!team&&salCode()?{code:salCode()}:k||o.lk?{}:{code:''}),...(own().length?{mine:own().map(x=>x.ow)}:{})}));
+ async function liveCall(b,view){const o=rd('dmLive')||{},c=rd('dmBay')||{},id=liveId(),k=view?'':gk(),run=caller({id},()=>({...(k?{key:k,...(team?{team:1,tk:main&&main.tk||'',...(adm?{all:1}:{})}:{})}:o.lk?{lk:o.lk}:{}),...(!team&&salCode()?{code:salCode()}:k||o.lk?{}:{code:''}),...(own().length?{mine:own().map(x=>x.ow)}:{}),...(!team&&ME()?{dk:ME().dk}:adm?{an:adm.no}:{})}));
   let j;try{j=await run({action:'live',...b})}catch(e){if(e.server&&/unknown action/i.test(e.message))e.old=1;else if(e.server&&k&&o.lk&&!view&&/gate link|not turned on/i.test(e.message)&&!/Post|Key/.test(b&&b.action||''))return liveCall(b,1);throw e}
-  if(j.cb)badCode=salCode();if(j.lk)setLive(id,j.lk);if(j.s){const seen=+rd('dmLiveSeen')||0,V=j.s.vans,d=V.filter(v=>/ready|out|in/.test(v.s)).length;j.fresh=seen?j.feed.filter(e=>e.n>seen).length:0;if(!seen)wr('dmLiveSeen',Math.max(1,...j.feed.map(e=>e.n)));wr('dmLiveP',{day:cal(),n:APP==='live'?0:j.fresh,x:(j.s.reef?(n=>n+(n===1?' reefer':' reefers')+' arrived')(j.s.reef.list.filter(a=>a.c===j.s.reef.day||(a.ty==='poultry'&&a.c===cal())).length):reeferNow(j.s))+(V.length?' · '+d+' of '+V.length+' vans loaded':'')})}return j}
+  if(j.cb)badCode=salCode();setNeed(j.need);if(j.out&&ME())outMe();if(j.lk)setLive(id,j.lk);if(j.s){const seen=+rd('dmLiveSeen')||0,V=j.s.vans,d=V.filter(v=>/ready|out|in/.test(v.s)).length;j.fresh=seen?j.feed.filter(e=>e.n>seen).length:0;if(!seen)wr('dmLiveSeen',Math.max(1,...j.feed.map(e=>e.n)));wr('dmLiveP',{day:cal(),n:APP==='live'?0:j.fresh,x:(j.s.reef?(n=>n+(n===1?' reefer':' reefers')+' arrived')(j.s.reef.list.filter(a=>a.c===j.s.reef.day||(a.ty==='poultry'&&a.c===cal())).length):reeferNow(j.s))+(V.length?' · '+d+' of '+V.length+' vans loaded':'')})}return j}
  const reeferNow=s=>{const R=s.reefer;return R.exit?'Reefer left at '+hm(R.exit):R.of?'Offloading finished at '+hm(R.of):R.os?'Offloading since '+hm(R.os):R.arr?'Reefer arrived at '+hm(R.arr):'Reefer not here yet'};
  const paint=()=>{const p=rd('dmLiveP')||{};document.querySelectorAll('[data-live].lbar').forEach(b=>{if(p.x&&p.day===cal())b.querySelector('.lp').textContent=p.x;b.querySelector('i').textContent=p.n||''})};
  const peek=()=>{if(APP!=='live'&&!document.hidden&&liveOk()&&document.querySelector('[data-live].lbar'))liveCall({}).then(()=>{paint();deptSync()}).catch(()=>{})};
@@ -754,7 +780,7 @@ const DM=(()=>{
   let b=null;for(const[L,q]of[[1500,.62],[1400,.5],[1200,.45],[1000,.4],[800,.35]]){b=await go(L,q);if(b&&b.size<=172000)break}if(!b||b.size>178000)throw Error('photo');return b};
  const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
 
- const mayPost=()=>{if(!gk())return false;if(!team)return true;const z=(rd('crateRecon.app1')||{}).session;return!!(z&&Date.now()-(z.last||0)<18e5)};
+ const mayPost=()=>{if(!gk())return false;if(!team)return ME()?ME().dp==='sec':!needDp('sec');const z=(rd('crateRecon.app1')||{}).session;return!!(z&&Date.now()-(z.last||0)<18e5)};
  /* admin PIN in a small window. run(pin) does the work; when it fails, the window stays open and says why */
  const pinBox=(title,why,extra,run,okT)=>{const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>'+title+'</h2><p class="note">'+why+'</p>'+extra+'<label style="margin-top:12px">Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pbP"></label><div class="msg" id="pbM"></div><button type="button" class="go" id="pbG">'+(okT||'Delete')+'</button><button type="button" id="pbX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();$('pbX').onclick=()=>d.close();
   $('pbG').onclick=async()=>{const p=$('pbP').value.trim();if(!p){$('pbM').textContent='Enter the admin PIN.';return}$('pbG').disabled=true;$('pbM').textContent='Please wait…';try{await run(p,d);d.close()}catch(e){if($('pbM')){$('pbM').textContent=e.old?'The Google Sheet needs version 13 of the script.':e.server||e.say?e.message:'No connection. Nothing was deleted.';$('pbG').disabled=false;if(/PIN/.test(e.message))$('pbP').value=''}}}};
@@ -762,9 +788,9 @@ const DM=(()=>{
   if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError'){say('The picture is ready. Tap the button once more.');return}}dl(f.name,f);say('Picture downloaded. Attach it in WhatsApp.');return true};
 
  /* ================= DEPOT NOTICES: one layout for announcements, reports, issues and complaints ================= */
- function note(){frame('Depot Notices','nt');const M=()=>$('nt'),K=rd('dmNote')||{},g0=rd('dmGate')||{};const can=()=>mayPost()||!!salCode();if(can()){$('xHome').hidden=false;$('xHome').onclick=()=>location.href=team?'?app=logistics':g0.key?'?app=security':'?app=sales'}$('barT').textContent='Notices';
-  const z=(main&&main.session)||{},me=team&&mayPost()?((main.setup.staff||[]).find(x=>x.no===String(z.no).trim())||{}).name||'':g0.sec||'',DP=['Logistics','Sales','Security','Other'],
-   N={ty:K.ty||'',ti:K.ti||'',de:K.de||'',pl:K.pl||'',by:K.by||me,dp:K.dp||(team?'Logistics':g0.key?'Security':(rd('tallySales')||rd('dmBay'))?'Sales':''),at:0,ph:[]},mineTo=()=>NDEPT.filter(d=>d[1]===N.dp).map(d=>d[0]);N.to=Array.isArray(K.to)&&K.to.length?K.to:mineTo();
+ function note(){frame('Depot Notices','nt');const M=()=>$('nt'),K=rd('dmNote')||{},g0=rd('dmGate')||{};const can=()=>mayPost()||!!salCode()||(!team&&!!ME()&&ME().dp!=='sec');if(can()){$('xHome').hidden=false;$('xHome').onclick=()=>location.href=team?'?app=logistics':ME()?'?app='+DN[ME().dp][1]:g0.key?'?app=security':'?app=sales'}$('barT').textContent='Notices';
+  const z=(main&&main.session)||{},me=team&&mayPost()?((main.setup.staff||[]).find(x=>x.no===String(z.no).trim())||{}).name||'':ME()&&!team?ME().n:g0.sec||'',DP=['Logistics','Sales','Security','Merchandising','Other'],
+   N={ty:K.ty||'',ti:K.ti||'',de:K.de||'',pl:K.pl||'',by:K.by||me,dp:K.dp||(team?'Logistics':ME()?DN[ME().dp][0]:g0.key?'Security':(rd('tallySales')||rd('dmBay'))?'Sales':''),at:0,ph:[]},mineTo=()=>NDEPT.filter(d=>d[1]===N.dp).map(d=>d[0]);N.to=Array.isArray(K.to)&&K.to.length?K.to:mineTo();
   let step=0,ow='',msg='',file=null,url='',sent='',pho=0,ver=0,id='',used=false,hold=false;if(liveOk())liveCall({}).then(j=>{ver=j.ver||0;pho=j.s&&j.s.reef&&j.s.reef.photos;if(step===1)draw()}).catch(()=>{});
   const keep=()=>wr('dmNote',{ty:N.ty,ti:N.ti,de:N.de,pl:N.pl,by:N.by,dp:N.dp,to:N.to}),say=t=>{msg=t;if($('ntM'))$('ntM').textContent=t};
   const fin=()=>{if(!step)return;used=true;wr('dmNote',{by:N.by,dp:N.dp})};
@@ -799,7 +825,7 @@ const DM=(()=>{
     catch(e){const t=e.old?'The Google Sheet needs version 14 of the script. You can still send it on WhatsApp.':e.server?e.message:'No connection. Try again.';msg=sent==='ok'?'The notice is shown, but a photo was not saved. '+t:t;if(step)draw()}}};
   const draw=()=>step?done():form();draw()}
 
- function reef(){frame('Reefers','rf');const home=team?'?app=logistics':'?app=security',M=()=>$('rf'),z=(rd('crateRecon.app1')||{}).session,inn=gk()&&(team?z&&Date.now()-(z.last||0)<18e5:!!(rd('dmGate')||{}).sec);$('xHome').hidden=false;$('xHome').onclick=()=>location.href=home;
+ function reef(){frame('Reefers','rf');const home=team?'?app=logistics':'?app=security',M=()=>$('rf'),z=(rd('crateRecon.app1')||{}).session,inn=gk()&&(team?z&&Date.now()-(z.last||0)<18e5:!!(rd('dmGate')||{}).sec&&mayPost());$('xHome').hidden=false;$('xHome').onclick=()=>location.href=home;
   if(!inn){M().innerHTML=need('Sign in first','Only Security on duty, or Logistics after signing in, can announce a reefer. Everybody can see the arrivals in Live updates.')+'<button type="button" class="go" id="rfS">Go to '+(team?'Logistics':'Security')+'</button>';$('rfS').onclick=()=>location.href=home;return}
   const who=team?((main.setup.staff||[]).find(x=>x.no===String(z.no).trim())||{}).name||'Stock controller':(rd('dmGate')||{}).sec||'Security',types=REEF.filter(r=>!team||adm||r[0]==='poultry');
   let J=rd('dmLiveJ'),step=0,X={},msg='',busy=false,pin='',last=null,Q=rd('dmReefQ')||[],TY='dairy';if(!J||!J.s||!J.s.reef)J=null;
@@ -898,8 +924,12 @@ const DM=(()=>{
   if(!liveOk()&&window.caches)caches.open('depotmate-live').then(c=>c.match('./live.json')).then(r=>r&&r.json()).then(o=>{if(o)setLive(o.id,o.lk);go()}).catch(()=>go());else go()}
  addEventListener('hashchange',()=>{if(/^#[bglst]=/.test(location.hash))location.reload()});
  let go=new URLSearchParams(location.search).get('go');
- if(h.get('s')||h.get('b')){const o=hasCode();setCodes(h.get('s')||h.get('b'),h.get('s')?h.get('c')||'':'',h.get('s')?h.get('b')||'':h.get('c')||'');let w=h.get('s')?'':'bay';if(!w)try{w=localStorage.getItem('dmWork')||''}catch(e){}const k=hasCode();go=w==='near'&&k.m||w==='bay'&&k.p?w:null;history.replaceState(null,'',go?'?go='+go:'?app=sales')}
- if(APP==='reef'){window.TALLYSALES=true;reef()}
+ const shut=!adm&&ME()&&/^(sales|security|merch)$/.test(APP)&&DN[ME().dp][1]!==APP;
+ if(shut)go=null;else if(h.get('s')||h.get('b')){const o=hasCode();setCodes(h.get('s')||h.get('b'),h.get('s')?h.get('c')||'':'',h.get('s')?h.get('b')||'':h.get('c')||'');let w=h.get('s')?'':'bay';if(!w)try{w=localStorage.getItem('dmWork')||''}catch(e){}const k=hasCode();go=(w==='near'&&k.m||w==='bay'&&k.p)&&(ME()||!needDp('sal'))?w:null;history.replaceState(null,'',go?'?go='+go:'?app=sales')}
+ if(APP==='sales'&&go&&!adm&&!ME()&&needDp('sal'))go=null;
+ if(shut){window.TALLYSALES=true;crossed()}
+ else if(APP==='merch'){window.TALLYSALES=true;merch()}
+ else if(APP==='reef'){window.TALLYSALES=true;reef()}
  else if(APP==='note'){window.TALLYSALES=true;note()}
  else if(APP==='live'){window.TALLYSALES=true;if(h.get('l')){setLive(h.get('l'),h.get('k'));
    if(ios&&!alone){const u=location.href,B=location.origin+location.pathname.replace(/[^/]*$/,'');document.querySelector('link[rel=manifest]').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'DepotMate',short_name:'DepotMate',start_url:u,scope:B,display:'standalone',background_color:'#0b1f3a',theme_color:'#0b1f3a',icons:[{src:B+'depotmate-192.png',sizes:'192x192',type:'image/png'}]}))}else history.replaceState(null,'','?app=live')}live()}
@@ -907,11 +937,11 @@ const DM=(()=>{
  else if(APP==='security'&&(h.get('g')||(adm&&main.setup.poul&&main.setup.poul.gk)||(!team&&g0&&g0.key))){window.TALLYSALES=true;gate()}
  else if(APP==='security'&&team){window.TALLYSALES=true;frame('Security','gm');$('gm').innerHTML=need('Admin sign-in needed','This is a Logistics phone. Sign in to Logistics as admin first, then open Security.')+'<button type="button" class="go" id="gAd">Go to sign in</button>';$('gAd').onclick=()=>location.href='?app=logistics'}
  else if(APP==='security'){window.TALLYSALES=true;frame('Security','gm');$('gm').innerHTML=need('This phone is not approved for Security','The admin adds this phone once. After that, Security opens on it with one tap, with no daily code.')}
- else if(APP==='sales'&&!scriptId()){window.TALLYSALES=true;frame('Sales','hm');$('hm').innerHTML=need('Scan the code first','Ask the stock controller to show today\'s code, then scan it with this phone\'s camera.')}
+ else if(APP==='sales'&&!scriptId()&&!liveId()){window.TALLYSALES=true;frame('Sales','hm');$('hm').innerHTML=need('Scan the code first','Ask the stock controller to show today\'s code, then scan it with this phone\'s camera.')}
  else if(APP==='sales'&&go!=='near'){window.TALLYSALES=true;salesHome()}
  else if(APP==='main'&&!team){window.TALLYSALES=true;mainPage()}
- else window.DMSALES={id:scriptId(),go};
- return{adm,openLoad,reeferNow,peek,paint,routeBox,engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
+ else window.DMSALES={id:scriptId()||liveId(),go};
+ return{adm,me:ME,meX,signErr,openLoad,reeferNow,peek,paint,routeBox,engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
 </script>
 <script>
 /* ================= SALES ENTRY =================
@@ -926,8 +956,8 @@ const DM=(()=>{
  if(st.cd!==new Date().toDateString())st.code='';
  wr(st);
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$=i=>document.getElementById(i);
- const call=async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+st.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nearSales',code:st.code,...b})})).json()}catch(x){throw Error('No connection. Your count is kept on this phone. Try again when you have a signal.')}
-  if(r.near!==1)throw Error('Sales entry is not ready on the team sheet yet. Tell the stock controller.');if(!r.ok)throw Error(r.error);return r};
+ const call=async b=>{let r;try{r=await(await fetch('https://script.google.com/macros/s/'+st.id+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'nearSales',code:st.code,...DM.meX(),...b})})).json()}catch(x){throw Error('No connection. Your count is kept on this phone. Try again when you have a signal.')}
+  if(r.near!==1)throw Error('Sales entry is not ready on the team sheet yet. Tell the stock controller.');if(!r.ok){if(DM.signErr(r.error||'')){location.href='?app=sales';throw Error('Please sign in.')}throw Error(r.error)}return r};
  document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:18px 16px 14px"><div style="max-width:760px;margin:auto;display:flex;align-items:center;gap:12px"><img src="sector-sales-192.png" alt="" width="58" height="58" style="border-radius:15px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div class="by">by Alswell</div><div class="dp">Sales · Dairy side</div></div></div><div id="bar" style="max-width:760px;margin:12px auto 0;padding:0"><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b>Near expiry for contractor</b></div></div><div class="kente"></div><main id="sm"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';
  $('xHome').onclick=()=>location.href='?app=sales';
  const M=$('sm'),fail=x=>{$('sMsg').textContent=x.message;const g=$('sGo');if(g){g.disabled=false;g.textContent=g.dataset.t}},busy=()=>{const g=$('sGo');g.dataset.t=g.textContent;g.disabled=true;g.textContent='Please wait…';$('sMsg').textContent=''};
@@ -949,7 +979,7 @@ const DM=(()=>{
   M.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');d.q[P[i.dataset.i].c]=+i.value||0;up()});
   M.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const c=P[b.dataset.i].c;d.q[c]=Math.max(0,(+d.q[c]||0)+(+b.dataset.d));$('q'+b.dataset.i).value=d.q[c]||'';up()});
   $('sBack').onclick=()=>first();
-  $('sGo').onclick=async()=>{busy();try{await call({sub:'save',day:d.day,route:d.r,name:DM.adm?DM.adm.name||DM.adm.no:'Salesman',q:d.q});d.open=false;d.again=true;wr(st);done(tot())}catch(x){fail(x)}};scrollTo(0,0)}
+  $('sGo').onclick=async()=>{busy();try{await call({sub:'save',day:d.day,route:d.r,name:DM.adm?DM.adm.name||DM.adm.no:DM.me()?DM.me().n:'Salesman',q:d.q});d.open=false;d.again=true;wr(st);done(tot())}catch(x){fail(x)}};scrollTo(0,0)}
  function done(n){const d=st.d;
   M.innerHTML='<div class="card" style="text-align:center"><div style="font-size:64px;line-height:1.1;color:var(--ok)">✓</div><h2 style="margin:4px 0;font-size:26px">Route '+e(d.r)+' sent</h2><p style="font-size:44px;font-weight:800;margin:6px 0">'+n+' <small style="font-size:18px">pieces</small></p><p class="note">Sent at '+new Date().toTimeString().slice(0,5)+'. Show this screen to the stock controller.</p><button class="go" id="sFix">Correct this count</button><div class="btns" style="justify-content:center;margin-bottom:0"><button type="button" id="sNew">Another route</button></div></div>';
   $('sFix').onclick=()=>{d.open=true;wr(st);count()};$('sNew').onclick=()=>{st.last='';first()};scrollTo(0,0)}
@@ -1012,9 +1042,11 @@ async function api(body,url){
 }
 /* '' = the phone has the key, or the sheet does not ask for one yet, or there is no signal */
 async function getKey(no,p){if(!S.syncUrl||S.tk)return'';try{const j=await(await fetch(S.syncUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'teamKey',no,p})})).json();if(j.ok&&j.tk){S.tk=j.tk;save();await pull();return''}return/unknown action/i.test(j.error||'')?'':j.error||''}catch(e){return''}}
+/* people change their own PIN on their phones: an open Setup page must not put the first PIN back */
+function keepPins(st){(st||[]).forEach(x=>{const m=S.setup.staff.find(y=>y.no===x.no);if(m&&x.pinHash&&m.pinHash&&m.pinHash!==x.pinHash&&(m.pinAt||0)===(x.pinAt||0)){m.pinHash=x.pinHash;if(x.pinTemp)m.pinTemp=x.pinTemp;else delete m.pinTemp}})}
 async function flush(){
  if(!S.syncUrl||busy)return;busy=true;status();
- try{while(S.queue.length){await api(S.queue[0]);S.queue.shift();save();lastOk=Date.now();offline=false}}
+ try{while(S.queue.length){const it=S.queue[0];if(it.action==='saveSetup'){const j=await api({action:'load',day:S.day});if(S.queue[0]!==it)continue;if(j.setup){keepPins(j.setup.staff);it.setup=S.setup}}await api(it);S.queue=S.queue.filter(q=>q!==it);save();lastOk=Date.now();offline=false}}
  catch(e){if(/PIN/i.test(e.message)){S.queue.shift();save();pin='';try{sessionStorage.removeItem('tallyPin')}catch(x){}drawLock();$('setMsg').textContent=''}else offline=true}
  busy=false;status();
 }
@@ -1033,7 +1065,7 @@ async function pull(){
  await flush();if(S.queue.length)return;
  try{
   const j=await api({action:'load',day:S.day});
-  if(j.setup&&j.setup.crates){if(!pin)S.setup=j.setup}else pushSetup();
+  if(j.setup&&j.setup.crates){if(!pin)S.setup=j.setup;else keepPins(j.setup.staff)}else pushSetup();
   const rs={};(j.recons||[]).forEach(c=>{if(c&&c.day===S.day)rs[c.r]=c});
   S.recons=rs;lastOk=Date.now();offline=false;save();redraw();
  }catch(e){offline=true}
@@ -1101,11 +1133,11 @@ let skipPop=false;
 function goHome(){if(PO.sub&&page==='poul'){PO.sub=false;pushed=false;skipPop=true;history.go(-2);show('home');scrollTo(0,0);return}if(pushed)history.back();else{show('home');scrollTo(0,0)}}
 /* main screen <- logistics home <- page: Back goes one step each time */
 let inDept=false;
-function mainS(){$('mainS').hidden=false;$('mainS').scrollTop=0;$('mainB').innerHTML=deptGrid({logistics:S.queue.length+nStore().q.length+PE.s.q.length?'Waiting to send':'',sales:DM.openLoad()},signedIn()?{logistics:'Signed in: '+esc(staffName(S.session.no)||S.session.no),...(isAdm()?{sales:'Open',security:'Open'}:{})}:null,isAdm()?'You are the admin. All departments are open.':'')+(signedIn()?'<div style="text-align:center"><button type="button" id="mainOut">Sign out</button></div>':'');
+function mainS(){$('mainS').hidden=false;$('mainS').scrollTop=0;$('mainB').innerHTML=deptGrid({logistics:S.queue.length+nStore().q.length+PE.s.q.length?'Waiting to send':'',sales:DM.openLoad()},signedIn()?{logistics:'Signed in: '+esc(staffName(S.session.no)||S.session.no),...(isAdm()?{sales:'Open',security:'Open',merch:'Open'}:{})}:null,isAdm()?'You are the admin. All departments are open.':'')+(signedIn()?'<div style="text-align:center"><button type="button" id="mainOut">Sign out</button></div>':'');
  if($('mainOut'))$('mainOut').onclick=()=>{lockNow('');mainS()};
  $('mainB').querySelectorAll('[data-dept]').forEach(b=>b.onclick=()=>{const d=b.dataset.dept;
   if(d==='logistics'){try{history.pushState({dm:2},'');inDept=true}catch(e){}$('mainS').hidden=true;checkLock();show('home');return}
-  if(d==='sales'){location.href='?app=sales';return}
+  if(d==='sales'||d==='merch'){location.href='?app='+d;return}
   if(!pOn()){$('mainMsg').textContent='Security is not turned on yet. An admin turns on Poultry in Setup first.';return}
   if(isAdm()){location.href='?app=security';return}
   if(!signedIn()){$('mainMsg').textContent='Sign in to Logistics first. An admin can then open Security here.';return}
@@ -1133,6 +1165,7 @@ tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>{show(x);scrollTo(0,0)}))
 const IDLE=30*60*1000;
 async function pinHash(no,pin){const b=new TextEncoder().encode('tallyup|'+no+'|'+pin);const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const staffRec=no=>S.setup.staff.find(s=>s.no===String(no).trim());
+const inLog=s=>!!s&&(!!s.adm||s.dp==null||s.dp==='log'),dpName=k=>(NDEPT.find(d=>d[0]===(k==null?'log':k))||[])[1]||'';
 /* admin: one sign-in opens Logistics, Sales and Security. It needs a personal PIN, so a staff number alone is never enough */
 const isAdm=()=>{const p=signedIn()&&staffRec(S.session.no);return!!(p&&p.adm&&p.pinHash)};
 function offerAdm(p){const st=signedIn()&&staffRec(S.session.no);if(!st||st.adm||S.setup.staff.some(x=>x.adm&&x.pinHash))return Promise.resolve(false);
@@ -1140,7 +1173,7 @@ function offerAdm(p){const st=signedIn()&&staffRec(S.session.no);if(!st||st.adm|
  if(!confirm('Make '+(st.name||st.no)+' the admin of all departments?\n\nYour own sign-in then opens Logistics, Sales and Security, with no other code.'))return Promise.resolve(false);
  return makeAdm(st,p)}
 async function makeAdm(st,p){st.adm=true;try{await api({action:'saveSetup',setup:S.setup,pin:p});save();return true}catch(e){delete st.adm;alert('Not saved: '+(e.message||'no connection')+'. Try again.');return false}}
-function signedIn(){return S.session&&staffRec(S.session.no)&&Date.now()-(S.session.last||0)<IDLE}
+function signedIn(){return S.session&&inLog(staffRec(S.session.no))&&Date.now()-(S.session.last||0)<IDLE}
 function lockNow(msg){$('cpBox').hidden=true;S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
 function drawLkConn(){$('lkConn').hidden=!!S.syncUrl}
 $('lkConnect').onclick=async()=>{const u=$('lkUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('lkMsg').textContent='This should be the link ending in /exec.';return}
@@ -1156,6 +1189,7 @@ $('lkGo').onclick=async()=>{
  if(S.syncUrl&&!S.tk&&(pin||!st||!st.pinHash)){$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';const m=await getKey(no,pin);$('lkGo').disabled=false;if(m){$('lkMsg').textContent=!pin&&!st?'Enter your staff number and PIN.':m;$('lkPin').value='';return}$('lkMsg').textContent='';st=staffRec(no)}
  if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';return}
  if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
+ if(!inLog(st)){$('lkMsg').textContent=st.dp?'This staff number belongs to '+dpName(st.dp)+'. On the main screen, open '+dpName(st.dp)+'.':'The admin has not chosen your department yet.';$('lkPin').value='';return}
  if(st.pinHash&&st.pinTemp){openCp(no,pin,true);return}
  S.session={no,last:Date.now()};S.staffNo=no;save();$('staffNo').value=no;$('lkPin').value='';$('lkMsg').textContent='';$('lock').hidden=true;drawWho();
  if(!st.pinHash)$('who').textContent='Reconciled by: '+st.name+' (no personal PIN set yet — ask the admin)';
@@ -1345,9 +1379,12 @@ const teamLink=()=>pId()?location.origin+location.pathname+'#t='+pId()+(S.tk?'&k
 $('qrTeam').onclick=()=>{if(!signedIn()){checkLock();return}if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}
  let b=$('teamBox');if(!b){b=document.createElement('div');b.id='teamBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
  b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share DepotMate with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
-  '<p class="note" style="margin:14px 0">For recon staff only. Add the person under Staff first, then he signs in with his staff number. Salesmen use the sales code, not this one.</p><button class="go y" id="teamSend">Send link</button><div class="msg" id="teamMsg"></div><button class="go" id="teamX" style="margin-top:12px">Close</button></div>';
+  '<p class="note" style="margin:14px 0">For recon staff only. Add the person under Staff first, then he signs in with his staff number. Sales, Security and Merchandising use the install link, not this one.</p><button class="go y" id="teamSend">Send link</button><div class="msg" id="teamMsg"></div><button class="go" id="teamX" style="margin-top:12px">Close</button></div>';
  b.hidden=false;b.scrollTop=0;$('teamX').onclick=()=>b.hidden=true;
  $('teamSend').onclick=()=>{const c=()=>copy(teamLink(),'Link copied. Paste it in WhatsApp.','teamMsg');if(navigator.share)navigator.share({title:'DepotMate',text:'DepotMate team link',url:teamLink()}).catch(e=>{if(e.name!=='AbortError')c()});else c()}};
+const optT=s=>(s.name||'New staff')+(s.no?' · '+s.no:'')+(s.pinHash?' · PIN set ✓':' · no PIN')+(s.adm?' · Admin':'');
+function drawNeed(){const n=S.setup.need||{},c=k=>S.setup.staff.filter(s=>s.dp===k&&s.pinHash).length;$('needBox').innerHTML=[['sal','Sales'],['sec','Security']].map(([k,l])=>'<label class="ck2"><input type="checkbox" data-need="'+k+'"'+(n[k]?' checked':'')+'><span>'+l+' must sign in<small style="display:block;font-weight:500;color:var(--mut)">'+c(k)+' added with a PIN</small></span></label>').join('');
+ $('needBox').querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=i.dataset.need,l=dpName(k);if(i.checked&&!confirm('From now on, only the '+c(k)+' people you added can open '+l+'.\n\nTurn it on?')){i.checked=false;return}S.setup.need={...(S.setup.need||{}),[k]:i.checked?1:0};save();pushSetup();$('needMsg').textContent=l+(i.checked?' must now sign in.':' can work without sign-in again.')+' Phones follow within a minute after Synced.'})}
 /* staff: pick one from the drop-down, then edit that person below it */
 let staffCur=null;
 function drawStaff(){
@@ -1355,21 +1392,23 @@ function drawStaff(){
  let ix=L.indexOf(staffCur);
  if(ix<0&&staffCur&&staffCur.no)ix=L.findIndex(s=>s.no===staffCur.no);
  staffCur=ix<0?null:L[ix];
- $('staffSel').innerHTML='<option value="">Select staff ('+L.length+')</option>'+L.map((s,i)=>'<option value="'+i+'"'+(i===ix?' selected':'')+'>'+esc((s.name||'New staff')+(s.no?' · '+s.no:'')+(s.pinHash?' · PIN set ✓':' · no PIN')+(s.adm?' · Admin':''))+'</option>').join('');
+ $('staffSel').innerHTML='<option value="">Select staff ('+L.length+')</option>'+NDEPT.concat([['','No department yet']]).map(([k,n])=>{const G=L.map((s,i)=>[s,i]).filter(([s])=>(dpName(s.dp)?s.dp==null?'log':s.dp:'')===k);return G.length?'<optgroup label="'+n+' ('+G.length+')">'+G.map(([s,i])=>'<option value="'+i+'"'+(i===ix?' selected':'')+'>'+esc(optT(s))+'</option>').join('')+'</optgroup>':''}).join('');drawNeed();
  $('staffSel').onchange=e=>{staffCur=e.target.value===''?null:L[+e.target.value];say('');drawStaff()};
  const box=$('staffBox'),st=staffCur;box.hidden=!st;
  if(!st){box.innerHTML='';return}
- box.innerHTML='<div class="row"><label>Staff no.<input id="sn" inputmode="numeric" autocomplete="off" value="'+esc(st.no)+'"></label><label>Name<input id="sm" autocomplete="off" value="'+esc(st.name)+'"></label></div><label style="margin-top:10px">Personal PIN<input id="sp" type="password" inputmode="numeric" autocomplete="off" placeholder="'+(st.pinHash?'Set ✓ (type to change)':'Not set (type 4 to 6 digits)')+'"></label><label class="chk" style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="sadm" style="width:26px;height:26px;min-height:0;flex:none"'+(st.adm?' checked':'')+'><span>Admin: opens all departments</span></label><div class="btns" style="margin-bottom:0"><button type="button" id="sdel">Remove this staff</button></div>';
+ box.innerHTML='<div class="row"><label>Staff no.<input id="sn" inputmode="numeric" autocomplete="off" value="'+esc(st.no)+'"></label><label>Name<input id="sm" autocomplete="off" value="'+esc(st.name)+'"></label></div><span class="note" style="display:block;margin:12px 0 4px;font-weight:600">Department</span><div class="wh" style="margin:0" id="sdp">'+NDEPT.map(([k,n])=>'<button type="button" data-sd="'+k+'" aria-pressed="'+((st.dp==null?'log':st.dp)===k)+'">'+n+'</button>').join('')+'</div><label style="margin-top:12px">Personal PIN<input id="sp" type="password" inputmode="numeric" autocomplete="off" placeholder="'+(st.pinHash?'Set ✓ (type to change)':'Not set (type 4 to 6 digits)')+'"></label><label class="chk" style="display:flex;align-items:center;gap:10px;margin-top:14px"><input type="checkbox" id="sadm" style="width:26px;height:26px;min-height:0;flex:none"'+(st.adm?' checked':'')+'><span>Admin: opens all departments</span></label><div class="btns" style="margin-bottom:0"><button type="button" id="sdel">Remove this staff</button></div>';
+ box.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const k=b.dataset.sd,was=st.dp==null?'log':st.dp;if(k===was)return;if(st.no&&S.session&&st.no===S.session.no&&k!=='log'&&!st.adm){say('You are signed in with this number. It must stay in Logistics.',1);return}if(was&&st.pinHash&&!confirm('Move '+(st.name||st.no)+' from '+dpName(was)+' to '+dpName(k)+'?'+(was==='log'?'\n\nThat phone keeps the Logistics key until you tap "Someone left? Disconnect all phones".':'')))return;st.dp=k;save();pushSetup();drawStaff();say((st.name||st.no||'This person')+' is in '+dpName(k)+'.')});
  $('sadm').onchange=e=>{if(e.target.checked&&!st.pinHash){e.target.checked=false;say('Set a personal PIN first. An admin must have one.',1);return}if(e.target.checked)st.adm=true;else delete st.adm;save();pushSetup();say((st.name||st.no)+(st.adm?' can now open all departments.':' is no longer an admin of all departments.'))};
  $('sn').onchange=e=>{const old=st.no,v=e.target.value.trim();
   if(v&&L.some(s=>s!==st&&s.no===v)){say('Staff number '+v+' is already in the list.',1);e.target.value=old;return}
-  st.no=v;if(old!==v)delete st.pinHash;save();pushSetup();drawWho();drawStaff()};
+  st.no=v;if(old!==v){delete st.pinHash;delete st.pinAt}save();pushSetup();drawWho();drawStaff()};
  $('sm').onchange=e=>{st.name=e.target.value.trim();save();pushSetup();drawWho();
-  $('staffSel').options[L.indexOf(st)+1].textContent=(st.name||'New staff')+(st.no?' · '+st.no:'')+(st.pinHash?' · PIN set ✓':' · no PIN')};
+  const o=$('staffSel').selectedOptions[0];if(o)o.textContent=optT(st)};
  $('sp').onchange=async e=>{const i=e.target,v=i.value.trim();if(!v)return;
   if(!/^\d{4,6}$/.test(v)){say('PIN must be 4 to 6 digits.',1);i.value='';return}
   if(!st.no){say('Enter the staff number first.',1);i.value='';return}
-  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;save();pushSetup();drawStaff();say('Temporary PIN saved for '+(st.name||st.no)+'. They will choose their own at first sign-in.')};
+  if(!dpName(st.dp)){say('Choose the department first.',1);i.value='';return}
+  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;st.pinAt=Date.now();save();pushSetup();drawStaff();say('First PIN saved for '+(st.name||st.no)+' in '+dpName(st.dp)+'. '+(inLog(st)?'Next, send the team link.':'Next, send the install link from the Logistics home page.')+' At the first sign-in, the app asks for a new PIN.')};
  $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
 }
 /* ask the sheet for the records without the team key: it must refuse */
@@ -1510,7 +1549,7 @@ $('hLoad').onclick=async()=>{
 $('hRoute').addEventListener('input',drawHist);
 $('hCopyQ').onclick=()=>{const t=queueTSV(hRows(),$('hDate').value);if(!t){$('hMsg').textContent='Show some records first.';return}copy(t,'Queue timings copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
 $('hCopy').onclick=()=>{const rs=hRows().filter(x=>!hArea(x.c));if(!rs.length){$('hMsg').textContent='Show some records first.';return}copy(crateTSV(rs,$('hDate').value),'Crate details copied with headings. In Excel, click cell A1 of a blank sheet and paste.','hMsg')};
-$('addStaff').onclick=()=>{staffCur={no:'',name:''};S.setup.staff.push(staffCur);save();pushSetup();$('staffMsg').textContent='';drawStaff();$('sn').focus()};
+$('addStaff').onclick=()=>{staffCur={no:'',name:'',dp:''};S.setup.staff.push(staffCur);save();pushSetup();$('staffMsg').textContent='';drawStaff();$('sn').focus()};
 $('addRoute').onclick=()=>{S.setup.routes.push({r:'',full:false,hobo:'none'});save();pushSetup();drawSetup()};
 $('bulkAdd').onclick=()=>{const have=new Set(S.setup.routes.map(r=>r.r));const nw=$('bulkR').value.split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!have.has(x)&&have.add(x));
  S.setup.routes=S.setup.routes.filter(r=>r.r);const ba=$('bulkArea').value;nw.forEach(r=>S.setup.routes.push({r,full:false,hobo:'none',area:ba}));sortRoutes();save();pushSetup();drawSetup();$('bulkR').value='';$('setMsg').textContent=nw.length?nw.length+' route'+(nw.length===1?'':'s')+' added to '+(ba?'Outer area · '+ba:'Depot routes')+' and saved.':'No new routes to add.'};
