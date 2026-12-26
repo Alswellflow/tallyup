@@ -277,7 +277,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="iArea"></div>
 <h2 class="s">Still to issue</h2>
 <div class="pend" id="iPend"></div>
-<div class="btns" style="margin-top:16px"><button type="button" id="iRep">Open current load report</button><button type="button" id="iCar">Load a carry-over list (admin)</button></div>
+<div class="btns" style="margin-top:16px"><button type="button" id="iRep">Open current load report</button></div>
 </section>
 <section id="v-near" hidden>
 <div class="btns" id="nBackRow" style="margin-top:0"><button type="button" id="nHome">‹ Back to near expiry</button></div>
@@ -1461,7 +1461,7 @@ $('iOpen').onclick=async()=>{
 function drawIssue(){
  const ia=$('iArea');if(!IS){ia.innerHTML='';return}
  const cv=c=>IS.useCarry?num(IS.carry,c):0,tot=c=>num(IS.fresh,c)+cv(c);
- const ar=areaOf(IS.r);let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(IS.r)+'</h2>'+(ar?'<div class="badges"><span class="b out">Outer area · '+esc(ar)+'</span></div>':'')+'<p class="note" style="margin:4px 0 10px">Sales date '+dmy(IS.d)+(IS.hasPrev?' · carry-over from the '+dmy(shiftDay(IS.d,-1))+' recon':IS.fromList?' · carry-over from the list of '+dmy(shiftDay(IS.d,-1)):' · no recon found for '+dmy(shiftDay(IS.d,-1))+', carry-over set to 0')+(IS.ex&&IS.ex.issueAt?' · <b>already issued</b>, saving will update it':'')+'</p>';
+ const ar=areaOf(IS.r);let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(IS.r)+'</h2>'+(ar?'<div class="badges"><span class="b out">Outer area · '+esc(ar)+'</span></div>':'')+'<p class="note" style="margin:4px 0 10px">Sales date '+dmy(IS.d)+(IS.hasPrev?' · carry-over from the '+dmy(shiftDay(IS.d,-1))+' recon':IS.fromList?' · carry-over from the paper of '+dmy(shiftDay(IS.d,-1)):' · no recon found for '+dmy(shiftDay(IS.d,-1))+', carry-over set to 0')+(IS.ex&&IS.ex.issueAt?' · <b>already issued</b>, saving will update it':'')+'</p>';
  h+='<label class="chk"><input type="checkbox" id="iUse" '+(IS.useCarry?'checked':'')+'> Add carry-over to this issue</label>';
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">'+
   '<label>Fresh crates loaded<div class="step"><button type="button" data-d="-1" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="if-'+esc(k.code)+'" inputmode="numeric" data-c="'+esc(k.code)+'" value="'+esc(IS.fresh[k.code])+'" placeholder="0"><button type="button" data-d="1" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>'+
@@ -1979,23 +1979,6 @@ async function ppCheck(){if(!signedIn()){checkLock();return}const P=PP.d,D=shift
 $('pzD').onchange=()=>{const v=$('pzD').value;if(PP.d&&v!==PP.d&&PP.A&&uniq().some(x=>PP.V[x.r]&&!ppSame(PP.V[x.r],ppFrom(PP.A[x.r])))&&!confirm('The numbers typed for '+dmy(PP.d)+' are not saved. Change the date and lose them?')){$('pzD').value=PP.d;return}try{localStorage.removeItem('dmPaper')}catch(e){}ppOpen()};
 $('pzA').onchange=()=>{if(PP.A&&PP.d===$('pzD').value)ppDraw()};
 
-/* ---------- carry-over from a paper recon: one list for the day before the sales date. It never makes a recon: no start, finish or return is saved ---------- */
-function carParse(t,codes){const out=[],bad=[],seen=new Set();t.split(/[\n|;]+/).forEach(x=>{x=x.replace(/,/g,' ').trim();if(!x)return;const p=x.split(/\s+/),r=p[0];if(/^route/i.test(r))return;
-  if(p.length!==codes.length+1){bad.push('"'+x.slice(0,30)+'": write the route, then '+codes.length+' numbers.');return}if(seen.has(r)){bad.push('Route '+r+' is there twice.');return}seen.add(r);
-  const n=p.slice(1).map(v=>/^[-–−]$/.test(v)?0:/^\d{1,4}$/.test(v)?+v:NaN);if(n.some(isNaN)){bad.push('Route '+r+': write a number in place of '+p.slice(1).filter((v,i)=>isNaN(n[i])).join(' ')+' (0 if there is none).');return}out.push({r,n})});return{out,bad}}
-$('iCar').onclick=()=>{if(!signedIn()){checkLock();return}const D=$('iDate').value||defSales(),P=shiftDay(D,-1),codes=['99240','99120'].filter(c=>S.setup.crates.some(k=>k.code===c)),d=document.createElement('dialog');d.className='kind';
- if(codes.length<2){alert('The codes 99240 and 99120 are not in Setup.');return}
- d.innerHTML='<h2>Carry-over list</h2><p class="note">Use this when the recon of <b>'+dmy(P)+'</b> was done on paper. The numbers become the carry-over for sales date <b>'+dmy(D)+'</b>.</p><label>Route, 99240, 99120<textarea id="caT" rows="7" autocomplete="off" placeholder="210 10 10&#10;215 9 10" style="font-size:16px"></textarea></label><div class="msg" id="caM"></div><div id="caP"></div><button type="button" class="go" id="caG">Check the list</button><button type="button" id="caX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
- const say=t=>{$('caM').textContent=t},go=$('caG');let plan=null;$('caX').onclick=()=>d.close();$('caT').oninput=()=>{plan=null;$('caP').innerHTML='';go.textContent='Check the list';say('')};
- const check=async()=>{const{out,bad}=carParse($('caT').value,codes);if(bad.length){say(bad.slice(0,6).join(' ')+(bad.length>6?' And '+(bad.length-6)+' more.':''));return}if(!out.length){say('Paste the list first.');return}
-  say('Checking…');go.disabled=true;let A,B;try{if(!S.syncUrl)throw 0;[A,B]=await Promise.all([P,D].map(async q=>{const m={};((await api({action:'load',day:q})).recons||[]).forEach(c=>{if(c&&c.day===q)m[c.r]=c});S.queue.forEach(x=>{if(x.action==='saveRecon'&&x.recon&&x.recon.day===q)m[x.recon.r]=x.recon});return m}))}catch(e){go.disabled=false;say('No connection. The list was not saved.');return}
-  if(!d.open)return;go.disabled=false;say('');const no=out.filter(x=>!route(x.r)),L=out.filter(x=>route(x.r)),done=L.filter(x=>A[x.r]&&A[x.r].end),run=L.filter(x=>A[x.r]&&A[x.r].start&&!A[x.r].end),iss=L.filter(x=>B[x.r]&&B[x.r].issueAt),ls=a=>a.map(x=>esc(x.r)).join(', ');plan={A,L,done,run,iss};
-  $('caP').innerHTML='<table class="sure"><tr><td>Routes</td><td><b>'+L.length+'</b></td></tr>'+codes.map((c,i)=>'<tr><td>'+c+'</td><td><b>'+L.reduce((a,x)=>a+x.n[i],0)+'</b></td></tr>').join('')+'</table>'+(no.length?'<p class="warn">Not in the route list, so not saved: '+ls(no)+'</p>':'')+(run.length?'<p class="warn">Recon in progress, so not changed: '+ls(run)+'</p>':'')+(done.length?'<label class="ck2"><input type="checkbox" id="caR"><span>Also replace the carry-over of routes already reconciled in the app: '+ls(done)+'</span></label>':'')+(iss.length?'<p class="warn">Already issued for '+dmy(D)+'. After saving, open each one in Issue and save it again: '+ls(iss)+'</p>':'')+'<label style="margin-top:12px">Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="caN"></label>';go.textContent='Save the carry-over'};
- const put=async()=>{const p=$('caN').value.trim();if(!p){say('Enter the admin PIN.');return}go.disabled=true;say('Checking the PIN…');try{await api({action:'checkPin',pin:p})}catch(e){if($('caN')){go.disabled=false;$('caN').value='';say(/PIN/i.test(e.message)?'Wrong PIN. Nothing was saved.':'No connection. Nothing was saved.')}return}
-  if(!plan||!d.open)return;const rep=$('caR')&&$('caR').checked,{A,L,done,run}=plan,U=L.filter(x=>!run.includes(x)&&(rep||!done.includes(x)));if(!U.length){go.disabled=false;say('There is nothing to save.');return}
-  U.forEach(x=>{const c=A[x.r]?JSON.parse(JSON.stringify(A[x.r])):{day:P,r:x.r,start:null,end:null,issued:{},fresh:{},carry:{},fullOk:false,hoboOk:false};delete c._local;c.carry=c.carry||{};codes.forEach((k,i)=>c.carry[k]=x.n[i]);c.carryAt=Date.now();c.carryByName=staffName(S.staffNo);if(P===S.day)S.recons[x.r]=c;else(ICache[P]=ICache[P]||{})[x.r]=Object.assign({},c,{_local:1});enqueue({action:'saveRecon',recon:c,head:HEAD(),row:rowOf(c)})});
-  d.close();IS=null;$('iArea').innerHTML='';$('iMsg').innerHTML='<span class="good" style="display:block;color:var(--ink)">Carry-over saved for '+U.length+' routes, for sales date '+dmy(D)+'. Keep DepotMate open until the top says Synced. This can take a few minutes.</span>';drawIssuePend();scrollTo(0,0)};
- go.onclick=()=>plan?put():check()};
 $('iRep').onclick=()=>{RP.k='load';$('rDay').value=$('iDate').value;show('rep')};
 
 /* ================= SEND AS PDF =================
