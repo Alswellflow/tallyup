@@ -214,6 +214,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <label style="margin-top:10px">Personal PIN<input id="lkPin" type="password" inputmode="numeric" autocomplete="off"></label>
 <button class="go" id="lkGo" style="margin-top:14px">Sign in</button>
 <div class="msg" id="lkMsg"></div>
+<div class="btns" id="lkRes" hidden style="margin:0 0 10px"><button type="button" id="lkResB">I am the admin: let me back in</button></div>
 <div id="cpBox" hidden class="card" style="margin-top:16px">
 <h2 style="margin:0 0 4px;font-size:20px" id="cpTitle">Choose your own PIN</h2>
 <p class="note" id="cpNote">Only you will know it.</p>
@@ -1124,7 +1125,7 @@ async function pull(){
  await flush();if(S.queue.length)return;
  try{
   const j=await api({action:'load',day:S.day});
-  if(j.setup&&j.setup.crates){if(!pin)S.setup=j.setup;else keepPins(j.setup.staff)}else pushSetup();
+  if(j.setup&&j.setup.crates){if(!pin||(page!=='setup'&&!S.queue.some(q=>q.action==='saveSetup')))S.setup=j.setup;else keepPins(j.setup.staff)}else pushSetup();
   const rs={};(j.recons||[]).forEach(c=>{if(c&&c.day===S.day)rs[c.r]=c});
   S.recons=rs;lastOk=Date.now();offline=false;save();redraw();
  }catch(e){offline=true}
@@ -1245,8 +1246,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLock(
 $('lkGo').onclick=async()=>{
  const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim();let st=staffRec(no);
  if(!no)return;
- if(S.syncUrl&&!S.tk&&(pin||!st||!st.pinHash)){$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';const m=await getKey(no,pin);$('lkGo').disabled=false;if(m){$('lkMsg').textContent=!pin&&!st?'Enter your staff number and PIN.':m;$('lkPin').value='';return}$('lkMsg').textContent='';st=staffRec(no)}
- if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';return}
+ if(S.syncUrl&&!S.tk&&(pin||!st||!st.pinHash)){$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';const m=await getKey(no,pin);$('lkGo').disabled=false;if(m){$('lkMsg').textContent=!pin&&!st?'Enter your staff number and PIN.':m;$('lkPin').value='';$('lkRes').hidden=!(pin&&/Wrong staff number/.test(m));return}$('lkMsg').textContent='';st=staffRec(no)}
+ $('lkRes').hidden=true;
+ if(!st&&S.syncUrl&&S.tk){$('lkMsg').textContent='Checking…';await pull();st=staffRec(no)}
+ if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';$('lkRes').hidden=!S.syncUrl;return}
  if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
  if(!inLog(st)){$('lkMsg').textContent=st.dp?'This staff number belongs to '+dpName(st.dp)+'. On the main screen, open '+dpName(st.dp)+'.':'The admin has not chosen your department yet.';$('lkPin').value='';return}
  if(st.pinHash&&st.pinTemp){openCp(no,pin,true);return}
@@ -1255,6 +1258,17 @@ $('lkGo').onclick=async()=>{
 };
 $('lkPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lkGo').click()});
 $('signOut').onclick=()=>lockNow('Signed out.');
+/* the admin's own number was changed or removed by mistake: the admin PIN puts it back, nothing else in the setup is touched */
+$('lkResB').onclick=()=>{const no=$('lkNo').value.trim();if(!no){$('lkMsg').textContent='Enter your staff number first.';return}
+ const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Admin: let me back in</h2><p class="note">This adds staff number '+esc(no)+' again as an admin in Logistics. All records stay as they are.</p><label>Your name<input id="rsN" autocomplete="off" maxlength="40"></label><label style="margin-top:10px">Personal PIN for signing in (4 to 6 digits)<input type="password" inputmode="numeric" autocomplete="off" id="rsP"></label><label style="margin-top:10px">Admin PIN (the one that opens Setup)<input type="password" inputmode="numeric" autocomplete="off" id="rsA"></label><div class="msg" id="rsM"></div><button type="button" class="go" id="rsG">Let me in</button><button type="button" id="rsX">Cancel</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ const say=t=>{if($('rsM'))$('rsM').textContent=t};$('rsP').value=$('lkPin').value;$('rsX').onclick=()=>d.close();
+ $('rsG').onclick=async()=>{const nm=$('rsN').value.trim(),p=$('rsP').value.trim(),a=$('rsA').value.trim();if(!nm)return say('Enter your name.');if(!/^\d{4,6}$/.test(p))return say('The personal PIN must be 4 to 6 digits.');if(weakPin(p,no))return say('That personal PIN is too easy to guess. Choose another one.');if(!a)return say('Enter the admin PIN.');if(a===p)return say('The personal PIN and the admin PIN must be different.');
+  $('rsG').disabled=true;say('Checking…');
+  try{if(!S.tk){if(!confirm('This phone is not connected any more. To connect it, all other Logistics phones must sign in once more. Continue?')){$('rsG').disabled=false;say('');return}const j=await api({action:'teamKey',renew:1,pin:a});S.tk=j.tk;save()}else await api({action:'checkPin',pin:a});
+   const j=await api({action:'load',day:S.day});if(!j.setup||!j.setup.staff)throw new Error('No connection');
+   const n=j.setup;let st=n.staff.find(x=>x.no===no);if(!st){st={no,name:nm};n.staff.push(st)}st.name=nm;st.dp='log';st.adm=true;st.pinHash=await pinHash(no,p);st.pinAt=Date.now();delete st.pinTemp;
+   await api({action:'saveSetup',setup:n,pin:a});S.setup=n;S.queue=S.queue.filter(q=>q.action!=='saveSetup');S.session={no,last:Date.now()};S.staffNo=no;save();d.close();$('lkRes').hidden=true;$('lkMsg').textContent='';$('lkPin').value='';$('staffNo').value=no;$('lock').hidden=true;drawWho();redraw();
+  }catch(e){if($('rsG')){$('rsG').disabled=false;$('rsA').value='';say(/PIN/i.test(e.message)?(/wrong/i.test(e.message)?'Wrong admin PIN.':e.message):'No connection. Try again.')}}}};
 /* change own PIN */
 let CP=null;
 function openCp(no,oldPin,forced){CP={no,oldPin,forced};$('lock').hidden=false;$('cpBox').hidden=false;
@@ -1459,6 +1473,8 @@ function drawStaff(){
  box.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const k=b.dataset.sd,was=st.dp==null?'log':st.dp;if(k===was)return;if(st.no&&S.session&&st.no===S.session.no&&k!=='log'&&!st.adm){say('You are signed in with this number. It must stay in Logistics.',1);return}if(was&&st.pinHash&&!confirm('Move '+(st.name||st.no)+' from '+dpName(was)+' to '+dpName(k)+'?'+(was==='log'?'\n\nThat phone keeps the Logistics key until you tap "Someone left? Disconnect all phones".':'')))return;st.dp=k;save();pushSetup();drawStaff();say((st.name||st.no||'This person')+' is in '+dpName(k)+'.')});
  $('sadm').onchange=e=>{if(e.target.checked&&!st.pinHash){e.target.checked=false;say('Set a personal PIN first. An admin must have one.',1);return}if(e.target.checked)st.adm=true;else delete st.adm;save();pushSetup();say((st.name||st.no)+(st.adm?' can now open all departments.':' is no longer an admin of all departments.'))};
  $('sn').onchange=e=>{const old=st.no,v=e.target.value.trim();
+  if(old&&S.session&&old===S.session.no&&v!==old){say('This is your own number. You are signed in with it, so it cannot be changed here. To add another person, tap Add staff.',1);e.target.value=old;return}
+  if(old&&v!==old&&(st.name||st.pinHash)&&!confirm('Change the number of '+(st.name||old)+' from '+old+' to '+(v||'nothing')+'?\n\nHis PIN stops working. To add a NEW person, tap Cancel, then Add staff.')){e.target.value=old;return}
   if(v&&L.some(s=>s!==st&&s.no===v)){say('Staff number '+v+' is already in the list.',1);e.target.value=old;return}
   st.no=v;if(old!==v){delete st.pinHash;delete st.pinAt}save();pushSetup();drawWho();drawStaff()};
  $('sm').onchange=e=>{st.name=e.target.value.trim();save();pushSetup();drawWho();
@@ -1468,7 +1484,7 @@ function drawStaff(){
   if(!st.no){say('Enter the staff number first.',1);i.value='';return}
   if(!dpName(st.dp)){say('Choose the department first.',1);i.value='';return}
   st.pinHash=await pinHash(st.no,v);st.pinTemp=true;st.pinAt=Date.now();save();pushSetup();drawStaff();say('First PIN saved for '+(st.name||st.no)+' in '+dpName(st.dp)+'. '+(inLog(st)?'Next, send the team link.':'Next, send the install link from the Logistics home page.')+' At the first sign-in, the app asks for a new PIN.')};
- $('sdel').onclick=()=>{if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
+ $('sdel').onclick=()=>{if(st.no&&S.session&&st.no===S.session.no){say('You are signed in with this number, so you cannot remove yourself.',1);return}if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
 }
 /* ask the sheet for the records without the team key: it must refuse */
 let secAt=0;
