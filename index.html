@@ -327,9 +327,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="poBody"></div>
 </section>
 <section id="v-outer" hidden>
-<p class="note">Outer area routes are kept here, apart from the depot. Choose the area, then Recon, Issue or Report.</p>
+<p class="note">Outer area routes are kept here, apart from the depot. Choose the area, then Recon, Issue, Report or Shop report.</p>
 <div class="seg" id="oAreas"></div>
-<div class="seg" id="oModes"><button type="button" data-m="recon">Recon</button><button type="button" data-m="issue">Issue</button><button type="button" data-m="report">Report</button></div>
+<div class="seg" id="oModes"><button type="button" data-m="recon">Recon</button><button type="button" data-m="issue">Issue</button><button type="button" data-m="report">Report</button><button type="button" data-m="shop">Shop report</button></div>
 <div id="oHead"></div>
 <div id="oBody"></div>
 </section>
@@ -1193,10 +1193,54 @@ function drawOuter(){
   const pd=document.createElement('div');pd.innerHTML='<div class="lbl">'+esc(OS.a)+' · still to issue</div><div class="pend" id="oIPend"></div>';body.insertBefore(pd,ia);
   oIssuePend();dayRecs($('iDate').value).then(oIssuePend).catch(()=>{});
   if(IS&&areaOf(IS.r)!==OS.a){IS=null;ia.innerHTML=''}
+ }else if(OS.m==='shop'){drawShopRep(body,OS.a);
  }else{
   drawOuterToday(body,OS.a);
  }
 }
+/* poultry shop report of the outer area: type the cases, send a picture. It is kept on this phone only.
+   g: [group, colour, always shown, [[id, name]]] */
+const SHG=[['Whole chicken BP','#0b4aa2',1,[['b8','800 g'],['b9','900 g'],['b10','1000 g'],['b11','1100 g'],['b12','1200 g']]],
+ ['Twin pack','#1b7f4b',1,[['t6','600 g'],['t7','700 g'],['t8','800 g'],['t9','900 g'],['t10','1000 g']]],
+ ['Breast fillet','#a3214f',1,[['f5','500 g'],['f10','1000 g']]],
+ ['Whole chicken STP / TP','#5b3a91',0,[['s8','STP 800 g'],['s9','STP 900 g'],['s10','STP 1000 g'],['s11','STP 1100 g'],['s12','STP 1200 g'],['s13','TP 1300 g']]],
+ ['Cuts and parts','#8a4b08',0,[['c1','Wings 450 g'],['c2','Thigh 450 g'],['c3','Drumstick 450 g'],['c4','Whole leg 900 g'],['c5','Mixed parts 900 g'],['c6','Thigh fillet 450 g'],['c7','Breast fillet cubes 400 g'],['c8','Breast individually wrapped 650 g'],['c9','Whole skinless 12 pcs 900 g']]],
+ ['Liver, gizzard, heart','#0f6e7a',0,[['g1','Liver 375 g + 75 g free'],['g2','Gizzard 300 g + 150 g'],['g3','Heart 300 g + 150 g']]],
+ ['Promotions','#b4530f',0,[['p1','Thigh 750 g + 150 g free'],['p2','Drumstick 900 g, 20% free'],['p3','Wings 900 g, 20% free']]],
+ ['Food service','#465672',0,[['q1','Whole BP 800 g FS'],['q2','Whole BP 900 g FS'],['q3','Whole BP 1000 g FS'],['q4','Whole BP 1100 g FS'],['q5','Whole BP 1200 g FS'],['q6','Whole cuts 9 pcs 1000 g'],['q7','Breast fillet 2.5 kg'],['q8','Breast fillet 2.5 kg calibrated'],['q9','Breast fillet 2.5 kg tenderized'],['q10','Breast fillet 2.5 kg marinated'],['q11','Tender strips 2.5 kg marinated']]]];
+let SR={nm:'Daily Poultry Report',shops:{},d:{},cur:{}};try{SR=Object.assign(SR,JSON.parse(localStorage.getItem('dmShopRep')||'{}'))}catch(e){}
+const srKeep=()=>{const old=shiftDay(DM.cal(),-14);Object.keys(SR.d).forEach(k=>{if(k.slice(0,10)<old)delete SR.d[k]});try{localStorage.setItem('dmShopRep',JSON.stringify(SR))}catch(e){}};
+const srKey=(day,a,p)=>day+'|'+a+'|'+p,srSame=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>(+a[k]||0)===(+b[k]||0)),srSum=(q,L)=>L.reduce((n,p)=>n+(+q[p[0]]||0),0),srAll=SHG.flatMap(g=>g[3]),cs=n=>n+(n===1?' case':' cases');
+/* what the report shows: the usual sizes always, other products only when they have a number (now or in the report sent before) */
+const srRows=(q,was)=>SHG.map(g=>[g[0],g[1],g[3].filter(p=>g[2]||+q[p[0]]||was&&+was[p[0]])]).filter(g=>g[2].length);
+const srWas=r=>r.sent&&!srSame(r.sent,r.q)?r.sent:r.was||null;
+async function srPage(day,a,p,r){const was=srWas(r),G=srRows(r.q,was),by=staffName(S.staffNo)||'',rh=98,n=srSum(r.q,srAll),H=310+230+36+G.reduce((h,g)=>h+112+g[2].length*rh+24+30,0)+150+100,[c,x]=await pStart(H,SR.nm,a+' · '+dmy(day),1);let y=310;
+ rr(x,72,y,PW-144,230,27,'#fff');let z=96;x.font=F(1,z);while(x.measureText(p).width>(was?PW-700:PW-240)&&z>50)x.font=F(1,--z);tx(x,fit(x,p,was?PW-700:PW-240,z,1),120,y+82,z,1);tx(x,fit(x,(by?'Reported by '+by+' · ':'')+DM.hm(Date.now()),PW-240,50,0),120,y+172,50,0,'#465672');
+ if(was){rr(x,PW-72-40-410,y+40,410,84,42,'#a85b00');tx(x,'CORRECTED',PW-72-40-205,y+83,46,1,'#fff','center')}y+=266;
+ G.forEach(([t,C,L])=>{const h=112+L.length*rh+24;rr(x,72,y,PW-144,h,27,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(72,y,PW-144,h,27):x.rect(72,y,PW-144,h);x.clip();x.fillStyle=C;x.fillRect(72,y,PW-144,100);x.restore();tx(x,t,120,y+51,56,1,'#fff');tx(x,cs(srSum(r.q,L)),PW-120,y+51,52,1,'#fff','right');
+  L.forEach(([k,l],i)=>{const Y=y+112+i*rh,v=+r.q[k]||0,o=was?+was[k]||0:v;if(i){x.fillStyle='#dde3ec';x.fillRect(120,Y,PW-240,2)}tx(x,fit(x,l,800,56,v?1:0),120,Y+rh/2+2,56,v?1:0,v?'#0b1f3a':'#66738a');tx(x,v?cs(v):'0',PW-120,Y+rh/2+2,v?62:56,v?1:0,v?'#0b1f3a':'#66738a','right');if(o!==v)tx(x,'before: '+o,PW-470,Y+rh/2+2,44,1,'#a85b00','right')});y+=h+30});
+ rr(x,72,y,PW-144,130,27,'#0b1f3a');tx(x,'Total',120,y+66,64,1,'#fff');tx(x,cs(n),PW-120,y+66,76,1,'#e9c25a','right');pFoot(x,H,'Made with DepotMate by Alswell',40);return c}
+const srText=(day,a,p,r)=>{const was=srWas(r);return['*'+SR.nm+'*'+(was?' (corrected)':''),'*'+p+'* · '+a,dmy(day)+' '+DM.hm(Date.now()),''].concat(srRows(r.q,was).flatMap(([t,,L])=>['*'+t+'*',...L.map(([k,l])=>l+': '+(+r.q[k]?cs(+r.q[k]):'0')),'']),['*Total: '+cs(srSum(r.q,srAll))+'*',(staffName(S.staffNo)?'Reported by '+staffName(S.staffNo)+' · ':'')+'DepotMate by Alswell']).join('\n')};
+function drawShopRep(body,a){const day=DM.cal(),L=SR.shops[a]=SR.shops[a]||[];if(!L.includes(SR.cur[a]))SR.cur[a]=L[0]||'';const p=SR.cur[a],k=srKey(day,a,p),r=SR.d[k]||{q:{}},q=r.q,has=x=>{const o=SR.d[srKey(day,a,x)];return o&&(o.sent||srSum(o.q,srAll)>0)},again=()=>{body.innerHTML='';drawShopRep(body,a)};
+ const row=([i,l])=>'<div class="nrow"><div><b>'+esc(l)+'</b></div><div class="step"><button type="button" data-p="'+i+'" data-d="-1" aria-label="minus">−</button><input data-p="'+i+'" inputmode="numeric" maxlength="4" placeholder="0" aria-label="Cases of '+esc(l)+'" value="'+esc(+q[i]||'')+'"><button type="button" data-p="'+i+'" data-d="1" aria-label="plus">+</button></div></div>',grp=g=>'<h2 class="s" style="margin:18px 0 6px">'+esc(g[0])+'</h2>'+g[3].map(row).join('');
+ const more=SHG.filter(g=>!g[2]),open=more.some(g=>srSum(q,g[3])>0),full=L.filter(has);
+ body.innerHTML='<div class="card" id="srC"><h2 style="margin:0">'+esc(SR.nm)+'</h2><p class="note" style="margin:4px 0 10px">'+esc(a)+' · '+dmy(day)+'</p>'+(L.length?'<div class="lbl">Shop</div><div class="pend">'+L.map((x,i)=>'<button type="button" class="out'+(x===p?' ok':'')+'" data-sh="'+i+'" aria-pressed="'+(x===p)+'">'+esc(x)+(has(x)&&SR.d[srKey(day,a,x)].sent?' ✓':'')+'</button>').join('')+'</div>':'')+
+  '<details id="srO"'+(L.length?'':' open')+' style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;padding:10px 0">Add a shop or change the report name</summary><label>New shop<input id="srN" maxlength="30" autocomplete="off" placeholder="Shop name"></label><button type="button" id="srA" style="width:100%;margin:8px 0 14px">Add shop</button><label>Report name<input id="srT" maxlength="26" autocomplete="off" value="'+esc(SR.nm)+'"></label>'+(p?'<button type="button" id="srX" style="width:100%;margin-top:14px">Remove '+esc(p)+' from this phone</button>':'')+'</details>'+
+  (p?'<p class="note" style="margin:0">Write the number of <b>cases</b>. Leave it empty for 0.</p>'+SHG.filter(g=>g[2]).map(grp).join('')+'<details id="srM"'+(open?' open':'')+' style="margin:16px 0 0"><summary style="cursor:pointer;font-weight:800;padding:12px 0">More poultry products</summary>'+more.map(grp).join('')+'</details><div class="nsum"><span>Total cases</span><b id="srS">'+srSum(q,srAll)+'</b></div><button type="button" class="go y" id="srW">Send on WhatsApp</button>'+(full.length>1?'<button type="button" class="wa" id="srZ" style="width:100%;margin-top:10px">Send all '+full.length+' shops together</button>':'')+'<button type="button" id="srCp" style="width:100%;margin-top:10px">Copy as text</button><div class="msg" id="srG"></div>'+(r.sent?'<p class="note">Sent today at '+hm(r.at)+'. If you change a number and send again, the report says CORRECTED and shows the number before.</p>':''):'<p class="note">Add the first shop to start.</p>')+'</div>';
+ const el=i=>$(i),say=t=>{if(el('srG'))el('srG').textContent=t},put=(i,v)=>{v=Math.max(0,Math.min(9999,v||0));if(v)q[i]=v;else delete q[i];SR.d[k]=r;srKeep();el('srS').textContent=srSum(q,srAll);say('')};
+ body.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{SR.cur[a]=L[+b.dataset.sh];srKeep();again()});
+ el('srA').onclick=()=>{const n=el('srN').value.replace(/[|\s]+/g,' ').trim();if(!n){el('srN').focus();return}const o=L.find(x=>x.toLowerCase()===n.toLowerCase());if(!o)L.push(n);SR.cur[a]=o||n;srKeep();again()};
+ el('srT').onchange=()=>{SR.nm=el('srT').value.trim()||'Daily Poultry Report';srKeep();again()};
+ if(!p)return;
+ el('srX').onclick=()=>{if(!confirm('Remove '+p+' and its reports from this phone?'))return;L.splice(L.indexOf(p),1);Object.keys(SR.d).forEach(x=>{if(x.slice(11)===a+'|'+p)delete SR.d[x]});srKeep();again()};
+ body.querySelectorAll('.step input').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'');put(i.dataset.p,+i.value)});
+ body.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const i=b.dataset.p;put(i,(+q[i]||0)+ +b.dataset.d);b.parentNode.querySelector('input').value=q[i]||''});
+ /* counted as sent only when the phone took the picture */
+ const go=async(P,name)=>{if(DM.cal()!==day){again();return}const O=P.map(x=>[x,SR.d[srKey(day,a,x)]||(x===p?r:{q:{}})]),was=O.map(o=>srWas(o[1])),cp=O.map(o=>({...o[1].q}));await sendFile(name,async pic=>{const out=[];for(const[x,o]of O){const c=await srPage(day,a,x,o);out.push(pic?c:pA4(c))}return out},'srG');
+  const t=el('srG')?el('srG').textContent:'';if(!/^Handed over|downloaded/.test(t))return;O.forEach(([x,o],i)=>{o.was=was[i];o.sent=cp[i];o.at=Date.now();SR.d[srKey(day,a,x)]=o});srKeep();if(OS.m==='shop'&&OS.a===a&&SR.cur[a]===p){again();say(t)}};
+ el('srW').onclick=()=>{if(!srSum(q,srAll)&&!confirm('All products are 0. Send it anyway?'))return;go([p],SR.nm+' '+p+' '+dmy(day))};
+ if(el('srZ'))el('srZ').onclick=()=>go(full,SR.nm+' '+a+' '+dmy(day));
+ el('srCp').onclick=()=>copy(srText(day,a,p,r),'Copied. Paste it in WhatsApp.','srG')}
 function oRecPend(){const el=$('oRecPend');if(!el)return;
  el.innerHTML=inArea(OS.a).map(r=>'<button class="out'+(isDone(r.r)?' ok':'')+'" data-r="'+esc(r.r)+'">'+esc(r.r)+(isDone(r.r)?' ✓':'')+'</button>').join('');
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{rollDay();$('routeNo').value=b.dataset.r;$('openBtn').click();$('routeArea').scrollIntoView({behavior:'smooth',block:'start'})});
