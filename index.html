@@ -33,6 +33,7 @@ textarea{font:inherit;font-size:16px;border:1.5px solid var(--con);border-radius
 .ub{display:grid;grid-template-columns:minmax(92px,38%) 1fr 40px;gap:10px;align-items:center;margin-top:8px;font-size:15px}.ub i{height:12px;border-radius:6px;background:var(--con);overflow:hidden}.ub u{display:block;height:100%;background:#1b7f4b;border-radius:6px}.ub b{text-align:right}
 .scroll{overflow-x:auto}
 .pzh,.pzr{display:grid;grid-template-columns:46px 1fr 1fr;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--con)}
+.pzg.co .pzh>div,.pzg.co .pzr>div{grid-template-columns:1fr}.pzg.co .pzr input{min-height:50px;font-size:20px}.pzr u{text-decoration:none;text-align:center;font-size:20px;font-weight:700;color:var(--mut);padding:10px 0}
 .pzh{position:sticky;top:0;background:var(--bg);z-index:2;font-size:13px;font-weight:700}.pzh>div{display:grid;grid-template-columns:1fr 1fr;text-align:center}.pzh>div b{grid-column:1/-1;border-bottom:5px solid var(--cc);font-size:15px}
 .pzr>b{font-size:17px}.pzr>div{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pzr input{padding:0;text-align:center;font-weight:700;font-size:18px;border-bottom:4px solid var(--cc)}
 .pzr>i{grid-column:2/-1;font-style:normal;color:var(--mut);padding:10px 0}.pzr>em{grid-column:1/3;font-style:normal;font-weight:700;text-align:right}.pzr>small{grid-column:2/-1;color:var(--mut);font-size:13px}.pzr>small:empty{display:none}
@@ -280,14 +281,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button class="go" id="openBtn" style="margin-top:10px">Open route</button>
 </div>
 <div id="routeArea"></div>
-<div class="btns" id="pzL" style="margin-top:16px"><button type="button" id="t-paper">Recon done on paper? Type it in (admin)</button></div>
+<div class="btns" id="pzL" style="margin-top:16px"><button type="button" class="coB" style="width:100%">Carry-over of all routes (admin)</button><button type="button" id="t-paper" style="width:100%">Recon done on paper? Type it in (admin)</button></div>
 </section>
 
 <section id="v-paper" hidden>
 <div class="card">
-<h2 style="margin:0 0 6px;font-size:22px">Type in a paper recon</h2>
-<p class="note" style="margin:0 0 10px">Use this only when the recon was done on paper. Copy the numbers from the paper, then tap Check.</p>
-<div class="row"><label>Date on the paper<input type="date" id="pzD"></label><label>Routes<select id="pzA"></select></label></div>
+<h2 style="margin:0 0 6px;font-size:22px" id="pzH">Type in a paper recon</h2>
+<p class="note" style="margin:0 0 10px" id="pzP">Use this only when the recon was done on paper. Copy the numbers from the paper, then tap Check.</p>
+<div class="row"><label><span id="pzT1">Date on the paper</span><input type="date" id="pzD"></label><label>Routes<select id="pzA"></select></label></div>
 <div class="msg" id="pzM"></div>
 </div>
 <div id="pzB"></div>
@@ -305,7 +306,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Still to issue</h2>
 <div class="pend" id="iPend"></div>
 <div class="btns" style="margin-top:16px"><button type="button" id="iRep">Open current load report</button></div>
-<div class="card" style="margin-top:16px"><b style="font-size:18px">Carry-over from SARA'S files</b><p class="note" style="margin:4px 0 10px">Choose the files, and the app puts each quantity on its route. You can choose more than one.</p><button type="button" id="iCf" style="width:100%;min-height:52px">Load carry-over files (admin)</button><input type="file" id="iCi" multiple hidden></div>
+<div class="card" style="margin-top:16px"><b style="font-size:18px">Carry-over not in the app?</b><p class="note" style="margin:4px 0 10px">Type it for all routes in one list, or choose the SARA'S files, and the app puts each quantity on its route. You can choose more than one.</p><button type="button" class="coB" style="width:100%;min-height:52px;margin-bottom:10px">Type the carry-over of all routes (admin)</button><button type="button" id="iCf" style="width:100%;min-height:52px">Load carry-over files (admin)</button><input type="file" id="iCi" multiple hidden></div>
 </section>
 <section id="v-near" hidden>
 <div class="btns" id="nBackRow" style="margin-top:0"><button type="button" id="nHome">‹ Back to near expiry</button></div>
@@ -2087,6 +2088,7 @@ function drawIssue(){
  const ia=$('iArea');if(!IS){ia.innerHTML='';return}
  const cv=c=>IS.useCarry?num(IS.carry,c):0,tot=c=>num(IS.fresh,c)+cv(c);
  const ar=areaOf(IS.r);let h='<div class="card"><h2 style="margin:0;font-size:26px">Route '+esc(IS.r)+'</h2>'+(ar?'<div class="badges"><span class="b out">Outer area · '+esc(ar)+'</span></div>':'')+'<p class="note" style="margin:4px 0 10px">Sales date '+dmy(IS.d)+(IS.hasPrev?' · carry-over from the '+dmy(shiftDay(IS.d,-1))+' recon':IS.fromList?' · carry-over loaded for the recon of '+dmy(shiftDay(IS.d,-1)):' · no recon found for '+dmy(shiftDay(IS.d,-1))+', carry-over set to 0')+(IS.ex&&IS.ex.issueAt?' · <b>already issued</b>, saving will update it':'')+'</p>';
+ if(!IS.hasPrev&&!IS.fromList)h+='<button type="button" class="coB" style="width:100%;margin:0 0 10px">Type the carry-over first (admin)</button>';
  h+='<label class="chk"><input type="checkbox" id="iUse" '+(IS.useCarry?'checked':'')+'> Add carry-over to this issue</label>';
  h+=S.setup.crates.map((k,ci)=>'<div class="crate" style="--cc:'+ccol(k.code,ci)+'"><h3><span class="code">'+esc(k.code)+'</span>'+esc(k.name)+'</h3><div class="cnt" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">'+
   '<label>Fresh crates loaded<div class="step"><button type="button" data-d="-1" data-c="'+esc(k.code)+'" aria-label="minus">−</button><input id="if-'+esc(k.code)+'" inputmode="numeric" data-c="'+esc(k.code)+'" value="'+esc(IS.fresh[k.code])+'" placeholder="0"><button type="button" data-d="1" data-c="'+esc(k.code)+'" aria-label="plus">+</button></div></label>'+
@@ -2554,54 +2556,62 @@ function rBook(d,L){const C=rCols(),al=$('rArea').value==='*',o=al?2:1,B={b:1,x:
 $('rKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(RP.k===b.dataset.k)return;RP.k=b.dataset.k;drawRep();loadRep()});
 $('rDay').onchange=loadRep;$('rArea').onchange=$('rCode').onchange=()=>{if(RP.got)drawRep()};
 /* ---------- paper recon: type a whole paper in one page. Fresh typed = a full recon marked From paper; only carry-over typed = carry-over only. A recon done in the app is never changed here ---------- */
-let PP={d:'',A:null,V:{},all:false,n:0};
+let PP={d:'',A:null,V:{},all:false,n:0,co:false,cd:''};
+const ppK=()=>PP.co?'dmCarry':'dmPaper',openCarry=d=>{PP.next=true;PP.cd=d||'';show('paper');scrollTo(0,0)};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.coB'))openCarry(page==='issue'&&$('iDate').value?shiftDay($('iDate').value,-1):'')});
 const ppMain=()=>{const a=['99240','99120'].filter(c=>S.setup.crates.some(k=>k.code===c));return a.length?a:S.setup.crates.slice(0,2).map(k=>k.code)};
 const ppLock=c=>!!c&&((c.end&&!c.paper)||(c.start&&!c.end));
 const ppFrom=c=>{const o={};if(c&&(c.paper||c.carryAt)&&!ppLock(c))S.setup.crates.forEach(k=>{['fresh','carry'].forEach(f=>{const v=(c[f]||{})[k.code];if(v!=null&&v!==''&&(f==='carry'||c.paper))o[f+k.code]=String(v)})});return o};
-const ppKeep=()=>{try{localStorage.setItem('dmPaper',JSON.stringify({d:PP.d,V:PP.V}))}catch(e){}};
+const ppKeep=()=>{try{localStorage.setItem(ppK(),JSON.stringify({d:PP.d,V:PP.V}))}catch(e){}};
 const ppSame=(a,b)=>{const k=new Set(Object.keys(a).concat(Object.keys(b)));return[...k].every(x=>(a[x]||'')===(b[x]||''))};
 const ppEmpty=v=>!Object.values(v||{}).some(x=>x!=='');
 const ppHasF=v=>Object.keys(v).some(k=>k.startsWith('fresh')&&v[k]!=='');
 async function ppLoad(q){const m={};((await api({action:'load',day:q})).recons||[]).forEach(c=>{if(c&&c.day===q)m[c.r]=c});S.queue.forEach(x=>{if(x.action==='saveRecon'&&x.recon&&x.recon.day===q)m[x.recon.r]=x.recon});return m}
 function showPaper(){if(!signedIn()){checkLock();return}
- $('pzA').innerHTML='<option value="">Depot routes</option>'+AREAS().map(a=>'<option>'+esc(a)+'</option>').join('');$('pzD').max=S.day;let k=null;try{k=JSON.parse(localStorage.getItem('dmPaper')||'null')}catch(e){}
- $('pzD').value=k&&k.d&&!Object.values(k.V||{}).every(ppEmpty)?k.d:S.day;ppOpen()}
+ PP.co=!!PP.next;PP.next=false;$('pzH').textContent=PP.co?'Carry-over of all routes':'Type in a paper recon';$('pzT1').textContent=PP.co?'Recon date':'Date on the paper';if(PP.co)$('barT').textContent='Carry-over';
+ $('pzP').textContent=PP.co?'Type only the carry-over crates that stayed in each van. Leave a route empty if it has none. Issue then adds them by itself.':'Use this only when the recon was done on paper. Copy the numbers from the paper, then tap Check.';
+ $('pzA').innerHTML='<option value="">Depot routes</option>'+AREAS().map(a=>'<option>'+esc(a)+'</option>').join('');$('pzD').max=S.day;let k=null;try{k=JSON.parse(localStorage.getItem(ppK())||'null')}catch(e){}
+ $('pzD').value=k&&k.d&&!Object.values(k.V||{}).every(ppEmpty)?k.d:S.day;if(PP.co){const d=PP.cd||shiftDay(defSales(),-1);if(!k||!k.d||PP.cd)$('pzD').value=d>S.day?S.day:d}ppOpen()}
 async function ppOpen(){const d=$('pzD').value,n=++PP.n;$('pzB').innerHTML='';$('pzM').textContent='';if(!d)return;if(d>S.day){$('pzM').textContent='Choose today or an earlier date.';return}
  $('pzB').innerHTML='<p class="note">Loading…</p>';let A;try{if(!S.syncUrl)throw 0;A=await ppLoad(d)}catch(e){if(n===PP.n){$('pzB').innerHTML='<button type="button" class="go" id="pzT">Try again</button>';$('pzT').onclick=ppOpen;$('pzM').textContent='No connection.'}return}
- if(n!==PP.n)return;let k=null;try{k=JSON.parse(localStorage.getItem('dmPaper')||'null')}catch(e){}
+ if(n!==PP.n)return;let k=null;try{k=JSON.parse(localStorage.getItem(ppK())||'null')}catch(e){}
  PP.d=d;PP.A=A;PP.V={};uniq().forEach(r=>{const w=k&&k.d===d&&k.V[r.r];PP.V[r.r]=ppLock(A[r.r])?{}:w||ppFrom(A[r.r])});ppDraw()}
 function ppVar(r){const v=PP.V[r],c=PP.A[r]||{};if(!ppHasF(v))return'';return S.setup.crates.map(k=>{const i=(c.issued||{})[k.code];if(i==null||i===''||(!+i&&!v['fresh'+k.code]))return'';return esc(k.code)+' issued '+(+i)+', '+((+v['fresh'+k.code]||0)-i===0?'no variance':varHTML((+v['fresh'+k.code]||0)-i))}).filter(Boolean).join(' · ')||'Not issued in the app, so no variance'}
 function ppDraw(){const M=ppMain(),X=S.setup.crates.map(k=>k.code).filter(c=>!M.includes(c)),L=inArea($('pzA').value),ci=c=>ccol(c,S.setup.crates.findIndex(k=>k.code===c));
- const bx=(r,c,v)=>['fresh','carry'].map(f=>'<input inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="4" style="--cc:'+ci(c)+'" data-r="'+esc(r)+'" data-k="'+f+esc(c)+'" value="'+esc(v[f+c]||'')+'" aria-label="Route '+esc(r)+' '+esc(c)+' '+(f==='fresh'?'fresh return':'carry-over')+'">').join('');
- $('pzB').innerHTML='<div class="pzg"><div class="pzh"><span>Route</span>'+M.map(c=>'<div style="--cc:'+ci(c)+'"><b>'+esc(c)+'</b><span>Fresh</span><span>Carry</span></div>').join('')+'</div>'+L.map(x=>{const r=x.r,c=PP.A[r],v=PP.V[r]||{};
+ const bx=(r,c,v)=>(PP.co?['carry']:['fresh','carry']).map(f=>'<input inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="4" style="--cc:'+ci(c)+'" data-r="'+esc(r)+'" data-k="'+f+esc(c)+'" value="'+esc(v[f+c]||'')+'" aria-label="Route '+esc(r)+' '+esc(c)+' '+(f==='fresh'?'fresh return':'carry-over')+'">').join('');
+ $('pzB').innerHTML=(PP.co?'<p class="note" style="margin:0 0 8px">Added to the issue of <b>'+dmy(shiftDay(PP.d,1))+'</b></p>':'')+'<div class="pzg'+(PP.co?' co':'')+'"><div class="pzh"><span>Route</span>'+M.map(c=>'<div style="--cc:'+ci(c)+'"><b>'+esc(c)+'</b>'+(PP.co?'':'<span>Fresh</span>')+'<span>Carry'+(PP.co?'-over':'')+'</span></div>').join('')+'</div>'+L.map(x=>{const r=x.r,c=PP.A[r],v=PP.V[r]||{};
+  if(ppLock(c)&&PP.co&&c.end)return'<div class="pzr"><b>'+esc(r)+'</b>'+M.map(k=>'<div><u>'+num(c.carry,k)+'</u></div>').join('')+X.filter(k=>num(c.carry,k)).map(k=>'<em>'+esc(k)+'</em><div><u>'+num(c.carry,k)+'</u></div>').join('')+'<small>From the recon in the app</small></div>';
   if(ppLock(c))return'<div class="pzr"><b>'+esc(r)+'</b><i>'+(c.end?'Done in the app':'Recon in progress in the app')+'</i></div>';
   const more=X.filter(k=>PP.all||v['fresh'+k]||v['carry'+k]||+((c||{}).issued||{})[k]);
-  return'<div class="pzr"><b>'+esc(r)+'</b>'+M.map(k=>'<div>'+bx(r,k,v)+'</div>').join('')+more.map(k=>'<em>'+esc(k)+'</em><div>'+bx(r,k,v)+'</div>').join('')+'<small id="pv-'+esc(r)+'">'+ppVar(r)+'</small></div>'}).join('')+'</div>'+
+  return'<div class="pzr"><b>'+esc(r)+'</b>'+M.map(k=>'<div>'+bx(r,k,v)+'</div>').join('')+more.map(k=>'<em>'+esc(k)+'</em><div>'+bx(r,k,v)+'</div>').join('')+'<small id="pv-'+esc(r)+'">'+(PP.co?ppHasF(v)?'Paper recon saved':'':ppVar(r))+'</small></div>'}).join('')+'</div>'+
   (X.length?'<label class="ck2"><input type="checkbox" id="pzX"'+(PP.all?' checked':'')+'><span>Show the other crate codes too</span></label>':'')+'<div class="card" id="pzS" style="margin-top:12px"></div><button type="button" class="go" id="pzG">Check</button>';
  if($('pzX'))$('pzX').onchange=e=>{PP.all=e.target.checked;ppDraw()};
- const I=[...$('pzB').querySelectorAll('.pzg input')];I.forEach((i,n)=>{i.oninput=()=>{i.value=i.value.replace(/\D/g,'');PP.V[i.dataset.r][i.dataset.k]=i.value;$('pv-'+i.dataset.r).innerHTML=ppVar(i.dataset.r);ppKeep();ppSum()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(I[n+1]||$('pzG')).focus()}}});
+ const I=[...$('pzB').querySelectorAll('.pzg input')];I.forEach((i,n)=>{i.oninput=()=>{i.value=i.value.replace(/\D/g,'');PP.V[i.dataset.r][i.dataset.k]=i.value;if(!PP.co)$('pv-'+i.dataset.r).innerHTML=ppVar(i.dataset.r);ppKeep();ppSum()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(I[n+1]||$('pzG')).focus()}}});
  $('pzG').onclick=ppCheck;ppSum()}
 const ppTot=(L,f,c)=>L.reduce((a,r)=>a+(+PP.V[r][f+c]||0),0);
-const ppTable=L=>'<table class="sure"><tr><td></td><td>Fresh</td><td>Carry</td></tr>'+S.setup.crates.map(k=>k.code).filter(c=>ppMain().includes(c)||ppTot(L,'fresh',c)||ppTot(L,'carry',c)).map(c=>'<tr><td>'+esc(c)+'</td><td><b>'+ppTot(L,'fresh',c)+'</b></td><td><b>'+ppTot(L,'carry',c)+'</b></td></tr>').join('')+'</table>';
-function ppSum(){const L=inArea($('pzA').value).map(x=>x.r).filter(r=>!ppEmpty(PP.V[r]));$('pzS').innerHTML='<b>Total of this page: '+L.length+' route'+(L.length===1?'':'s')+'</b>'+ppTable(L)+'<p class="note" style="margin:6px 0 0">Compare it with the total on the paper.</p>'}
+const ppTable=L=>'<table class="sure"><tr><td></td>'+(PP.co?'':'<td>Fresh</td>')+'<td>Carry'+(PP.co?'-over':'')+'</td></tr>'+S.setup.crates.map(k=>k.code).filter(c=>ppMain().includes(c)||!PP.co&&ppTot(L,'fresh',c)||ppTot(L,'carry',c)).map(c=>'<tr><td>'+esc(c)+'</td>'+(PP.co?'':'<td><b>'+ppTot(L,'fresh',c)+'</b></td>')+'<td><b>'+ppTot(L,'carry',c)+'</b></td></tr>').join('')+'</table>';
+function ppSum(){const L=inArea($('pzA').value).map(x=>x.r).filter(r=>!ppEmpty(PP.V[r]));$('pzS').innerHTML='<b>'+(PP.co?'Total carry-over typed: ':'Total of this page: ')+L.length+' route'+(L.length===1?'':'s')+'</b>'+ppTable(L)+'<p class="note" style="margin:6px 0 0">'+(PP.co?'Compare it with your own total before you save.':'Compare it with the total on the paper.')+'</p>'}
 async function ppCheck(){if(!signedIn()){checkLock();return}const P=PP.d,D=shiftDay(P,1),g=$('pzG');g.disabled=true;$('pzM').textContent='';let A,B;try{[A,B]=await Promise.all([ppLoad(P),ppLoad(D)])}catch(e){g.disabled=false;$('pzM').textContent='No connection. Your numbers are kept on this phone. Try again.';scrollTo(0,0);return}
- g.disabled=false;if(page!=='paper'||PP.d!==P)return;PP.A=A;
+ g.disabled=false;if(page!=='paper'||PP.d!==P)return;PP.A=A;const CO=PP.co,upOk=x=>x&&x.issueAt&&x.issueFresh&&!x.start&&!x.end&&x.useCarry!==false;
  const ch=uniq().map(x=>x.r).filter(r=>PP.V[r]&&!ppSame(PP.V[r],ppFrom(A[r]))),lock=ch.filter(r=>ppLock(A[r])),U=ch.filter(r=>!lock.includes(r)),del=U.filter(r=>ppEmpty(PP.V[r])),full=U.filter(r=>ppHasF(PP.V[r])),car=U.filter(r=>!del.includes(r)&&!full.includes(r)),
   gap=full.concat(car).filter(r=>S.setup.crates.some(k=>{const v=PP.V[r],m=ppMain().includes(k.code)||+((A[r]||{}).issued||{})[k.code];return m&&((full.includes(r)&&!v['fresh'+k.code])||!v['carry'+k.code])})),
   iss=U.filter(r=>B[r]&&B[r].issueAt&&S.setup.crates.some(k=>(+PP.V[r]['carry'+k.code]||0)!==num((A[r]||{}).carry,k.code))),ls=a=>a.map(esc).join(', ');
  if(!U.length){$('pzM').textContent=lock.length?'Already done in the app, so not changed: '+lock.join(', '):'There is nothing new to save.';scrollTo(0,0);return}
- const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Is this correct?</h2><p class="note">Paper recon of <b>'+dmy(P)+'</b></p>'+(full.length+car.length?ppTable(full.concat(car)):'')+
-  (full.length?'<p><b>'+full.length+'</b> full recon'+(full.length===1?'':'s')+'</p>':'')+(car.length?'<p><b>'+car.length+'</b> with carry-over only, still not reconciled: '+ls(car)+'</p>':'')+(del.length?'<p class="warn">Paper numbers will be removed: '+ls(del)+'</p>':'')+(gap.length?'<p class="warn">Empty boxes will be saved as 0: '+ls(gap)+'</p>':'')+(lock.length?'<p class="warn">Already done in the app, so not changed: '+ls(lock)+'</p>':'')+(iss.length?'<p class="warn">Already issued for '+dmy(D)+'. After saving, open each one in Issue and save it again: '+ls(iss)+'</p>':'')+
-  '<label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pzN"></label><div class="msg" id="pzE"></div><button type="button" class="go" id="pzY">Save the paper recon</button><button type="button" id="pzC">Go back</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();$('pzC').onclick=()=>d.close();
+ const d=document.createElement('dialog');d.className='kind';d.innerHTML='<h2>Is this correct?</h2><p class="note">'+(CO?'Carry-over from the recon of <b>'+dmy(P)+'</b>, for the issue of <b>'+dmy(D)+'</b>':'Paper recon of <b>'+dmy(P)+'</b>')+'</p>'+(full.length+car.length?ppTable(full.concat(car)):'')+
+  (CO&&full.length+car.length?'<p><b>'+(full.length+car.length)+'</b> route'+(full.length+car.length===1?'':'s')+': '+ls(full.concat(car))+'</p>':'')+(!CO&&full.length?'<p><b>'+full.length+'</b> full recon'+(full.length===1?'':'s')+'</p>':'')+(!CO&&car.length?'<p><b>'+car.length+'</b> with carry-over only, still not reconciled: '+ls(car)+'</p>':'')+(del.length?'<p class="warn">'+(CO?'Carry-over':'Paper numbers')+' will be removed: '+ls(del)+'</p>':'')+(!CO&&gap.length?'<p class="warn">Empty boxes will be saved as 0: '+ls(gap)+'</p>':'')+(lock.length?'<p class="warn">Already done in the app, so not changed: '+ls(lock)+'</p>':'')+(CO&&iss.some(r=>upOk(B[r]))?'<p class="good" style="margin:10px 0">Already issued for '+dmy(D)+'. The total is corrected with this carry-over: '+ls(iss.filter(r=>upOk(B[r])))+'</p>':'')+(CO&&iss.some(r=>!upOk(B[r]))?'<p class="warn">Issue of '+dmy(D)+' not changed, please check it in Issue: '+ls(iss.filter(r=>!upOk(B[r])))+'</p>':'')+(!CO&&iss.length?'<p class="warn">Already issued for '+dmy(D)+'. After saving, open each one in Issue and save it again: '+ls(iss)+'</p>':'')+
+  '<label>Admin PIN<input type="password" inputmode="numeric" autocomplete="off" id="pzN"></label><div class="msg" id="pzE"></div><button type="button" class="go" id="pzY">'+(CO?'Save the carry-over':'Save the paper recon')+'</button><button type="button" id="pzC">Go back</button>';d.onclose=()=>d.remove();document.body.append(d);d.showModal();$('pzC').onclick=()=>d.close();
  const say=t=>{$('pzE').textContent=t};
- $('pzY').onclick=async()=>{const p=$('pzN').value.trim(),y=$('pzY');if(!p){say('Enter the admin PIN.');return}y.disabled=true;say('Checking the PIN…');let N;try{await api({action:'checkPin',pin:p});N=await ppLoad(P)}catch(e){if($('pzN')){y.disabled=false;$('pzN').value='';say(/PIN/i.test(e.message)?'Wrong PIN. Nothing was saved.':'No connection. Nothing was saved.')}return}
-  if(!d.open)return;let n=0;const late=[];U.forEach(r=>{if(ppLock(N[r])){PP.A[r]=N[r];late.push(r);return}const v=PP.V[r],R=route(r)||{},c=N[r]?JSON.parse(JSON.stringify(N[r])):{day:P,r,issued:{}},isF=ppHasF(v),has=!ppEmpty(v);delete c._local;delete c.paper;delete c.paperAt;delete c.carryAt;
+ $('pzY').onclick=async()=>{const p=$('pzN').value.trim(),y=$('pzY');if(!p){say('Enter the admin PIN.');return}y.disabled=true;say('Checking the PIN…');let N,Q={};try{await api({action:'checkPin',pin:p});N=await ppLoad(P);if(CO)Q=await ppLoad(D)}catch(e){if($('pzN')){y.disabled=false;$('pzN').value='';say(/PIN/i.test(e.message)?'Wrong PIN. Nothing was saved.':'No connection. Nothing was saved.')}return}
+  if(!d.open)return;let n=0,up=0;const late=[];U.forEach(r=>{if(ppLock(N[r])){PP.A[r]=N[r];late.push(r);return}const v=PP.V[r],R=route(r)||{},c=N[r]?JSON.parse(JSON.stringify(N[r])):{day:P,r,issued:{}},isF=ppHasF(v),has=!ppEmpty(v);delete c._local;delete c.paper;delete c.paperAt;delete c.carryAt;
    Object.assign(c,{start:null,end:isF?Date.now():null,fresh:{},carry:{},fullOk:false,hoboOk:false,by:has?S.staffNo:'',byName:has?staffName(S.staffNo):'',saved:has?Date.now():null});c.issued=c.issued||{};
    if(has)S.setup.crates.forEach(k=>{if(isF)c.fresh[k.code]=+v['fresh'+k.code]||0;c.carry[k.code]=+v['carry'+k.code]||0});
    if(isF){c.paper=true;c.paperAt=Date.now();c.full=!!R.full&&!R.area;c.area=R.area||''}else if(has){c.carryAt=Date.now();c.carryByName=staffName(S.staffNo)}
-   PP.A[r]=c;if(P===S.day){S.recons[r]=c;if(S.cur&&S.cur.r===r&&!S.cur.start)S.cur=null}else(ICache[P]=ICache[P]||{})[r]=Object.assign({},c,{_local:1});enqueue({action:'saveRecon',recon:c,head:HEAD(),row:rowOf(c)});n++});
-  try{localStorage.removeItem('dmPaper')}catch(e){}d.close();save();uniq().forEach(x=>PP.V[x.r]=ppFrom(PP.A[x.r]));ppDraw();$('pzM').innerHTML='<span class="good" style="display:block;color:var(--ink)">Saved for '+n+' route'+(n===1?'':'s')+'. Keep DepotMate open until the top says Synced.</span>'+(late.length?'Done in the app meanwhile, so not changed: '+ls(late):'');scrollTo(0,0)}}
-$('pzD').onchange=()=>{const v=$('pzD').value;if(PP.d&&v!==PP.d&&PP.A&&uniq().some(x=>PP.V[x.r]&&!ppSame(PP.V[x.r],ppFrom(PP.A[x.r])))&&!confirm('The numbers typed for '+dmy(PP.d)+' are not saved. Change the date and lose them?')){$('pzD').value=PP.d;return}try{localStorage.removeItem('dmPaper')}catch(e){}ppOpen()};
+   PP.A[r]=c;if(P===S.day){S.recons[r]=c;if(S.cur&&S.cur.r===r&&!S.cur.start)S.cur=null}else(ICache[P]=ICache[P]||{})[r]=Object.assign({},c,{_local:1});enqueue({action:'saveRecon',recon:c,head:HEAD(),row:rowOf(c)});n++;
+   /* issued before the carry-over was typed: put it in the total of that issue */
+   if(CO&&upOk(Q[r])&&S.setup.crates.some(k=>num(Q[r].issueCarry,k.code)!==num(c.carry,k.code))){const x=JSON.parse(JSON.stringify(Q[r]));delete x._local;x.issueCarry={};x.issued=x.issued||{};S.setup.crates.forEach(k=>{x.issueCarry[k.code]=num(c.carry,k.code);x.issued[k.code]=num(x.issueFresh,k.code)+x.issueCarry[k.code]});
+    if(D===S.day){S.recons[r]=x;if(S.cur&&S.cur.r===r&&!S.cur.start)S.cur=null}else(ICache[D]=ICache[D]||{})[r]=Object.assign({},x,{_local:1});enqueue({action:'saveRecon',recon:x,head:HEAD(),row:rowOf(x)});up++}});
+  try{localStorage.removeItem(ppK())}catch(e){}d.close();save();uniq().forEach(x=>PP.V[x.r]=ppFrom(PP.A[x.r]));ppDraw();$('pzM').innerHTML='<span class="good" style="display:block;color:var(--ink)">Saved for '+n+' route'+(n===1?'':'s')+'.'+(up?' '+up+(up===1?' issue':' issues')+' of '+dmy(D)+' corrected.':'')+' Keep DepotMate open until the top says Synced.</span>'+(late.length?'Done in the app meanwhile, so not changed: '+ls(late):'');scrollTo(0,0)}}
+$('pzD').onchange=()=>{const v=$('pzD').value;if(PP.d&&v!==PP.d&&PP.A&&uniq().some(x=>PP.V[x.r]&&!ppSame(PP.V[x.r],ppFrom(PP.A[x.r])))&&!confirm('The numbers typed for '+dmy(PP.d)+' are not saved. Change the date and lose them?')){$('pzD').value=PP.d;return}try{localStorage.removeItem(ppK())}catch(e){}ppOpen()};
 $('pzA').onchange=()=>{if(PP.A&&PP.d===$('pzD').value)ppDraw()};
 
 /* ---------- carry-over from files: CSV, .xls and .xlsx are read on this phone only. Every cell comes out as text, row by row ---------- */
