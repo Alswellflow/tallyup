@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <script>
 /* one app: the main screen first, then a department. A scanned code or team link goes straight to its own place */
-window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,a=/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':/^#t=/.test(h)?'logistics':q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':'');return/^(security|sales|logistics|merch|live|reef|note|exp|prp|rdn|load|obs|shop|bus|cal)$/.test(a)?a:'main'})();
+window.DMAPP=(()=>{const q=new URLSearchParams(location.search),h=location.hash,D=/^#l=/.test(h)&&(h.match(/&d=(main|logistics|sales|merch)\b/)||[])[1],own=()=>{try{return!!JSON.parse(localStorage.getItem('crateRecon.app1')).syncUrl}catch(e){return false}},a=D||(/^#l=/.test(h)?'live':/^#g=/.test(h)?'security':/^#[bs]=/.test(h)?'sales':/^#t=/.test(h)?(own()?'logistics':'main'):q.get('app')||(q.has('go')?'sales':q.has('sync')?'logistics':''));return/^(security|sales|logistics|merch|live|reef|note|exp|prp|rdn|load|obs|shop|bus|cal)$/.test(a)?a:'main'})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.dmInst=e;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=false)});
 addEventListener('appinstalled',()=>{window.dmInst=null;document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=true)});
 </script>
@@ -246,11 +246,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div style="background:var(--hd);color:var(--hk);padding:22px 16px 16px"><div style="max-width:420px;margin:auto;display:flex;align-items:center;gap:12px"><img src="depotmate-192.png" alt="" width="48" height="48" style="border-radius:11px;border:2px solid var(--y)"><div><b style="font-size:30px;line-height:1">DepotMate</b><div style="font-size:13px;font-weight:700">by Alswell</div></div></div></div><div class="kente"></div>
 <div style="max-width:420px;margin:auto;padding:20px 16px">
 <button type="button" id="lkMain" style="margin-bottom:16px">Main screen</button><h2 style="margin:0 0 4px;font-size:24px">Logistics sign in</h2>
-<p class="note" id="lkNote">Enter your staff number and your personal PIN.</p>
+<button type="button" class="go y" data-inst hidden style="margin:10px 0 14px">Install DepotMate on this phone</button><p class="note" id="lkNote">Only for Logistics staff. Enter your staff number and your PIN. New here? The admin adds you and gives you the first PIN.</p>
 <label>Staff number<input id="lkNo" inputmode="numeric" autocomplete="off"></label>
 <label style="margin-top:10px">Personal PIN<input id="lkPin" type="password" inputmode="numeric" autocomplete="off"></label>
 <button class="go" id="lkGo" style="margin-top:14px">Sign in</button>
-<div class="msg" id="lkMsg"></div>
+<div class="msg" id="lkMsg"></div><button type="button" class="go y" id="lkOth" hidden style="margin:0 0 12px"></button><button type="button" id="lkNot" style="width:100%;margin:0 0 12px">I am not in Logistics</button>
 <div class="btns" id="lkRes" hidden style="margin:0 0 10px"><button type="button" id="lkResB">I am the admin: let me back in</button></div>
 <div id="cpBox" hidden class="card" style="margin-top:16px">
 <h2 style="margin:0 0 4px;font-size:20px" id="cpTitle">Choose your own PIN</h2>
@@ -262,7 +262,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="msg" id="cpMsg"></div>
 </div>
 <p class="note">For your security the app locks after 30 minutes without use.</p>
-<div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">This phone is not approved for Logistics yet. Ask the admin for the team link. An admin can also paste the Google Sheet link here.</p>
+<div id="lkConn" hidden class="card" style="margin-top:16px"><p class="note" style="margin-top:0">This phone is not approved for Logistics yet. Ask the admin for the app link. An admin can also paste the Google Sheet link here.</p>
 <label>Google Sheet link<input id="lkUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
 <div class="btns"><button id="lkConnect">Connect</button></div></div>
 </div></div>
@@ -277,7 +277,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s">Admin</h2>
 <div class="homeg"><button type="button" class="tile" id="t-over" data-c="#1c5fa8">Dashboard</button><button type="button" class="tile" id="t-setup" data-c="#465672">Setup</button></div>
 <h2 class="s">Give access</h2>
-<button type="button" class="sec" id="hAll"><img src="depotmate-192.png" alt=""><div><b>Install link for everyone</b><span>Send it to the WhatsApp group: install and Live updates</span></div></button>
+<button type="button" class="sec" id="hAll"><img src="depotmate-192.png" alt=""><div><b>Send the app link</b><span>For everyone, or for one department</span></div></button>
 <button type="button" class="sec" id="hSec"><img src="sector-security-192.png" alt=""><div><b>Add a Security phone</b><span>Only once for each phone, by the admin</span></div></button>
 </section>
 <section id="v-recon">
@@ -387,7 +387,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <h2 class="s" style="margin-top:0">Team sheet</h2>
 <p class="note">Paste the Google Sheet web app link once. Every phone connected to it saves into the same sheet and sees the same routes.</p>
 <label>Google Sheet link<input id="syncUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
-<div class="btns"><button id="connect">Connect</button><button id="copyTeam">Copy team link</button><button id="qrTeam">Share app (QR code)</button></div>
+<div class="btns"><button id="connect">Connect</button><button id="qrTeam">Send the app link</button></div>
 <div class="msg" id="syncMsg"></div>
 <p class="note">To install: open this page in Chrome or Safari, then use the browser menu and choose Add to Home Screen.</p>
 <div id="lockBox" class="card">
@@ -487,7 +487,7 @@ const dmUse=(()=>{let u={};try{u=JSON.parse(localStorage.getItem('dmUse')||'{}')
 const USEN={recon:'Recon',paper:'Paper recon',cls:'Complete recon',issue:'Issue',near:'Near expiry',poul:'Poultry',outer:'Outer area',today:'Today',rep:'Reports',hist:'History',live:'Live updates',note:'Depot Notices',reef:'Reefers',exp:'Expiry check',prp:'PRP / DCP',rdn:'RDNCN',load:'Depot loading',obs:'Observation report',shop:'Shop stock',bus:'Transport',cal:'Company calendar',over:'Dashboard',snear:'Near expiry (Sales)',bay:'Poultry loading',gate:'Security gate',merch:'Merchandising home'};
 const MIC='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0b1f3a"/><path d="M28 44v112M164 44v112" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M28 92h136M28 144h136" stroke="#fff" stroke-width="9"/><path d="M42 54h30v33H42zM81 46h30v41H81zM42 104h40v35H42z" fill="#e3b23c"/><path d="M121 60h28v27h-28z" fill="#1b7f4b"/><path d="m98 121 13 13 27-29" fill="none" stroke="#1b7f4b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 const dNeed=k=>{try{return!!(JSON.parse(localStorage.getItem('dmNeed')||'{}')||{})[k]}catch(e){return false}};
-const DEPTS=[['logistics','depotmate-192.png','Logistics','Staff number and PIN'],['sales','sector-sales-192.png','Sales','Scan today\'s code'],['security','sector-security-192.png','Security','Security phone'],['merch',MIC,'Merchandising','Staff number and PIN']];
+const DEPTS=[['logistics','depotmate-192.png','Logistics','Staff number and PIN'],['sales','sector-sales-192.png','Sales','Staff number and PIN'],['security','sector-security-192.png','Security','Security phone'],['merch',MIC,'Merchandising','Staff number and PIN']];
 /* the Live updates button is the same on every home screen */
 /* bus times: minutes from midnight, Dubai */
 const busNow=()=>Math.floor((Date.now()+144e5)%864e5/6e4),busT=m=>(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM'),busNext=(L,n)=>{if(!L||!L.length)return null;let i=L.findIndex(m=>m>=n);if(i<0)i=0;return{t:L[i],b:L[(i+1)%L.length],w:(L[i]-n+1440)%1440}},
@@ -762,7 +762,7 @@ const DM=(()=>{
 
  /* ---------- the two outside pages ---------- */
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
- const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync')||/^#t=/.test(location.hash),h=new URLSearchParams(location.hash.slice(1));
+ const main=rd('crateRecon.app1'),team=!!(main&&main.syncUrl)||!!new URL(location.href).searchParams.get('sync'),h=new URLSearchParams(location.hash.slice(1));
  const APP=window.DMAPP,LOGO=APP==='main'||/^(live|reef|note|exp|prp|rdn|load|obs|shop|bus|cal)$/.test(APP)?'depotmate-192.png':APP==='merch'?MIC:'sector-'+APP+'-192.png',toMain=()=>location.href='./';
  const frame=(t,id)=>{document.body.innerHTML='<div style="background:var(--hd);color:var(--hk);padding:16px 16px 12px;padding-top:max(16px,env(safe-area-inset-top))"><div style="max-width:760px;margin:auto"><div style="display:flex;align-items:center;gap:12px"><img src="'+LOGO+'" alt="" width="58" height="58" style="border-radius:15px;border:2px solid var(--y)"><div><b style="font-size:28px;line-height:1">DepotMate</b><div class="by">by Alswell</div><div class="dp">'+t+'</div></div></div><div id="bar" style="margin-top:12px;padding:0"><button type="button" class="hb" id="xMain">'+ico('main')+'Main screen</button><button type="button" class="hb" id="xHome">'+ico('home')+'Home</button><b id="barT"></b></div></div></div><div class="kente"></div><main id="'+id+'"></main><footer style="text-align:center;font-size:13px;color:var(--mut);padding:4px 16px 28px">'+'DepotMate · Created by Alswell Kwesi Agodzo · Alswell Digital Hub</footer>';bar('');$('xMain').onclick=toMain};
  const bar=t=>{$('bar').hidden=APP==='main';$('xMain').hidden=!!t;$('xHome').hidden=!t;$('barT').textContent=t||''};
@@ -775,14 +775,14 @@ const DM=(()=>{
  const meBar=()=>{const m=ME();return m&&!adm?'<div class="vh" style="margin:0 0 14px"><p class="note" style="margin:0">Signed in: <b>'+esc(m.n)+'</b> · '+DN[m.dp][0]+'</p><button type="button" class="lk" data-out>Sign out</button></div>':''};
  const bindOut=(root,then)=>root.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{if(!confirm('Sign out on this phone?'))return;outMe();then()});
  function signCard(root,dp,then,extra,msg){const N=DN[dp][0],sc=caller({id:liveId()},()=>({}));
-  if(!liveId()){root.innerHTML=need('Open the install link first','The stock controller sends you one link. Open it once on this phone, then come back here and sign in.');return}
-  root.innerHTML=card('<h2 style="margin:0 0 6px">'+N+' sign in</h2><p class="note">Enter your staff number and your PIN. The admin gives you the first PIN.</p><label>Staff number<input id="siN" inputmode="numeric" autocomplete="off" maxlength="20"></label><label style="margin-top:10px">PIN<input id="siP" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><button type="button" class="go" id="siG" style="margin-top:14px">Sign in</button><div class="msg" id="siE">'+esc(msg||'')+'</div>')+(extra||'');
-  const say=t=>{if($('siE'))$('siE').textContent=t},bad=e=>say(!e.server?'No connection. Try again.':/unknown action/i.test(e.message)?'The Google Sheet needs version 19 of the script.':e.message);
+  if(!liveId()){root.innerHTML=need('Open the app link first','The stock controller sends you one link. Open it once on this phone, then come back here and sign in.');return}
+  root.innerHTML=(APP==='security'?'':instBar()+(alone||window.dmInst?'':'<p class="note" style="margin:0 0 14px">To install: '+(ios?'tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.':'open the Chrome menu <b>⋮</b>, then tap <b>Install app</b>.')+'</p>'))+card('<h2 style="margin:0 0 6px">'+N+' sign in</h2><p class="note">Enter your staff number and your PIN. New here? The admin adds you and gives you the first PIN.</p><label>Staff number<input id="siN" inputmode="numeric" autocomplete="off" maxlength="20"></label><label style="margin-top:10px">PIN<input id="siP" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><button type="button" class="go" id="siG" style="margin-top:14px">Sign in</button><div class="msg" id="siE">'+esc(msg||'')+'</div>')+(extra||'');
+  const say=t=>{if($('siE'))$('siE').textContent=t},bad=e=>say(!e.server?'No connection. Try again.':/unknown action/i.test(e.message)?'The Google Sheet needs version 19 of the script.':/^Wrong staff number or PIN/.test(e.message)?'Wrong staff number or PIN. Use the PIN the admin gave you, or the one you chose at your first sign-in. Forgot it? Ask the admin for a new one.':e.message),oth=e=>{const k=[...Object.keys(DN),'log'].find(k=>k!==dp&&e.server&&e.message.startsWith('This staff number belongs to '+(DN[k]||['Logistics'])[0]+'.'));if(!k)return;const n=(DN[k]||['Logistics'])[0],b=document.createElement('button');b.type='button';b.className='go y';b.textContent='Go to '+n;b.onclick=()=>location.href='?app='+(DN[k]||['','logistics'])[1];say('You are in '+n+', not in '+N+'.');$('siE').after(b)};
   const keep=(j,no)=>{setNeed(j.need);wr('dmMe',{id:liveId(),no,n:j.n,dp:j.dp,dk:j.dk,t:Date.now()});then()};
   const own1=(no,p)=>{root.innerHTML=card('<h2 style="margin:0 0 6px">Choose your own PIN</h2><p class="note">Only you will know it. Use 4 to 6 numbers, not 1234 and not your staff number.</p><label>New PIN<input id="si1" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><label style="margin-top:10px">New PIN again<input id="si2" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><button type="button" class="go" id="siS" style="margin-top:14px">Save my PIN</button><div class="msg" id="siE"></div>');
    $('siS').onclick=async()=>{const a=$('si1').value.trim(),z=$('si2').value.trim();if(!/^\d{4,6}$/.test(a))return say('The new PIN must be 4 to 6 numbers.');if(a!==z)return say('The two PINs are not the same.');$('siS').disabled=true;say('Saving…');try{keep(await sc({action:'deptPin',dp,no,p,np:a}),no)}catch(e){if($('siS'))$('siS').disabled=false;bad(e)}}};
   $('siP').onkeydown=e=>{if(e.key==='Enter')$('siG').click()};
-  $('siG').onclick=async()=>{const no=$('siN').value.trim(),p=$('siP').value.trim();if(!no||!p)return say('Enter your staff number and your PIN.');$('siG').disabled=true;say('Checking…');try{const j=await sc({action:'deptIn',dp,no,p});if(j.temp)own1(no,p);else keep(j,no)}catch(e){if($('siG')){$('siG').disabled=false;$('siP').value=''}bad(e)}}}
+  $('siG').onclick=async()=>{const no=$('siN').value.trim(),p=$('siP').value.trim();if(!no||!p)return say('Enter your staff number and your PIN.');$('siG').disabled=true;const ob=$('siE').nextElementSibling;if(ob)ob.remove();say('Checking…');try{const j=await sc({action:'deptIn',dp,no,p});if(j.temp)own1(no,p);else keep(j,no)}catch(e){if($('siG')){$('siG').disabled=false;$('siP').value=''}bad(e);oth(e)}}}
  /* signed in to one department: the others stay closed on this phone */
  function crossed(){const m=ME(),t={sales:'Sales',security:'Security',merch:'Merchandising'}[APP];frame(t,'cx');$('cx').innerHTML=need('This is not your department','You are signed in as <b>'+esc(m.n)+'</b> in '+DN[m.dp][0]+', so '+t+' is closed on this phone.')+'<button type="button" class="go" id="cxG">Go to '+DN[m.dp][0]+'</button><div style="text-align:center;margin-top:12px"><button type="button" class="lk" data-out>Sign out</button></div>';$('cxG').onclick=()=>location.href='?app='+DN[m.dp][1];bindOut($('cx'),()=>location.href='?app='+APP)}
  /* what must leave the shelf today, for the people in the market */
@@ -984,7 +984,7 @@ const DM=(()=>{
     Times are minutes from midnight, Dubai. The phone keeps the last timetable, so the page also works without a connection. */
  /* ---------- company calendar ---------- */
  function calPage(){frame('Company calendar','cp');const M=()=>$('cp');$('barT').textContent='Calendar';if(team||ME()){$('xHome').hidden=false;$('xHome').onclick=()=>location.href=team?'?app=logistics':'?app='+DN[ME().dp][1]}
-  if(!liveOk()&&!team){M().innerHTML=need('Open the install link first','The stock controller sends you one link. Open it once on this phone, and the calendar works from then on.');return}
+  if(!liveOk()&&!team){M().innerHTML=need('Open the app link first','The stock controller sends you one link. Open it once on this phone, and the calendar works from then on.');return}
   let day='',op='',q='';const dd=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC',...o}),mo=k=>'Month '+ +k.slice(5)+' · '+rdMon(k),C=['#1f4e9e','#1b6b3f','#a8480b','#63399a'];
   const grid=k=>{const [a,b]=cpSpan(k),T=[];for(let w=rdWk2(a);w<=b;w=rdAdd(w,7)){const n=cpWk(w<a?a:w);T.push('<tr><th>'+(n||'')+'</th>'+Array.from({length:7},(_,i)=>{const d=rdAdd(w,i);return d<a||d>b?'<td></td>':'<td'+(d===day?' class="td"':d===q?' class="qd"':'')+'>'+ +d.slice(8)+'</td>'}).join('')+'</tr>')}
    return'<table class="cpt"><thead><tr><th>Week</th>'+['Fri','Sat','Sun','Mon','Tue','Wed','Thu'].map(t=>'<td>'+t+'</td>').join('')+'</tr></thead><tbody>'+T.join('')+'</tbody></table>'},rdWk2=d=>rdAdd(d,-((new Date(d+'T12:00:00Z').getUTCDay()+2)%7));
@@ -996,7 +996,7 @@ const DM=(()=>{
    $('cpD').onchange=()=>{q=$('cpD').value;if(q&&!/^20\d\d-/.test(q))q='';if(q&&cpPer(q).slice(0,4)===y)op=cpPer(q);draw()};M().querySelectorAll('[data-cm]').forEach(e=>e.onclick=()=>{const t=e.getBoundingClientRect().top;op=op===e.dataset.cm?'-':e.dataset.cm;draw();const z=M().querySelector('[data-cm="'+e.dataset.cm+'"]');scrollBy(0,z.getBoundingClientRect().top-t)})};
   draw();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day!==cal()){op='';draw()}})}
  function busPage(){frame('Transport','bs');const M=()=>$('bs');$('barT').textContent='Transport';if(team||ME()){$('xHome').hidden=false;$('xHome').onclick=()=>location.href=team?'?app=logistics':'?app='+DN[ME().dp][1]}
-  if(!liveOk()&&!rd('dmBus')){M().innerHTML=need('Open the install link first','The stock controller sends you one link. Open it once on this phone, and the bus times work from then on.');return}
+  if(!liveOk()&&!rd('dmBus')){M().innerHTML=need('Open the app link first','The stock controller sends you one link. Open it once on this phone, and the bus times work from then on.');return}
   let E=null,msg='',pin='',tm=0,op=false;const shut=()=>{E=null;pin='';clearTimeout(tm)};const SD=[['v','From Villa','#0b4aa2'],['p','From Depot','#1b6b3f']];
   const big=()=>{const B=rd('dmBus'),n=busNow();return SD.map(([k,t,c])=>{const x=busNext(B[k],n);if(!x)return'';const w=x.w,g=(x.t+1435)%1440;return'<div class="bsn" style="--bc:'+c+'"><div class="lb">'+t+' · next bus</div><b>'+busT(x.t)+'</b><div class="in">'+(w?'in '+(w>59?Math.floor(w/60)+' h '+(w%60?w%60+' min':''):w+' min'):'leaves now')+'</div><p>Be at the pickup point at <strong>'+busT(g)+'</strong>'+(x.b!=null&&x.b!==x.t?'<br>Next one after: '+busT(x.b):'')+'</p></div>'}).join('')};
   const list=()=>{const B=rd('dmBus'),n=busNow();return SD.map(([k,t,c])=>{const x=busNext(B[k],n);return'<div style="--bc:'+c+'"><h3>'+t+'</h3>'+B[k].map(m=>'<span class="'+(x&&m===x.t?'nx':m<n?'pa':'')+'">'+busT(m)+'</span>').join('')+'</div>'}).join('')};
@@ -1453,6 +1453,11 @@ const DM=(()=>{
   /* on iPhone the installed app starts with an empty memory: take the link saved by Safari, when the phone shares it */
   if(!liveOk()&&window.caches)caches.open('depotmate-live').then(c=>c.match('./live.json')).then(r=>r&&r.json()).then(o=>{if(o)setLive(o.id,o.lk);go()}).catch(()=>go());else go()}
  addEventListener('hashchange',()=>{if(/^#[bglst]=/.test(location.hash))location.reload()});
+ const iosInst=()=>{if(!ios||alone)return;const u=location.href,B=location.origin+location.pathname.replace(/[^/]*$/,'');document.querySelector('link[rel=manifest]').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'DepotMate',short_name:'DepotMate',start_url:u,scope:B,display:'standalone',background_color:'#0b1f3a',theme_color:'#0b1f3a',icons:[{src:B+'depotmate-192.png',sizes:'192x192',type:'image/png'}]}))};
+ /* a department link connects the phone and opens the right page. An older Logistics link on a new phone opens the main screen and does not connect it to Logistics */
+ if(h.get('l')&&APP!=='live'){setLive(h.get('l'),h.get('k'));iosInst();if(!ios||alone)history.replaceState(null,'',APP==='main'?'./':'?app='+APP)}
+ if(h.get('t')&&!team&&/^[\w-]{20,}$/.test(h.get('t'))){const t=h.get('t'),k=h.get('k');if((rd('dmLive')||{}).id!==t)wr('dmLive',{id:t});history.replaceState(null,'','./');
+  (async()=>{try{const a=await caller({id:t},()=>({tk:k}))({action:'load',day:cal()}),g=((a.setup||{}).poul||{}).gk;if(g){const j=await caller({id:t},()=>({key:g,team:1,tk:k}))({action:'liveKey'});if(j.lk){setLive(t,j.lk);if(APP==='main')mainPage()}}}catch(e){}})()}
  let go=new URLSearchParams(location.search).get('go');
  const shut=!adm&&ME()&&/^(sales|security|merch)$/.test(APP)&&DN[ME().dp][1]!==APP;
  if(shut)go=null;else if(h.get('s')||h.get('b')){setCodes(h.get('s')||h.get('b'),'','');go=null;history.replaceState(null,'','?app=sales')}
@@ -1471,18 +1476,18 @@ const DM=(()=>{
  else if(APP==='bus'){window.TALLYSALES=true;busPage()}
  else if(APP==='cal'){window.TALLYSALES=true;calPage()}
  else if(APP==='live'){window.TALLYSALES=true;if(h.get('l')){setLive(h.get('l'),h.get('k'));
-   if(ios&&!alone){const u=location.href,B=location.origin+location.pathname.replace(/[^/]*$/,'');document.querySelector('link[rel=manifest]').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'DepotMate',short_name:'DepotMate',start_url:u,scope:B,display:'standalone',background_color:'#0b1f3a',theme_color:'#0b1f3a',icons:[{src:B+'depotmate-192.png',sizes:'192x192',type:'image/png'}]}))}else history.replaceState(null,'','?app=live')}live()}
+   iosInst();if(!(ios&&!alone))history.replaceState(null,'','?app=live')}live()}
  else if(APP==='sales'&&go==='bay'){window.TALLYSALES=true;bay()}
  else if(APP==='security'&&(h.get('g')||(adm&&main.setup.poul&&main.setup.poul.gk)||(!team&&g0&&g0.key))){window.TALLYSALES=true;gate()}
  else if(APP==='security'&&team){window.TALLYSALES=true;frame('Security','gm');$('gm').innerHTML=need('Admin sign-in needed','This is a Logistics phone. Sign in to Logistics as admin first, then open Security.')+'<button type="button" class="go" id="gAd">Go to sign in</button>';$('gAd').onclick=()=>location.href='?app=logistics'}
  else if(APP==='security'){window.TALLYSALES=true;frame('Security','gm');$('gm').innerHTML=need('This phone is not approved for Security','The admin adds this phone once. After that, each guard signs in with his staff number and PIN.')}
- else if(APP==='sales'&&!scriptId()&&!liveId()){window.TALLYSALES=true;frame('Sales','hm');$('hm').innerHTML=need('Open the install link first','The stock controller sends you one link. Open it once on this phone, then sign in with your staff number and PIN.')}
+ else if(APP==='sales'&&!scriptId()&&!liveId()){window.TALLYSALES=true;frame('Sales','hm');$('hm').innerHTML=need('Open the app link first','The stock controller sends you one link. Open it once on this phone, then sign in with your staff number and PIN.')}
  else if(APP==='sales'&&go!=='near'){window.TALLYSALES=true;salesHome()}
  else if(APP==='main'&&!team){window.TALLYSALES=true;mainPage()}
  else window.DMSALES={id:scriptId()||liveId(),go};
  if(APP!=='logistics')dmUse.hit(APP==='sales'?(go==='bay'?'bay':go==='near'?'snear':'sales'):APP==='security'?'gate':APP);
  const useGo=()=>{if(!document.hidden&&liveOk()&&dmUse.due())dmUse.send(liveCall,team?'log':ME()?ME().dp:(rd('dmGate')||{}).key?'sec':(rd('dmBay')||{}).code?'sal':'')};setTimeout(useGo,6000);setInterval(useGo,12e4);
- return{cpLine,cpWk,rd45,rdStat,rdSync,rdEnd,rdYl,rdNx,rdAdd,rdMon,rdS,adm,me:ME,meX,signErr,openLoad,reeferNow,peek,paint,routeBox,engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
+ return{cpLine,cpWk,rd45,rdStat,rdSync,rdEnd,rdYl,rdNx,rdAdd,rdMon,rdS,adm,me:ME,meX,signErr,openLoad,reeferNow,liveId,peek,paint,routeBox,engine,calm,temp,bindTemp,cal,hm,dmy,shift,min,dur,state,signed,quiet:()=>press=0,D8}})();
 </script>
 <script>
 /* ================= SALES ENTRY =================
@@ -1761,12 +1766,17 @@ function drawHome(){$('t-over').style.display=isAdm()?'':'none';$('hRdn').innerH
  tabs.forEach(x=>{const b=$('t-'+x);if(!b.dataset.c)return;b.innerHTML=tileIn(x,b.dataset.c,NAMES[x],sub[x]||'',x==='recon'&&S.cur&&!S.cur.end?'1 open':'')})}
 /* one link for the whole operation: it installs the app and opens Live updates only. Departments keep their own keys */
 $('hAll').onclick=()=>showAll();
-async function showAll(renew){if(!signedIn()){checkLock();return}if(!pOn()||!pId()){pBox('<h2>Not ready yet</h2><p class="note">An admin turns on Poultry in Setup first, and connects the team sheet.</p>');return}
- pBox('<h2>Install link</h2><p class="note">Please wait…</p>');let j;try{j=await api({action:'liveKey',key:S.setup.poul.gk,team:1,...(renew?{renew:1,pin:renew}:{})})}catch(e){pBox('<h2>Install link</h2><p class="warn">'+(/unknown action/i.test(e.message)?'The Google Sheet needs version 6 of the script first.':/fetch|network|load failed/i.test(e.message)?'No connection. Try again.':esc(e.message))+'</p>');return}
- if($('poBox').hidden)return;const u=location.origin+location.pathname+'#l='+pId()+'&k='+j.lk,t='DepotMate: live updates of the reefer and loading. Open this link, tap Install, then turn on notifications.';
- pBox('<h2 style="margin:0;font-size:24px">Install link for everyone</h2><p class="note">It installs DepotMate and opens Live updates. It does not open Logistics, Sales or Security.</p>'+qrSVG(u,'QR code to install DepotMate')+'<button type="button" class="go y" id="alS" style="margin-top:14px">Send the link on WhatsApp</button><button type="button" id="alC" style="width:100%;margin-top:12px;min-height:52px">Copy link</button><div class="msg okm" id="alM">'+(renew?'New link ready. The old link and its phones no longer get updates.':'')+'</div><button type="button" class="lk" id="alN">Someone left? Make a new link</button>');
- const cp=()=>copy(t+'\n'+u,'Copied. Paste it in WhatsApp.','alM');$('alC').onclick=cp;$('alS').onclick=()=>{if(navigator.share)navigator.share({title:'DepotMate',text:t,url:u}).catch(e=>{if(e.name!=='AbortError')cp()});else cp()};
- $('alN').onclick=()=>{if(confirm('Make a new link?\n\nEveryone must open the new link again to get updates.'))askPin('Needed to make a new install link.',p=>showAll(p))}}
+const LNK=[['main','Everyone','It opens the main screen. Each person taps his own department.'],['logistics','Logistics','It opens the Logistics sign-in.'],['sales','Sales','It opens the Sales sign-in.'],['merch','Merchandising','It opens the Merchandising sign-in.'],['sec','Security','']];
+async function showAll(renew,d='main'){if(!signedIn()){checkLock();return}if(!pOn()||!pId()){pBox('<h2>Not ready yet</h2><p class="note">An admin turns on Poultry in Setup first, and connects the team sheet.</p>');return}
+ pBox('<h2>App link</h2><p class="note">Please wait…</p>');let j;try{j=await api({action:'liveKey',key:S.setup.poul.gk,team:1,...(renew?{renew:1,pin:renew}:{})})}catch(e){pBox('<h2>App link</h2><p class="warn">'+(/unknown action/i.test(e.message)?'The Google Sheet needs version 6 of the script first.':/fetch|network|load failed/i.test(e.message)?'No connection. Try again.':esc(e.message))+'</p>');return}
+ if($('poBox').hidden)return;
+ const draw=(d,ms)=>{const L=LNK.find(x=>x[0]===d),u=location.origin+location.pathname+'#l='+pId()+'&k='+j.lk+'&d='+d,sec=d==='sec',t=(d==='main'?'DepotMate app':'DepotMate app for '+L[1])+'\n\n1. Open this link in '+'Chrome (iPhone: Safari).\n2. Install the app.\n3. '+(d==='main'?'Tap your department, then sign in':'Sign in')+' with your staff number and the PIN the admin gave you.\n\nNo PIN yet? Ask the admin. You cannot create an account yourself.';
+  pBox('<h2 style="margin:0;font-size:24px">Send the app link</h2><p class="note" style="margin:6px 0 12px">Who will get it?</p><div class="pend" style="justify-content:center;margin:0 0 14px">'+LNK.map(x=>'<button type="button" class="out'+(x[0]===d?' ok':'')+'" data-lk="'+x[0]+'" aria-pressed="'+(x[0]===d)+'" style="min-height:48px;padding:0 16px">'+x[1]+'</button>').join('')+'</div>'+(sec?'<p class="note">The link for Everyone also works for a guard, but only to see Live updates. To announce reefers, the admin adds the Security phone once.</p><button type="button" class="go y" id="alG">Add a Security phone</button>':'<p class="note" id="alD"><b>'+L[1]+'.</b> '+L[2]+'</p>'+qrSVG(u,'QR code: app link, '+L[1])+'<button type="button" class="go y" id="alS" style="margin-top:14px">Send on WhatsApp</button><button type="button" id="alC" style="width:100%;margin-top:12px;min-height:52px">Copy the message and link</button><div class="msg okm" id="alM">'+(ms||'')+'</div><p class="note">First add the person in Setup, under Staff, and give him a PIN. The link alone opens no department.</p><button type="button" class="lk" id="alN">Someone left? Make a new link</button>'));
+  document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>draw(b.dataset.lk));
+  if(sec){$('alG').onclick=()=>$('hSec').click();return}
+  const cp=()=>copy(t+'\n\n'+u,'Copied. Paste it in WhatsApp.','alM');$('alC').onclick=cp;$('alS').onclick=()=>{if(navigator.share)navigator.share({title:'DepotMate',text:t,url:u}).catch(e=>{if(e.name!=='AbortError')cp()});else cp()};
+  $('alN').onclick=()=>{if(confirm('Make a new link?\n\nEveryone must open the new link again to get updates.'))askPin('Needed to make a new app link.',p=>showAll(p,d))}};
+ draw(d,renew?'New link ready. The old link and its phones no longer get updates.':'')}
 $('hSec').onclick=()=>{if(!signedIn()){checkLock();return}if(!pOn()){pBox('<h2>Security</h2><p class="note">Turn on Poultry in Setup first. The Security home uses it.</p>');return}if(isAdm())showGate();else askPin('Needed to add a Security phone.',()=>showGate())};
 tabs.forEach(x=>$('t-'+x).addEventListener('click',()=>{show(x);scrollTo(0,0)}));
 
@@ -1785,7 +1795,12 @@ function offerAdm(p){const st=signedIn()&&staffRec(S.session.no);if(!st||st.adm|
 async function makeAdm(st,p){st.adm=true;try{await api({action:'saveSetup',setup:S.setup,pin:p});save();return true}catch(e){delete st.adm;alert('Not saved: '+(e.message||'no connection')+'. Try again.');return false}}
 function signedIn(){return S.session&&inLog(staffRec(S.session.no))&&Date.now()-(S.session.last||0)<IDLE}
 function lockNow(msg){$('cpBox').hidden=true;S.session=null;S.staffNo='';save();$('staffNo').value='';drawWho();$('lkPin').value='';$('lkMsg').textContent=msg||'';$('lock').hidden=false}
-function drawLkConn(){$('lkConn').hidden=!!S.syncUrl}
+function drawLkConn(){$('lkConn').hidden=!!S.syncUrl||!!DM.liveId()}
+/* a person of another department on a phone that was connected to Logistics by mistake: take Logistics off this phone and open his own page */
+async function toDept(k){const q=S.queue.length+nStore().q.length+PE.s.q.length,u={sal:'sales',mer:'merch',sec:'security'}[k];if(!q&&S.syncUrl){const id=pId();$('lkMsg').textContent='Please wait…';let lk;try{lk=(await api({action:'liveKey',key:(S.setup.poul||{}).gk,team:1})).lk}catch(e){}if(id)localStorage.setItem('dmLive',JSON.stringify(lk?{id,lk}:{id}));S.syncUrl=S.tk='';S.session=null;S.staffNo='';S.setup=defSetup();S.setup.staff=[];save();localStorage.removeItem(KEY)}location.replace('?app='+u)}
+$('lkNot').onclick=()=>toMain();
+function notLog(st){const n=dpName(st.dp),b=$('lkOth');$('lkPin').value='';$('lkMsg').textContent=st.dp?'You are in '+n+', not in Logistics.':'The admin has not chosen your department yet.';if(n){b.textContent='Go to '+n;b.hidden=false;b.onclick=()=>toDept(st.dp)}}
+const NOPIN='Wrong PIN. Use the PIN the admin gave you, or the one you chose at your first sign-in. Forgot it? Ask the admin for a new one.';
 $('lkConnect').onclick=async()=>{const u=$('lkUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('lkMsg').textContent='This should be the link ending in /exec.';return}
  $('lkMsg').textContent='Connecting…';try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncUrl').value=u;await pull();$('lkMsg').textContent='Connected. Now sign in with your staff number and PIN.';drawLkConn()}catch(e){$('lkMsg').textContent='Could not reach the sheet.'}};
 function checkLock(){drawLkConn();if(!signedIn()){if($('lock').hidden)lockNow(S.session?'Locked after 30 minutes without use. Sign in again.':'')}else{$('lock').hidden=true}}
@@ -1794,16 +1809,24 @@ let lastTouch=0;
 setInterval(checkLock,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLock()});
 $('lkGo').onclick=async()=>{
- const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim();let st=staffRec(no);
+ const no=$('lkNo').value.trim(),pin=$('lkPin').value.trim();let st=staffRec(no);$('lkOth').hidden=true;
  if(!no)return;
+ /* first time on this phone: the app link knows the sheet, and the PIN brings the key */
+ if(!S.syncUrl&&DM.liveId()){if(!pin){$('lkMsg').textContent='Enter your staff number and PIN.';return}$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';S.syncUrl='https://script.google.com/macros/s/'+DM.liveId()+'/exec';const m=await getKey(no,pin);$('lkGo').disabled=false;
+  if(!S.tk){S.syncUrl='';save();drawLkConn();$('lkPin').value='';const d=[['sal','Sales'],['sec','Security'],['mer','Merchandising']].find(x=>m.startsWith('This staff number belongs to '+x[1]));if(d)notLog({dp:d[0]});else $('lkMsg').textContent=!m?'No connection. Try again.':/^Wrong/.test(m)?NOPIN.replace('Wrong PIN','Wrong staff number or PIN'):m;return}
+  window.dmNew=1;st=staffRec(no)}
  if(S.syncUrl&&!S.tk&&(pin||!st||!st.pinHash)){$('lkGo').disabled=true;$('lkMsg').textContent='Checking…';const m=await getKey(no,pin);$('lkGo').disabled=false;if(m){$('lkMsg').textContent=!pin&&!st?'Enter your staff number and PIN.':m;$('lkPin').value='';$('lkRes').hidden=!(pin&&/Wrong staff number/.test(m));return}$('lkMsg').textContent='';st=staffRec(no)}
  $('lkRes').hidden=true;
  if(!st&&S.syncUrl&&S.tk){$('lkMsg').textContent='Checking…';await pull();st=staffRec(no)}
- if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the team link first.';$('lkRes').hidden=!S.syncUrl;return}
- if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}if(await pinHash(no,pin)!==st.pinHash){$('lkMsg').textContent='Wrong PIN.';$('lkPin').value='';return}}
- if(!inLog(st)){$('lkMsg').textContent=st.dp?'This staff number belongs to '+dpName(st.dp)+'. On the main screen, open '+dpName(st.dp)+'.':'The admin has not chosen your department yet.';$('lkPin').value='';return}
+ if(!st){$('lkMsg').textContent=S.syncUrl?'Staff number not found. Ask the admin to add you.':'Not connected yet. Open the app link first.';$('lkRes').hidden=!S.syncUrl;return}
+ if(!inLog(st)){notLog(st);return}
+ if(st.pinHash){if(!pin){$('lkMsg').textContent='Enter your PIN.';return}let ok=await pinHash(no,pin)===st.pinHash;
+  /* the admin may have given a new PIN a moment ago: read the list once more before saying no */
+  if(!ok&&S.syncUrl){$('lkMsg').textContent='Checking…';await pull();st=staffRec(no);ok=!!st&&await pinHash(no,pin)===st.pinHash}
+  if(!ok){$('lkMsg').textContent=NOPIN;$('lkPin').value='';return}}
+ if(!inLog(st)){notLog(st);return}
  if(st.pinHash&&st.pinTemp){openCp(no,pin,true);return}
- S.session={no,last:Date.now()};S.staffNo=no;save();$('staffNo').value=no;$('lkPin').value='';$('lkMsg').textContent='';$('lock').hidden=true;drawWho();
+ S.session={no,last:Date.now()};S.staffNo=no;save();$('staffNo').value=no;$('lkPin').value='';$('lkMsg').textContent='';if(window.dmNew){location.replace('?app=logistics');return}$('lock').hidden=true;drawWho();
  if(!st.pinHash)$('who').textContent='Reconciled by: '+st.name+' (no personal PIN set yet — ask the admin)';
 };
 $('lkPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lkGo').click()});
@@ -1842,7 +1865,7 @@ $('cpGo').onclick=async()=>{
  try{await api({action:'setStaffPin',no:CP.no,oldHash,newHash})}catch(e){$('cpMsg').textContent=/PIN/i.test(e.message)?'Current PIN is wrong.':(/action/i.test(e.message)?'The sheet needs the latest update (Code.gs). Ask the admin.':'Could not reach the sheet. Try again.');return}
  st.pinHash=newHash;st.pinTemp=false;save();
  S.session={no:CP.no,last:Date.now()};S.staffNo=CP.no;save();$('staffNo').value=CP.no;$('cpBox').hidden=true;$('lock').hidden=true;$('lkPin').value='';drawWho();
- $('who').textContent='Reconciled by: '+st.name+' · New PIN saved.';CP=null;
+ $('who').textContent='Reconciled by: '+st.name+' · New PIN saved.';CP=null;if(window.dmNew)location.replace('?app=logistics');
 };
 $('lkNo').value=S.session?S.session.no:'';
 $('staffNo').value=S.staffNo||'';
@@ -2000,14 +2023,7 @@ $('connect').onclick=async()=>{
  try{await api({action:'ping'},u);S.syncUrl=u;save();$('syncMsg').innerHTML='<span class="okm">Connected to the team sheet.</span>';await pull();drawSetup()}
  catch(e){$('syncMsg').textContent='Could not reach the sheet. Check the link and that access is set to Anyone.'}
 };
-$('copyTeam').onclick=()=>{if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}copy(teamLink(),'Team link copied. Send it to colleagues: it opens the app already connected.','syncMsg')};
-const teamLink=()=>pId()?location.origin+location.pathname+'#t='+pId()+(S.tk?'&k='+S.tk:''):location.origin+location.pathname+'?sync='+encodeURIComponent(S.syncUrl);
-$('qrTeam').onclick=()=>{if(!signedIn()){checkLock();return}if(!S.syncUrl){$('syncMsg').textContent='Connect first.';return}
- let b=$('teamBox');if(!b){b=document.createElement('div');b.id='teamBox';b.style.cssText='position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px';document.body.appendChild(b)}
- b.innerHTML='<div style="max-width:420px;margin:auto;text-align:center"><h2 style="margin:0;font-size:24px">Share DepotMate with the team</h2><p class="note">Ask your colleague to scan this with the phone camera. The app opens already connected.</p>'+qrSVG(teamLink(),'QR code for the team link')+
-  '<p class="note" style="margin:14px 0">For recon staff only. Add the person under Staff first, then he signs in with his staff number. Sales, Security and Merchandising use the install link, not this one.</p><button class="go y" id="teamSend">Send link</button><div class="msg" id="teamMsg"></div><button class="go" id="teamX" style="margin-top:12px">Close</button></div>';
- b.hidden=false;b.scrollTop=0;$('teamX').onclick=()=>b.hidden=true;
- $('teamSend').onclick=()=>{const c=()=>copy(teamLink(),'Link copied. Paste it in WhatsApp.','teamMsg');if(navigator.share)navigator.share({title:'DepotMate',text:'DepotMate team link',url:teamLink()}).catch(e=>{if(e.name!=='AbortError')c()});else c()}};
+$('qrTeam').onclick=()=>showAll();
 const optT=s=>(s.name||'New staff')+(s.no?' · '+s.no:'')+(s.pinHash?' · PIN set ✓':' · no PIN')+(s.adm?' · Admin':'');
 function drawNeed(){const A=S.setup.staff.filter(s=>s.no);$('needBox').innerHTML=[['log','Logistics'],['sal','Sales'],['sec','Security'],['mer','Merchandising']].map(([k,l])=>{const L=A.filter(s=>(s.dp===undefined||s.dp===null?'log':s.dp)===k),no=L.filter(s=>!s.pinHash);return'<div class="dcr"><div><b>'+l+'</b><span>'+(no.length?'No PIN yet: '+no.map(s=>esc(s.name||s.no)).join(', '):L.length?'Everybody in the list has a PIN':'Nobody added yet')+'</span></div><i>'+(L.length-no.length)+' ready</i></div>'}).join('')}
 /* staff: pick one from the drop-down, then edit that person below it */
@@ -2035,7 +2051,7 @@ function drawStaff(){
   if(!/^\d{4,6}$/.test(v)){say('PIN must be 4 to 6 digits.',1);i.value='';return}
   if(!st.no){say('Enter the staff number first.',1);i.value='';return}
   if(!dpName(st.dp)){say('Choose the department first.',1);i.value='';return}
-  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;st.pinAt=Date.now();save();pushSetup();drawStaff();say('First PIN saved for '+(st.name||st.no)+' in '+dpName(st.dp)+'. '+(inLog(st)?'Next, send the team link.':'Next, send the install link from the Logistics home page.')+' At the first sign-in, the app asks for a new PIN.')};
+  st.pinHash=await pinHash(st.no,v);st.pinTemp=true;st.pinAt=Date.now();save();pushSetup();drawStaff();say('First PIN saved for '+(st.name||st.no)+' in '+dpName(st.dp)+'. '+(inLog(st)?'Next, send the app link for Logistics.':st.dp==='sec'?'Next, use a Security phone.':'Next, send the app link for '+dpName(st.dp)+'.')+' At the first sign-in, the app asks for a new PIN.')};
  $('sdel').onclick=()=>{if(st.no&&S.session&&st.no===S.session.no){say('You are signed in with this number, so you cannot remove yourself.',1);return}if(!confirm('Remove '+(st.name||st.no||'this staff')+' from DepotMate?'))return;L.splice(L.indexOf(st),1);staffCur=null;save();pushSetup();drawStaff();drawWho();say((st.name||st.no||'Staff')+' removed.')};
 }
 /* ask the sheet for the records without the team key: it must refuse */
